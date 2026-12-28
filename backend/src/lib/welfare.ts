@@ -1,3 +1,4 @@
+import { notify } from "./notice-push";
 import { rupees as money, positiveAmount as positive } from "./money";
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
@@ -249,6 +250,7 @@ export async function welfare(
       });
       if (admin) {
         await changeBalance(item.fundId, item.amount);
+        await notify(tx, tenant, "welfare", "donation", [item.member]);
         await log(item.id, [snapshot(item)]);
       }
     } else if (a.op === "verify") {
@@ -264,6 +266,7 @@ export async function welfare(
           verified: a.approve ? now : null,
         },
       });
+      await notify(tx, tenant, "welfare", "donation", [d.member]);
       await log(d.id, [a.approve ? "Verified" : "Rejected", snapshot(d)]);
     } else if (a.op === "request") {
       fund(a.fundId);
@@ -284,6 +287,7 @@ export async function welfare(
         },
         select: { id: true },
       });
+      if (admin) await notify(tx, tenant, "welfare", "assistance", [recipient]);
       await log(saved.id, ["Direct assistance", String(a.amount)]);
     } else if (a.op === "correct" && a.kind === "donation") {
       const d = await tx.donation.findFirst({
@@ -295,6 +299,7 @@ export async function welfare(
         where: { tenant, id: d.id },
         data: { amount: a.amount, reference: a.reference, method: a.method },
       });
+      await notify(tx, tenant, "welfare", "donation", [d.member]);
       await log(d.id, [
         "Before " + snapshot(d),
         "After " + snapshot(a),
@@ -325,6 +330,7 @@ export async function welfare(
         family.approvalLimit,
         !!c.approvedBy,
       );
+      await notify(tx, tenant, "welfare", "assistance", [c.member]);
       if (a.op === "review" || a.op === "decide") {
         const isPresident = a.op === "decide";
         ensure(

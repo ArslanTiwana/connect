@@ -1,7 +1,7 @@
 # TiwanaConnect — Living implementation plan
 
-**Revision:** 1.5 · 29 December 2026  
-**Stage:** Member requests and complaints implemented. Owner activation, live acceptance and physical push checks pending.
+**Revision:** 1.6 · 29 December 2026  
+**Stage:** Unified notifications implemented. Signed-in owner acceptance and physical push checks remain.
 **Source of truth:** This tracker lives at `IMPLEMENTATION_PLAN.md` in the single Git repository. Update it with each reviewed implementation checkpoint. Product rules remain in the agreed requirements; this document does not silently change them.
 
 ## 1. Baseline and current progress
@@ -14,7 +14,7 @@
 | Figma | Updated by owner | Owner-held Figma design (private link omitted); check each screen against implementation |
 | GitHub | Foundation pushed | `ArslanTiwana/connect`, `main`, foundation commit `248156860a7acbf38584286ef3f34728343118b4`; public by owner choice |
 | Neon PostgreSQL | Development connected | Initial tenant table verified, live API database health passed; migration ledger recorded on Neon via connector; production unchanged |
-| Application code, tests and deployment | Member requests and complaints | See section 19 for scope and checks. |
+| Application code, tests and deployment | Notifications | See section 20 for scope and checks. |
 
 ### Live applications
 
@@ -258,3 +258,12 @@ Resolve before implementing the corresponding workflow; configurable values need
 - Applied 20261229040000_member_requests on the designated Neon branch only and verified its checksum. Both the prior inbox and the new queue were empty. No live test accounts, complaints or requests were created.
 - Prisma validation, type checking, lint, 58 automated tests, the Next.js build, Expo web export and Android and iOS JavaScript exports passed. Isolated PostgreSQL and Chromium checks covered both member languages, all categories, edits, stale decisions, direct row deletion, anonymous identity access, reviewer permissions, private routing, term expiry, session revocation and the module switch.
 - Live signed-in acceptance requires first owner activation. Check with issued test member credentials and review on physical devices. Module 10 is the unified notification center, preferences, custom alerts, retention and remaining delivery work. Signed native builds and real-device push checks remain pending.
+
+## 20. Notifications · 29 December 2026
+
+- M174–M180 and M183 connect Home, More and Settings to a 30-day notification center in English and Roman Urdu. Members can mark all read, delete individual notices, set channels and categories separately, and register or disconnect a device. Event and announcement actions share the existing source records.
+- A104–A107 include a permission-controlled notification composer, active member and branch selection, deduplication, a final preview and audience revalidation. Audit entries omit the content and recipient identities.
+- Election windows trigger nomination, eligible-voter and certified result notices. Welfare and fundraising updates are private to participants. The request module erases submissions on completion. Only a generic “A request was processed” notice remains for an active submitter on approval or rejection. Withdrawal remains silent.
+- Prisma migration 20261229050000_notifications adds member preferences, channel flags and tenant-scoped notifications. Existing preferences remain in effect. Queue callbacks recheck access, suppress repeats and schedule expiry. No new public maintenance route.
+- Verified schema validation, type checks, lint, 62 passing tests, Next.js and Expo web builds, and Android and iOS JavaScript exports. Isolated PostgreSQL and browser checks covered admin review, audience changes, branch targeting, read and delete synchronization, a Janazah deep link, priority mute, request erasure, financial privacy, election eligibility, opt-outs, registration and module disablement. Simulated Expo delivery checked lock-screen privacy, priority and replay suppression.
+- Next checks are live signed-in acceptance using one approved test recipient, background push and cold-start navigation on supported devices, and signed native builds with platform credentials. No test messages were sent to family accounts. Continue with a Module 11 accounts and privacy review against the remaining screen inventory, then administration and reporting.

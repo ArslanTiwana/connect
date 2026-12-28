@@ -37,7 +37,7 @@ export async function dispatchNews(postId: string) {
     !post ||
     post.role === "member" ||
     post.family.disabled.some((x) =>
-      ["Registry", "Member accounts", "Newsfeed"].includes(x),
+      ["Registry", "Member accounts", "Newsfeed", "Notifications"].includes(x),
     )
   )
     return;
@@ -55,6 +55,7 @@ export async function dispatchNews(postId: string) {
       account: {
         select: {
           active: true,
+          notifyPush: true,
           announcementAlerts: true,
           eventDevices: true,
           person: { select: { archived: true, deceased: true } },
@@ -79,6 +80,7 @@ export async function dispatchNews(postId: string) {
         if (
           (!post.everyone && !post.audience.includes(member)) ||
           !account.active ||
+          !account.notifyPush ||
           account.person.archived ||
           account.person.deceased ||
           !account.announcementAlerts ||

@@ -1,3 +1,4 @@
+import { notify } from "./notice-push";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
@@ -223,6 +224,8 @@ export async function fundraising(
       open = r.status === "Open",
       where = { tenant, id: r.id, version: r.version };
     const common = { tenant, campaignId: r.id };
+    const alert = (kind: string, ids: (string | undefined | null)[]) =>
+      notify(tx, tenant, "campaigns", kind, ids, { resource: r.id });
     const update: Prisma.CampaignUpdateInput = { version: { increment: 1 } };
     if (a.op === "review") {
       ensure(
@@ -231,6 +234,7 @@ export async function fundraising(
       );
       update.status = a.approve ? "Open" : "Rejected";
       update.reviewer = me;
+      await alert("review", [r.organizer]);
       await log(r.id, [a.approve ? "Approved" : "Rejected"]);
     } else if (a.op === "edit") {
       ensure(
@@ -274,6 +278,7 @@ export async function fundraising(
           manual: admin,
         },
       });
+      await alert("pending", [r.organizer]);
       if (admin)
         await log(r.id, [receipt.id, String(a.amount), "Pending acceptance"]);
     } else if (a.op === "decide") {
@@ -286,6 +291,7 @@ export async function fundraising(
         changed.count === 1,
         "Contribution unavailable or already reviewed.",
       );
+      await alert("decision", [r.gifts.find((g) => g.id === a.gift)?.member]);
       await log(r.id, [a.gift, a.accept ? "Accepted" : "Declined"]);
     } else if (a.op === "comment") {
       ensure(!admin && open, "Comments are closed.");
@@ -304,6 +310,7 @@ export async function fundraising(
         data: { paid: now, recordedBy: me, reference: a.reference },
       });
       ensure(recorded.count === 1, "Refund already recorded.");
+      await alert("refund", [r.gifts.find((g) => g.id === due.giftId)?.member]);
       await log(r.id, [due.id, String(due.amount), "External refund recorded"]);
     } else {
       ensure(
@@ -326,6 +333,10 @@ export async function fundraising(
         if (!open) update.reviewer = null;
         update.status = a.cancel ? "Cancelled" : "Closed";
         update.closed = now;
+        await alert(
+          "closed",
+          r.gifts.filter((g) => g.status === "Accepted").map((g) => g.member),
+        );
         update.unused = a.unused;
         if (shares.length)
           await tx.campaignRefund.createMany({

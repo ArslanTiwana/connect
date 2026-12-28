@@ -1,3 +1,4 @@
+import { eventPreferences } from "./event-preferences";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { directory, photo, registerDevice } from "./family-content";
@@ -129,7 +130,7 @@ export async function events(
         active: true,
         person: { archived: false, deceased: false },
       },
-      select: { personId: true },
+      select: { personId: true, notifyInbox: true },
     });
     ensure(account, "Member unavailable.");
     if (a.op === "register" || a.op === "unregister" || a.op === "webKey") {
@@ -137,37 +138,7 @@ export async function events(
       return result;
     }
     if (a.op === "preferences") {
-      await tx.eventPreference.upsert({
-        where: { tenant_member: person },
-        create: { ...person, ...a.preferences },
-        update: a.preferences,
-      });
-      const muted = [
-        ...(!a.preferences.regular ? [{ urgent: false }] : []),
-        ...(!a.preferences.urgent ? [{ urgent: true }] : []),
-      ];
-      if (muted.length) {
-        const scope = { ...person, OR: muted };
-        await tx.eventNotice.updateMany({
-          where: { ...scope, due: { lte: now } },
-          data: { pushed: true, read: true },
-        });
-        await tx.eventNotice.deleteMany({
-          where: { ...scope, due: { gt: now } },
-        });
-        await tx.eventGuest.updateMany({
-          where: {
-            ...person,
-            reminder: { gt: 0 },
-            invitation: {
-              OR: muted.map(({ urgent }) => ({
-                category: urgent ? "Janazah" : { not: "Janazah" },
-              })),
-            },
-          },
-          data: { reminder: 0 },
-        });
-      }
+      await eventPreferences(tx, person, a.preferences, now);
     }
     const settings = await tx.eventPreference.findUnique({
       where: { tenant_member: person },
@@ -186,13 +157,21 @@ export async function events(
     if (a.op === "dismiss")
       await tx.eventNotice.deleteMany({ where: { ...where, id: a.id } });
     const notices = await tx.eventNotice.findMany({
-      where: { ...where, ...(a.op === "alerts" ? { read: false } : {}) },
+      where: {
+        ...where,
+        inApp: true,
+        ...(a.op === "alerts" ? { read: false } : {}),
+      },
       include: {
         guest: { select: { invitation: { select: { title: true } } } },
       },
       orderBy: { due: "desc" },
     });
-    result.alerts = notices
+    result.alerts = (
+      !account.notifyInbox || family.disabled.includes("Notifications")
+        ? []
+        : notices
+    )
       .filter((n) =>
         n.urgent ? result.preferences.urgent : result.preferences.regular,
       )
@@ -288,6 +267,15 @@ export async function events(
     guests: { member: string; reminder: number }[],
     kind?: string,
   ) {
+    if (family.disabled.includes("Notifications")) return;
+    const channels = new Map(
+      (
+        await tx.memberAccount.findMany({
+          where: { tenant, personId: { in: guests.map((g) => g.member) } },
+          select: { personId: true, notifyPush: true, notifyInbox: true },
+        })
+      ).map((p) => [p.personId, p]),
+    );
     const prefs = await tx.eventPreference.findMany({
       where: { tenant, member: { in: guests.map((g) => g.member) } },
     });
@@ -306,11 +294,20 @@ export async function events(
           });
         continue;
       }
-      const base = { tenant, eventId, member: g.member, urgent };
+      const p = channels.get(g.member);
+      if (!p) continue;
+      const base = {
+        tenant,
+        eventId,
+        member: g.member,
+        urgent,
+        inApp: p.notifyInbox,
+      };
       if (kind)
         rows.push({
           ...base,
           kind,
+          pushed: !p.notifyPush,
           due: now,
           until: new Date(
             Math.max(

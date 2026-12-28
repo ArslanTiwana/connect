@@ -1,3 +1,4 @@
+import { notify } from "./notice-push";
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { ensure, id } from "./registry";
@@ -201,6 +202,8 @@ export async function requests(
       where: { tenant, id: a.id, version: a.version },
     });
     ensure(deleted.count === 1, stale);
+    if (a.op !== "withdraw")
+      await notify(tx, tenant, "requests", "processed", [old.sender]);
     await audit("Queue reviewed");
   }
   const rows = await tx.memberRequest.findMany({

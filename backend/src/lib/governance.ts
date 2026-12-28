@@ -1,3 +1,4 @@
+import { notify } from "./notice-push";
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { id, ensure } from "./registry";
@@ -352,6 +353,75 @@ export async function governance(
             until: termEnd(now),
           },
         });
+      }
+    }
+    if (
+      current &&
+      ["roll", "schedule", "restart", "nominate", "verify", "certify"].includes(
+        a.op,
+      )
+    ) {
+      const election = await tx.election.findUniqueOrThrow({
+        where: { tenant, id: current.id },
+        include,
+      });
+      const resource = election.id;
+      const future = {
+        tenant,
+        category: "elections",
+        resource,
+        due: { gt: now },
+      };
+      if (a.op === "certify") {
+        await tx.notification.deleteMany({ where: future });
+        await notify(
+          tx,
+          tenant,
+          "elections",
+          "results",
+          active.map((p) => p.id),
+          { resource },
+        );
+      } else if (
+        election.sealed &&
+        election.nominate &&
+        election.review &&
+        election.opens &&
+        election.closes
+      ) {
+        const { nominate, review, opens, closes } = election;
+        const repeat = a.op === "restart" && approved(election).length > 1;
+        if (a.op === "schedule" || a.op === "roll" || a.op === "restart") {
+          await tx.notification.deleteMany({ where: future });
+          if (!repeat && review > now)
+            await notify(
+              tx,
+              tenant,
+              "elections",
+              "nominations",
+              active.map((p) => p.id),
+              { resource, due: nominate > now ? nominate : now, until: review },
+            );
+        }
+        if (a.op === "nominate")
+          await tx.notification.deleteMany({
+            where: { ...future, kind: "voting" },
+          });
+        if (
+          closes > now &&
+          approved(election).length > 1 &&
+          !election.candidates.some((c) => c.status === "Pending") &&
+          (a.op === "verify" || repeat)
+        ) {
+          await notify(
+            tx,
+            tenant,
+            "elections",
+            "voting",
+            election.electors.map((p) => p.personId),
+            { resource, due: opens > now ? opens : now, until: closes },
+          );
+        }
       }
     }
     if (admin)

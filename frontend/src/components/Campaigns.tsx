@@ -83,9 +83,11 @@ async function load(token: string, change: Command) {
   return r.fundraising;
 }
 export default function Campaigns({
+  initial,
   token,
   expired,
 }: {
+  initial?: string;
   token: string;
   expired: () => void;
 }) {
@@ -124,7 +126,15 @@ export default function Campaigns({
     let live = true;
     load(token, { op: "read" })
       .then((d) => {
-        if (live) set(d);
+        if (live) {
+          set(d);
+          if (initial) {
+            if (d.campaigns.some((c) => c.id === initial)) {
+              S(initial);
+              nav(["detail"]);
+            } else T(2);
+          }
+        }
       })
       .catch((e) => {
         if (live) screenFail(e);
@@ -132,7 +142,7 @@ export default function Campaigns({
     return () => {
       live = false;
     };
-  }, [token]);
+  }, [token, initial]);
   const clear = () => {
     E("");
     N("");

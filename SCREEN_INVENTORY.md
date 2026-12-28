@@ -10,8 +10,8 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | M002 | Reset your password | Implemented | Member app → Sign in (web verified, device review pending) |
 | M003 | Sign-in failed | Implemented | Member app → Sign in (web verified, device review pending) |
 | M004 | Account suspended | Implemented | Member app → Sign in (web verified, device review pending) |
-| M005 | Member home | Partial | Member app → Home (active modules only) |
-| M006 | More | Partial | Member app → Home (active modules only) |
+| M005 | Member home | Partial | Member app → Home · Notifications, unread count and priority invitation |
+| M006 | More | Partial | More → Notifications and enabled modules |
 | M007 | Shajra-e-Nasab | Implemented | Explore family tree (web tested, native bundles exported, device check pending) |
 | M008 | Shajra-e-Nasab | Implemented | Explore family tree (web tested, native bundles exported, device check pending) |
 | M009 | Shajra-e-Nasab | Implemented | Explore family tree (web tested, native bundles exported, device check pending) |
@@ -179,16 +179,16 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | M171 | Private complaint | Implemented | Member → My requests · English and Roman Urdu |
 | M172 | Dialog • Complaint identity | Implemented | Member → My requests · English and Roman Urdu |
 | M173 | Complaint submitted | Implemented | Member → My requests · English and Roman Urdu |
-| M174 | Notifications | Partial | Event and announcement inboxes. Unified notifications pending |
-| M175 | All caught up | Partial | Event and announcement inboxes. Unified notifications pending |
-| M176 | Manage notifications | Partial | Event and announcement inboxes. Unified notifications pending |
-| M177 | Dialog • Delete notification? | Planned | — |
-| M178 | Notification preferences | Partial | Event and announcement inboxes. Unified notifications pending |
-| M179 | Other alerts | Planned | — |
-| M180 | Priority alerts off | Planned | — |
+| M174 | Notifications | Implemented | Member → Notifications · English and Roman Urdu · physical push pending |
+| M175 | All caught up | Implemented | Member → Notifications · English and Roman Urdu · physical push pending |
+| M176 | Manage notifications | Implemented | Member → Notifications · English and Roman Urdu · physical push pending |
+| M177 | Dialog • Delete notification? | Implemented | Member → Notifications · English and Roman Urdu · physical push pending |
+| M178 | Notification preferences | Implemented | Member → Notifications → Preferences · English and Roman Urdu · physical push pending |
+| M179 | Other alerts | Implemented | Member → Notifications → Preferences · English and Roman Urdu · physical push pending |
+| M180 | Priority alerts off | Implemented | Member → Notifications → Preferences · English and Roman Urdu · physical push pending |
 | M181 | My profile | Implemented | Member app → Profile → My professional profile |
 | M182 | Edit profile | Implemented | Member app → Profile (web verified, device review pending) |
-| M183 | Settings | Partial | Member app → Settings (notifications pending) |
+| M183 | Settings | Implemented | Settings → Notification preferences, account, language and appearance |
 | M184 | Account | Implemented | Member → Settings → Account → Request deactivation |
 | M185 | Change password | Implemented | Member app → Settings (web verified, device review pending) |
 | M186 | Privacy | Implemented | Member app → Settings (web verified, device review pending) |
@@ -312,10 +312,10 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | A101 | Shared requests | Implemented | /admin#requests · shared queue, manual registry edits and private complaints |
 | A102 | Registry correction | Implemented | /admin#requests · shared queue, manual registry edits and private complaints |
 | A103 | Confidential complaint | Implemented | /admin#requests · shared queue, manual registry edits and private complaints |
-| A104 | Custom notification | Planned | — |
-| A105 | Choose branches | Planned | — |
-| A106 | Choose recipients | Planned | — |
-| A107 | Dialog • Send notification? | Planned | — |
+| A104 | Custom notification | Implemented | Admin → Notifications · /admin#notifications |
+| A105 | Choose branches | Implemented | Admin → Notifications · /admin#notifications |
+| A106 | Choose recipients | Implemented | Admin → Notifications · /admin#notifications |
+| A107 | Dialog • Send notification? | Implemented | Admin → Notifications · /admin#notifications |
 | A108 | Reports and exports | Partial | /admin#events · attendance and /admin#network directory downloads and print previews. Central reports pending |
 | A109 | Financial statements | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
 | A110 | Export preview | Partial | /admin#events · attendance and /admin#network directory downloads and print previews. Central reports pending |

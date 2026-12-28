@@ -55,9 +55,11 @@ const roman: Record<string, string> = {
   Paid: "Adaigi mukammal",
 };
 export default function WelfareFunds({
+  initial,
   token,
   expired,
 }: {
+  initial?: "donations" | "requests";
   token: string;
   expired: () => void;
 }) {
@@ -66,7 +68,7 @@ export default function WelfareFunds({
     ur = language === "romanUrdu",
     t = (en: string, roman: string) => (ur ? roman : en);
   const [w, set] = useState<Welfare>(),
-    [stack, nav] = useState<Page[]>([]),
+    [stack, nav] = useState<Page[]>(initial ? [initial] : []),
     [busy, B] = useState(false),
     [error, E] = useState(""),
     [selected, select] = useState(""),

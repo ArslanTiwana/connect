@@ -52,7 +52,7 @@ export async function device(
   const n = await notifications();
   if (Platform.OS === "android") {
     await n.setNotificationChannelAsync("events", {
-      name: "Family events",
+      name: "Family updates",
       importance: n.AndroidImportance.DEFAULT,
     });
     await n.setNotificationChannelAsync("priority", {

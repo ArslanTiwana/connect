@@ -36,10 +36,12 @@ async function load(change: Change, token: string) {
   return reply.governance;
 }
 export default function Elections({
+  result,
   token,
   expired,
   complaint,
 }: {
+  result?: string;
   token: string;
   expired: () => void;
   complaint?: () => void;
@@ -150,6 +152,34 @@ export default function Elections({
       );
     }
   }
+  const historyCards = data && (
+    <>
+      {!!data.history.length && (
+        <Copy kind="title">
+          {t("Certified results", "Tasdeeq shuda nataij")}
+        </Copy>
+      )}
+      {[...data.history]
+        .sort((a, b) => Number(b.id === result) - Number(a.id === result))
+        .map((e) => (
+          <Card key={e.id}>
+            <Copy kind="small">{when(e.certified!)}</Copy>
+            {e.candidates.map((c) => (
+              <Entry
+                key={c.id}
+                label={c.name}
+                value={
+                  e.candidates.length === 1
+                    ? t("Elected unopposed", "Bila muqabla muntakhib")
+                    : String(c.votes) +
+                      (e.winner === c.id ? t(" — Elected", " — Muntakhib") : "")
+                }
+              />
+            ))}
+          </Card>
+        ))}
+    </>
+  );
   const r = data?.current,
     office = data?.office;
   const cancel = t("Cancel", "Mansookh karein");
@@ -204,6 +234,7 @@ export default function Elections({
       )}
       {data && (
         <>
+          {result && historyCards}
           {office ? (
             <Card>
               <Copy kind="small">{t("President", "Sadar")}</Copy>
@@ -412,30 +443,7 @@ export default function Elections({
               )}
             </>
           )}
-          {!!data.history.length && (
-            <Copy kind="title">
-              {t("Certified results", "Tasdeeq shuda nataij")}
-            </Copy>
-          )}
-          {data.history.map((e) => (
-            <Card key={e.id}>
-              <Copy kind="small">{when(e.certified!)}</Copy>
-              {e.candidates.map((c) => (
-                <Entry
-                  key={c.id}
-                  label={c.name}
-                  value={
-                    e.candidates.length === 1
-                      ? t("Elected unopposed", "Bila muqabla muntakhib")
-                      : String(c.votes) +
-                        (e.winner === c.id
-                          ? t(" — Elected", " — Muntakhib")
-                          : "")
-                  }
-                />
-              ))}
-            </Card>
-          ))}
+          {!result && historyCards}
         </>
       )}
       <Modal visible={!!dialog} transparent onRequestClose={() => M("")}>

@@ -145,6 +145,7 @@ export async function newsfeed(
     select: { policy: true, disabled: true },
   });
   ensure(!family.disabled.includes("Newsfeed"), "Newsfeed is disabled.");
+  let showInbox = !family.disabled.includes("Notifications");
   if (!admin) {
     const acc = await tx.memberAccount.findFirst({
       where: {
@@ -153,10 +154,11 @@ export async function newsfeed(
         active: true,
         person: { archived: false, deceased: false },
       },
-      select: { announcementAlerts: true },
+      select: { announcementAlerts: true, notifyInbox: true },
     });
     ensure(acc, "Account unavailable.");
     result.alerts = acc.announcementAlerts;
+    showInbox = showInbox && acc.notifyInbox;
   }
   if (a.op === "register" || a.op === "unregister" || a.op === "webKey") {
     ensure(member && actor.session, denied);
@@ -220,10 +222,11 @@ export async function newsfeed(
       await tx.feedNotice.updateMany({ where: person, data: { read: true } });
   }
   const inbox = async () => {
-    if (member && result.alerts) {
+    if (member && result.alerts && showInbox) {
       const current = await tx.feedNotice.findMany({
         where: {
           ...person,
+          inApp: true,
           created: { gt: new Date(Date.now() - month) },
           post: { OR: [{ everyone: true }, { audience: { has: me } }] },
         },
@@ -339,14 +342,16 @@ export async function newsfeed(
       );
   };
   const announce = async (postId: string, ids: string[]) => {
-    if (!ids.length) return;
+    if (!ids.length || family.disabled.includes("Notifications")) return;
     const accounts = await tx.memberAccount.findMany({
       where: { tenant, personId: { in: ids }, announcementAlerts: true },
-      select: { personId: true },
+      select: { personId: true, notifyInbox: true, notifyPush: true },
     });
     if (!accounts.length) return;
     const batch = await tx.feedNotice.createMany({
-      data: accounts.map(({ personId }) => ({
+      data: accounts.map(({ personId, notifyInbox, notifyPush }) => ({
+        inApp: notifyInbox,
+        pushed: !notifyPush,
         tenant,
         member: personId,
         postId,

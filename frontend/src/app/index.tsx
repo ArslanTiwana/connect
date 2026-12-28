@@ -1,10 +1,12 @@
+import Notifications, { NotificationBanner } from "@/components/Notifications";
+import type { Notice } from "../../../notifications";
 import Requests from "@/components/Requests";
 import {
   ProfessionalNetwork,
   WorkSummary,
 } from "@/components/ProfessionalNetwork";
-import { Newsfeed, NewsBanner } from "@/components/Newsfeed";
-import { FamilyEvents, EventBanner } from "@/components/FamilyEvents";
+import { Newsfeed } from "@/components/Newsfeed";
+import { FamilyEvents } from "@/components/FamilyEvents";
 import { listen } from "@/lib/event-device";
 import Campaigns from "@/components/Campaigns";
 import WelfareFunds from "@/components/WelfareFunds";
@@ -45,6 +47,7 @@ import {
 
 type Page =
   | "login"
+  | "notifications"
   | "requests"
   | "network"
   | "feed"
@@ -98,6 +101,8 @@ export default function Home() {
     { mode, colors, setMode } = useTheme();
   const ur = language === "romanUrdu",
     tr = (en: string, roman: string) => (ur ? roman : en);
+  const [notificationStart, start] = useState(""),
+    [targetNotice, setTargetNotice] = useState<Notice>();
   const [postId, postSet] = useState("");
   const [invite, inviteSet] = useState(""),
     [pendingInvite, queueInvite] = useState("");
@@ -169,6 +174,7 @@ export default function Home() {
     suspended: tr("Account suspended", "Account moattal hai"),
     home: t.welcome + ", " + (me?.name.split(" ")[0] || ""),
     profile: t.profile,
+    notifications: tr("Notifications", "Ittilaat"),
     requests: tr("My requests", "Meri darkhwastein"),
     network: tr("Professional network", "Pesha war rabtay"),
     feed: tr("Family updates", "Khandani khabrein"),
@@ -220,8 +226,34 @@ export default function Home() {
     inviteSet(id);
     if (page !== "events") go("events");
   }
+  function openCenter(initial = "") {
+    start(initial);
+    if (page !== "notifications") go("notifications");
+  }
+  function fromNotification(n: Notice) {
+    start("");
+    if (n.source === "event") openEvents(n.resource);
+    else if (n.source === "post") openFeed(n.resource);
+    else if (n.category === "requests") openRequests();
+    else {
+      setTargetNotice(n);
+      go(
+        n.category === "campaigns"
+          ? "fundraising"
+          : n.category === "welfare"
+            ? "welfare"
+            : "elections",
+      );
+    }
+  }
+  function modulePage(next: "fundraising" | "welfare" | "elections") {
+    setTargetNotice(undefined);
+    go(next);
+  }
   const follow = useEffectEvent((id: string) => {
-    if (id.startsWith("post:")) openFeed(id.slice(5));
+    if (id.startsWith("notice:")) {
+      if (home?.notificationsEnabled) openCenter(id.slice(7));
+    } else if (id.startsWith("post:")) openFeed(id.slice(5));
     else openEvents(id);
     queueInvite("");
   });
@@ -266,6 +298,7 @@ export default function Home() {
     H({
       tree: r.tree,
       networkEnabled: r.networkEnabled,
+      notificationsEnabled: r.notificationsEnabled,
       requestsEnabled: r.requestsEnabled,
       owner: r.owner,
       policy: r.policy,
@@ -569,15 +602,17 @@ export default function Home() {
   }
   const profileMenu = (
     <>
-      {menu(titles.welfare, "HeartHandshake", () => go("welfare"))}
-      {menu(titles.fundraising, "Megaphone", () => go("fundraising"))}
+      {home?.notificationsEnabled &&
+        menu(titles.notifications, "Bell", () => openCenter())}
+      {menu(titles.welfare, "HeartHandshake", () => modulePage("welfare"))}
+      {menu(titles.fundraising, "Megaphone", () => modulePage("fundraising"))}
       {menu(titles.feed, "BookOpen", () => openFeed())}
       {home?.requestsEnabled &&
         menu(titles.requests, "Mail", () => openRequests())}
       {home?.networkEnabled &&
         menu(titles.network, "BriefcaseBusiness", () => openNetwork())}
       {menu(titles.events, "CalendarDays", () => openEvents())}
-      {menu(titles.elections, "ShieldCheck", () => go("elections"))}
+      {menu(titles.elections, "ShieldCheck", () => modulePage("elections"))}
       {menu(t.profile, "UserRound", () => go("profile"))}
       {menu(relatives, "UsersRound", () => go("family"))}
       {menu(privacy, "ShieldCheck", privacyPage)}
@@ -786,15 +821,21 @@ export default function Home() {
                 )}
               </Copy>
             )}
-            {menu(titles.welfare, "HeartHandshake", () => go("welfare"))}
-            {menu(titles.fundraising, "Megaphone", () => go("fundraising"))}
+            {menu(titles.welfare, "HeartHandshake", () =>
+              modulePage("welfare"),
+            )}
+            {menu(titles.fundraising, "Megaphone", () =>
+              modulePage("fundraising"),
+            )}
             {menu(titles.feed, "BookOpen", () => openFeed())}
             {home?.requestsEnabled &&
               menu(titles.requests, "Mail", () => openRequests())}
             {home?.networkEnabled &&
               menu(titles.network, "BriefcaseBusiness", () => openNetwork())}
             {menu(titles.events, "CalendarDays", () => openEvents())}
-            {menu(titles.elections, "ShieldCheck", () => go("elections"))}
+            {menu(titles.elections, "ShieldCheck", () =>
+              modulePage("elections"),
+            )}
             {menu(
               preview,
               "Eye",
@@ -807,6 +848,16 @@ export default function Home() {
           </>
         );
       }
+      case "notifications":
+        return (
+          <Notifications
+            key={notificationStart}
+            initial={notificationStart}
+            token={token}
+            expired={clear}
+            navigate={fromNotification}
+          />
+        );
       case "requests":
         return (
           <Requests
@@ -847,12 +898,39 @@ export default function Home() {
           />
         );
       case "fundraising":
-        return <Campaigns token={token} expired={clear} />;
+        return (
+          <Campaigns
+            initial={
+              targetNotice?.category === "campaigns"
+                ? targetNotice.resource
+                : undefined
+            }
+            token={token}
+            expired={clear}
+          />
+        );
       case "welfare":
-        return <WelfareFunds token={token} expired={clear} />;
+        return (
+          <WelfareFunds
+            initial={
+              targetNotice?.category === "welfare"
+                ? targetNotice.kind === "donation"
+                  ? "donations"
+                  : "requests"
+                : undefined
+            }
+            token={token}
+            expired={clear}
+          />
+        );
       case "elections":
         return (
           <Elections
+            result={
+              targetNotice?.kind === "results"
+                ? targetNotice.resource
+                : undefined
+            }
             token={token}
             expired={clear}
             complaint={
@@ -1181,6 +1259,12 @@ export default function Home() {
               () => go("language"),
               ur ? "Roman Urdu" : "English",
             )}
+            {home.notificationsEnabled &&
+              menu(
+                tr("Notification preferences", "Ittilaat ki tarjeehat"),
+                "Bell",
+                () => openCenter("settings"),
+              )}
             {menu(t.appearance, "SunMoon", () => go("mode"), t[mode])}
             {menu(t.logout, "LogOut", () => show("logout"))}
           </>
@@ -1390,8 +1474,13 @@ export default function Home() {
           <Copy kind="heading">{titles[page]}</Copy>
           {page === "home" && home && (
             <>
-              <EventBanner token={token} open={openEvents} />
-              <NewsBanner token={token} open={openFeed} />
+              {home.notificationsEnabled && (
+                <NotificationBanner
+                  token={token}
+                  expired={clear}
+                  open={() => openCenter()}
+                />
+              )}
             </>
           )}
           {!!notice && <Copy accent>{notice}</Copy>}

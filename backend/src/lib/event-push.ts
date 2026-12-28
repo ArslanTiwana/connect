@@ -86,9 +86,11 @@ export async function deliver(
 ) {
   const device = deviceSchema.parse(subscription);
   const title = urgent ? "TiwanaConnect · Priority" : "TiwanaConnect";
-  const body = eventId.startsWith("post:")
-    ? "Open TiwanaConnect to read a family announcement."
-    : "Open the app to view your event update.";
+  const body = eventId.startsWith("notice:")
+    ? "Open TiwanaConnect to view your update."
+    : eventId.startsWith("post:")
+      ? "Open TiwanaConnect to read a family announcement."
+      : "Open the app to view your event update.";
   if ("expo" in device) {
     const response = await fetch("https://exp.host/--/api/v2/push/send", {
       method: "POST",
@@ -151,7 +153,7 @@ export async function dispatch(eventId: string) {
   if (
     !event ||
     event.family.disabled.some((k) =>
-      ["Events", "Member accounts", "Registry"].includes(k),
+      ["Events", "Member accounts", "Registry", "Notifications"].includes(k),
     )
   )
     return;
@@ -171,6 +173,7 @@ export async function dispatch(eventId: string) {
           account: {
             select: {
               active: true,
+              notifyPush: true,
               person: { select: { archived: true, deceased: true } },
               eventPreference: true,
               eventDevices: true,
@@ -196,7 +199,9 @@ export async function dispatch(eventId: string) {
         )
           return;
         if (
+          n.read ||
           !account.active ||
+          !account.notifyPush ||
           account.person.deceased ||
           account.person.archived ||
           (p && !(n.urgent ? p.urgent : p.regular))

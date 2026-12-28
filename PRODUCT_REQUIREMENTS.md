@@ -37,7 +37,14 @@ Active members submit text/images for admin approval. Configurable categories, a
 - The sender selects administration or the serving president. Disable the president choice during a vacancy. Avoid forwarding private complaints to a successor. The sender can explicitly redirect a pending complaint. Only an authorized super admin may identify the sender of an anonymous complaint while it remains pending.
 
 ## Notifications
-Mobile push and in-app, per-category preferences, immediate priority urgent events unless disabled. Official announcements/elections push; deep link to relevant screen. No reaction/comment, registry-change, birthday or anniversary notifications. Mark all read/delete, retain 30 days. Admin custom alerts to all/branches/individuals.
+
+- Members control in-app and mobile push delivery separately, with individual switches for official announcements, presidential elections, ordinary events and reminders, priority Janazah invitations, welfare, fundraising, request decisions and administration messages.
+- Notify active members when nominations open and results are certified. Notify only approved electors when a contested vote opens. Never generate alerts for individual votes.
+- Welfare and fundraising updates go only to the people directly involved. The device preview omits financial details, identities and message text.
+- After approval or rejection of a member request or complaint, active submitters may receive “A request was processed”. Retain no request identifier, subject, outcome or link to a deleted submission. Withdrawal creates no alert.
+- Open the relevant authenticated destination. Mark all read or delete notices without deleting the source. Keep a rolling 30-day inbox. Exclude comments, reactions, registry changes, birthdays and anniversaries.
+- Administrators with Notifications permission can review and send a custom title and message to all active members, selected branches or selected individuals. Respect preferences and avoid duplicate recipients.
+
 ## Administration and reporting
 Multiple independent administrative accounts, configurable module-level permissions; president restricted web dashboard. No Excel imports/manual records only; authorized export Excel/PDF of registry, financial statements, attendance, election results, directory (privacy applied). Super admin branding, feature toggles, admin management, architecture ready multi-biradari. Audit important changes identifying administrator; financial edits prior values. Manual backups; no automatic app backups. Web English only; mobile English and Roman Urdu. Light default, dark option; Coral Bloom, soft rounded buttons, subtle border cards, dark headings, shared token system, General Sans desired, rounded outline icons, balanced density.
 ## Pending decisions

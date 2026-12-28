@@ -124,6 +124,14 @@ model Connection {
 }
 
 model MemberAccount {
+  notifications      Notification[]
+  notifyPush         Boolean          @default(true)
+  notifyInbox        Boolean          @default(true)
+  notifyElections    Boolean          @default(true)
+  notifyCustom       Boolean          @default(true)
+  notifyWelfare      Boolean          @default(true)
+  notifyCampaigns    Boolean          @default(true)
+  notifyRequests     Boolean          @default(true)
   requests           MemberRequest[]
   listings           NetworkListing[]
   announcementAlerts Boolean          @default(true)
@@ -459,6 +467,7 @@ model EventGuest {
 }
 
 model EventNotice {
+  inApp    Boolean    @default(true)
   id       String     @id @default(uuid()) @db.Uuid
   tenant   String     @db.Uuid
   eventId  String     @db.Uuid
@@ -612,6 +621,7 @@ model FeedReport {
 }
 
 model FeedNotice {
+  inApp    Boolean       @default(true)
   tenant   String        @db.Uuid
   postId   String        @db.Uuid
   member   String        @db.Uuid
@@ -684,20 +694,45 @@ model NetworkListing {
 }
 
 model MemberRequest {
-  id         String        @id @default(uuid()) @db.Uuid
-  tenant     String        @db.Uuid
-  sender     String        @db.Uuid
-  account    MemberAccount @relation(fields: [tenant, sender], references: [tenant, personId], onDelete: Cascade)
-  kind       String
-  target     String?       @db.Uuid
-  topic      String        @default("")
-  details    String        @default("")
-  president  String?       @db.Uuid
-  anonymous  Boolean       @default(false)
-  version    Int           @default(1)
-  created    DateTime      @default(now()) @db.Timestamptz(3)
+  id        String        @id @default(uuid()) @db.Uuid
+  tenant    String        @db.Uuid
+  sender    String        @db.Uuid
+  account   MemberAccount @relation(fields: [tenant, sender], references: [tenant, personId], onDelete: Cascade)
+  kind      String
+  target    String?       @db.Uuid
+  topic     String        @default("")
+  details   String        @default("")
+  president String?       @db.Uuid
+  anonymous Boolean       @default(false)
+  version   Int           @default(1)
+  created   DateTime      @default(now()) @db.Timestamptz(3)
 
   @@index([tenant, sender])
   @@index([tenant, president, created])
   @@map("member_requests")
+}
+
+model Notification {
+  id       String        @id @default(uuid()) @db.Uuid
+  tenant   String        @db.Uuid
+  member   String        @db.Uuid
+  account  MemberAccount @relation(fields: [tenant, member], references: [tenant, personId], onDelete: Cascade)
+  batch    String        @db.Uuid
+  category String
+  kind     String
+  resource String?       @db.Uuid
+  title    String?
+  message  String?
+  due      DateTime      @default(now()) @db.Timestamptz(3)
+  until    DateTime      @db.Timestamptz(3)
+  read     Boolean       @default(false)
+  pushed   Boolean       @default(false)
+  inApp    Boolean       @default(true)
+  attempts Int           @default(0)
+
+  @@unique([batch, member])
+  @@index([tenant, member, due])
+  @@index([batch, pushed, due])
+  @@index([due])
+  @@map("notifications")
 }

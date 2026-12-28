@@ -1,6 +1,6 @@
 # TiwanaConnect
 
-Private-access family management software. The source repository is public by owner choice; the application and member data are not public. The web application serves administrator sign-in and the family registry at /admin. The member app includes a privacy-filtered tree, profiles, account settings, elections, welfare, fundraising, family events, family updates, professional networking and private member requests. The mobile Vercel project proxies /api/v1/member to the backend for same-origin cookie sessions. Keep the stable domains in frontend/vercel.json, the member API and the mobile client in sync. See IMPLEMENTATION_PLAN.md for coverage.
+Private-access family management software. The source repository is public by owner choice; the application and member data are not public. The web application serves administrator sign-in and the family registry at /admin. The member app includes a privacy-filtered tree, profiles, account settings, elections, welfare, fundraising, family events, family updates, professional networking, private member requests and notifications. The mobile Vercel project proxies /api/v1/member to the backend for same-origin cookie sessions. Keep the stable domains in frontend/vercel.json, the member API and the mobile client in sync. See IMPLEMENTATION_PLAN.md for coverage.
 
 ## First super administrator
 
@@ -145,3 +145,15 @@ At /admin#requests, grant Member requests to review complaints addressed to admi
 The president's private inbox is at /president. The server checks the active term on every visit and decision. Only the super admin with registry access can check the sender of a pending anonymous complaint. Use Check identity in the review dialog or enter the full complaint reference from the intended reviewer under Complaint identity. A lookup does not grant access to the president's message. Anonymous authors should omit identifying details from the message itself.
 
 The versioned migration 20261229040000_member_requests creates the pending queue. Older election clients submit through the same server-side workflow. The earlier presidential inbox was empty on the designated branch at migration time.
+
+## Notifications
+
+Open **Notifications** from Home or More. An unread count and a priority invitation appear on Home when applicable. **Manage** removes a notice after confirmation. Opening a notice marks it read and checks access to its destination. Events and announcements share the same read and delete state across their own screens and the notification center.
+
+In **Settings → Notification preferences**, choose in-app and push delivery, then enable push on each device and grant the system permission. **Other alerts** includes the Janazah switch. Disabling an event category cancels its pending reminders. The two delivery channels operate independently. Device registration is shared with event and announcement alerts.
+
+Grant **Notifications** to a trusted administrator. At /admin#notifications, choose the audience, review the message and confirm. Counts refer to eligible accounts before opt-outs. Selected branches include eligible ancestors and descendants. If the audience changes, refresh and review again. The audit log retains the actor, send reference, audience mode and count. Keep confidential information out of custom messages.
+
+The server writes notices in the same transaction as their source. The unified inbox excludes future reminders and entries aged 30 days or more. Production queue callbacks process delivery and schedule daily expiry sweeps while rows remain. The shared queue carries identifiers and housekeeping signals. The push preview contains no message text or request outcome. An approved or rejected request yields only “A request was processed” for the active submitter. Opening it leads to My requests. The original submission stays erased.
+
+For device acceptance use an authorized test account, opt in on a supported browser or signed native build, and send only to that test account. Check foreground, background, signed-out tap-through, mute and device removal. Expo Android and iOS delivery requires a configured EAS project and platform push credentials.

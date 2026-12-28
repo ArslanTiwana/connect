@@ -1,3 +1,4 @@
+import { sender } from "@/lib/notifications";
 import { requests } from "@/lib/requests";
 import { network } from "@/lib/network";
 import { directoryRows } from "../../../../../../network";
@@ -161,6 +162,7 @@ export async function GET(req: NextRequest) {
             "Newsfeed",
             "Professional network",
             "Member requests",
+            "Notifications",
           ]
             .filter((right) => !allowed(s, right))
             .map((right) => ({ event: { startsWith: right + " · " } })),
@@ -300,6 +302,17 @@ async function change(tx: Prisma.TransactionClient, s: Session, b: Body) {
     });
   };
   const op = b.op;
+  if (op === "notifications") {
+    check("Notifications");
+    return {
+      notifications: await sender(
+        tx,
+        tenant,
+        { id: actorId, name: actor, registry: allowed(s, "Registry") },
+        b.change,
+      ),
+    };
+  }
   if (op === "requests") {
     check("Member requests");
     return {

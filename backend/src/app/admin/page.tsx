@@ -1,4 +1,5 @@
 "use client";
+import NotificationDesk from "./notifications";
 import { RequestDesk } from "./requests";
 import { NetworkDesk } from "./network";
 import { FeedDesk } from "./feed";
@@ -6,6 +7,7 @@ import { EventDesk } from "./events";
 import { useEffect, useState } from "react";
 import {
   Mail,
+  Bell,
   Users,
   LayoutDashboard,
   Vote,
@@ -336,6 +338,7 @@ export default function AdminPage() {
       can(data, "Professional network"),
     ],
     ["requests", "Member requests", Mail, can(data, "Member requests")],
+    ["notifications", "Notifications", Bell, can(data, "Notifications")],
     ["elections", "Elections", Vote, registry && can(data, "Elections")],
     [
       "accounts",
@@ -376,6 +379,8 @@ export default function AdminPage() {
       <WelfareDesk />
     ) : tab === "fundraising" && can(data, "Fundraising") ? (
       <CampaignDesk />
+    ) : tab === "notifications" && can(data, "Notifications") ? (
+      <NotificationDesk />
     ) : tab === "requests" && can(data, "Member requests") ? (
       <RequestDesk
         owner={owner}

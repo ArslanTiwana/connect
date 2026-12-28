@@ -1,3 +1,4 @@
+import { notifications } from "@/lib/notifications";
 import { requests } from "@/lib/requests";
 import { network, workPreview } from "@/lib/network";
 import { newsfeed } from "@/lib/newsfeed";
@@ -44,6 +45,7 @@ const preferences = person
   .strict();
 const editVersion = z.iso.datetime();
 const action = z.discriminatedUnion("op", [
+  z.object({ op: z.literal("notifications"), change: z.unknown() }).strict(),
   z.object({ op: z.literal("requests"), change: z.unknown() }).strict(),
   z.object({ op: z.literal("network"), change: z.unknown() }),
   z.object({ op: z.literal("feed"), change: z.unknown() }),
@@ -157,6 +159,24 @@ export async function POST(req: NextRequest) {
         )
           throw new Problem(login ? "unavailable" : "expired", 401);
         const me = p.id;
+        if (a.op === "notifications") {
+          try {
+            return {
+              data: {
+                notifications: await notifications(
+                  tx,
+                  tenant,
+                  me,
+                  hash(token),
+                  a.change,
+                ),
+              },
+            };
+          } catch (e) {
+            if (e instanceof InputError) throw new Problem("unavailable", 403);
+            throw e;
+          }
+        }
         if (a.op === "requests") {
           try {
             return {
@@ -476,6 +496,8 @@ export async function POST(req: NextRequest) {
             tree,
             owner,
             policy: family.policy,
+            notificationsEnabled:
+              !p.deceased && !family.disabled.includes("Notifications"),
             requestsEnabled:
               !p.deceased && !family.disabled.includes("Member requests"),
             networkEnabled:
