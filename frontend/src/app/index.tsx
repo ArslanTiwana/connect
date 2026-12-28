@@ -16,6 +16,7 @@ import { useState, useEffectEvent, useEffect, type ReactNode } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   ScrollView,
+  Image,
   View,
   Text,
   Pressable,
@@ -327,6 +328,7 @@ export default function Home() {
       owner: r.owner,
       policy: r.policy,
       family: r.family,
+      logo: r.logo,
       expires: r.expires,
     });
     if (r.view && browserSession()) setToken(r.view);
@@ -1534,15 +1536,23 @@ export default function Home() {
   ];
   const brand = (
     <View style={[row, { flex: 1 }]}>
-      <View
-        style={{
-          padding: 9,
-          backgroundColor: colors.ink,
-          borderRadius: tokens.radius.md,
-        }}
-      >
-        <Icon name="Network" color={colors.onInk} />
-      </View>
+      {home?.logo ? (
+        <Image
+          source={{ uri: home.logo }}
+          resizeMode="contain"
+          style={{ width: 40, height: 40, borderRadius: tokens.radius.md }}
+        />
+      ) : (
+        <View
+          style={{
+            padding: 9,
+            backgroundColor: colors.ink,
+            borderRadius: tokens.radius.md,
+          }}
+        >
+          <Icon name="Network" color={colors.onInk} />
+        </View>
+      )}
       <Copy kind="bold">{home?.family || "TiwanaConnect"}</Copy>
     </View>
   );

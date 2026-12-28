@@ -1,7 +1,7 @@
 # TiwanaConnect — Living implementation plan
 
-**Revision:** 1.8 · 29 December 2026  
-**Stage:** Module 11 accounts, privacy and security implemented. Owner acceptance and physical device checks remain.
+**Revision:** 1.9 · 29 December 2026  
+**Stage:** Module 12 administration and reporting implemented. Owner acceptance, physical device and family pilot checks remain.
 **Source of truth:** This tracker lives at `IMPLEMENTATION_PLAN.md` in the single Git repository. Update it with each reviewed implementation checkpoint. Product rules remain in the agreed requirements; this document does not silently change them.
 
 ## 1. Baseline and current progress
@@ -14,7 +14,7 @@
 | Figma | Updated by owner | Owner-held Figma design (private link omitted); check each screen against implementation |
 | GitHub | Foundation pushed | `ArslanTiwana/connect`, `main`, foundation commit `248156860a7acbf38584286ef3f34728343118b4`; public by owner choice |
 | Neon PostgreSQL | Development connected | Initial tenant table verified, live API database health passed; migration ledger recorded on Neon via connector; production unchanged |
-| Application code, tests and deployment | Accounts, privacy and security | See section 22 for scope and checks. |
+| Application code, tests and deployment | Administration and reporting | See section 23 for scope and checks. |
 
 ### Live applications
 
@@ -117,7 +117,7 @@ Use vertical slices: schema + migration -> guarded API/services -> admin action 
 | 6 | Events and invitations | Multi-function weddings, admin vs personal events, audience selection, invited active accounts, RSVP, change/cancel, reminders and Janazah alerts | Implemented, owner and device checks pending |
 | 7 | Newsfeed and announcements | Moderation/publishing, image posts, anonymity, audience, reactions, comments, polls, reports and pinned announcements | Implemented, owner and device checks pending |
 | 8 | Professional network and member requests | Optional profile directory and business, jobs/help posts, private minimal request flow, corrections and complaints | Implemented, owner review pending |
-| 9 | Notifications, complete administration, reporting | Category preferences, push deep links, 30-day history, exports, logs, module switches and manual backup/restore; notification capability integrated earlier for modules as needed | In progress. Notifications implemented, consolidated reports and manual backups pending |
+| 9 | Notifications, complete administration, reporting | Category preferences, push deep links, 30-day history, exports, logs, module switches and manual backup/restore; notification capability integrated earlier for modules as needed | Implemented, owner acceptance and physical push checks pending |
 | 10 | Integration and family pilot | Complete inventory coverage, both themes and member languages, responsive admin, Android/iOS device testing, security & privacy gates, private staging; launch only after approval | Not started |
 
 Feature dependencies: foundational auth, authorization, tokens, member records, audit and shared notification hooks are built before dependent features. Heritage stays deferred. All design inventory IDs remain tracked; implementation-specific error/empty/loading/permission states may add more.
@@ -283,3 +283,12 @@ Resolve before implementing the corresponding workflow; configurable values need
 - Home and More respect family switches. Loading, lost connection, restricted access, unavailable sections and expired sessions have separate English and Roman Urdu states. On returning to the app, the client rechecks access. Browser tabs bind requests to their original cookie session so an older tab cannot write as another signed-in member.
 - Verification passed for Prisma validation, type checks, lint, 71 tests, Next.js and Expo web builds, and Android and iOS JavaScript exports. Isolated PostgreSQL and Chromium tests covered preview parity, field and name grants, Roman Urdu, disabled modules, reconnect, session rotation, browser account changes, sign-out, admin reset and copy, suspension, reactivation, username changes, stale edits, restricted staff and optional two-factor enrollment and challenge. No hosted migration or real account edits were needed.
 - Owner acceptance can start at /admin#accounts and Settings → Privacy. Physical device and push checks remain. Next is Module 12, Administration and Reporting, including central exports and manual backups. Heritage stays deferred.
+
+## 23. Administration and reporting · 29 December 2026
+
+- Module 12 adds All modules, the Super admin menu, permission groups, immediate staff removal with retained history, family switches with confirmation, and the family logo on member home. Activity now supports paginated search and a detail dialog. Pausing a module retains its records.
+- Reports and exports includes the family registry, financial statements, attendance, certified results and the professional directory. Reports use the existing source projections with fresh checks for each preview, workbook and print operation. Attendance exports mask restricted identities even for registry staff. PDF uses the browser print dialog.
+- Implementation defaults pending owner review are Exports plus the source module, Registry also required for election reports, and owner-only encrypted manual downloads. Recovery is an offline operation into a different empty database. The README documents the procedure and private material included in each archive. No migration or hosted restore was necessary.
+- Completed the life events menu, member picker for either end of a relationship, restricted connection navigation and full profile access from quick profiles. The two erased request-history states remain intentionally removed.
+- Passed Prisma validation, type checks, lint, 76 tests, both web builds and Android and iOS JavaScript exports. Chromium and isolated PostgreSQL checks exercised all five previews, actual workbook download, printed PDFs, masking, report permissions, staff session revocation, module switches, audit search, life events and the member tree. A browser-downloaded encrypted archive larger than 6 MB restored into a separate empty database. File bytes, attachments, election children, family isolation, session exclusion, incorrect passphrase and occupied-destination rejection were checked.
+- Next is owner acceptance of the live administration and member interfaces, recovery rehearsal with a private owner-held file, physical Android and iOS checks, push delivery and a small invited family pilot. No real family messages were sent. Heritage remains deferred.

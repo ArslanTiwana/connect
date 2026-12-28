@@ -1,4 +1,6 @@
 "use client";
+import { Reports } from "./reports";
+import { Backup } from "./backup";
 import { Relatives } from "./relatives";
 import { connections, type ActionTarget } from "@/lib/registry-tools";
 import { LoginReceipt, type CreatedLogin } from "./member-access";
@@ -16,6 +18,10 @@ import {
   Bell,
   Users,
   LayoutDashboard,
+  PanelsTopLeft,
+  FileSpreadsheet,
+  Shield,
+  DatabaseBackup,
   Vote,
   HeartHandshake,
   Megaphone,
@@ -200,6 +206,10 @@ function Overview(c: Controls) {
   return (
     <>
       <Title title="Overview">
+        <button onClick={() => go("modules")}>
+          <PanelsTopLeft />
+          All modules
+        </button>
         {can(data, "Member requests") && (
           <button onClick={() => go("requests")}>
             <Mail />
@@ -335,6 +345,10 @@ function Overview(c: Controls) {
     </>
   );
 }
+// These destinations share a single Next.js page. Hash changes also support browser Back.
+function openSection(path: string) {
+  window.location.hash = path;
+}
 export default function AdminPage() {
   const [target, open] = useState<ActionTarget>(),
     [receipt, provide] = useState<CreatedLogin>();
@@ -349,10 +363,6 @@ export default function AdminPage() {
     const update = () => {
       open(undefined);
       P(location.hash.slice(1) || "overview");
-      if (location.hash === "#activity")
-        api()
-          .then(D)
-          .catch((e) => fail(e.message));
       M(false);
       window.scrollTo(0, 0);
     };
@@ -374,7 +384,7 @@ export default function AdminPage() {
   function go(path: string) {
     fail("");
     M(false);
-    location.hash = path;
+    openSection(path);
   }
   async function run(
     b: Record<string, unknown>,
@@ -431,7 +441,7 @@ export default function AdminPage() {
           ) {
             fail("Saved. Refresh to load the updated records.");
             if (b.op === "save" && to === "saved")
-              location.hash = "member/" + r.id;
+              openSection("member/" + r.id);
             return r;
           }
           throw new Error("Refresh to load the latest records.");
@@ -515,9 +525,17 @@ export default function AdminPage() {
       KeyRound,
       registry && can(data, "Member accounts"),
     ],
+    ["reports", "Reports and exports", FileSpreadsheet, can(data, "Exports")],
+    ["super", "Super admin", Shield, owner],
     ["admins", "Administrators", UserRoundCog, owner],
-    ["activity", "Activity log", ScrollText, true],
+    [
+      "activity",
+      "Activity log",
+      ScrollText,
+      !data.family.disabled.includes("Activity log"),
+    ],
     ["settings", "Family settings", Settings, owner],
+    ["backup", "Manual backup", DatabaseBackup, owner],
     ["security", "My security", ShieldCheck, true],
   ] as const;
   const active = ["member", "new", "edit", "archives"].includes(tab)
@@ -527,13 +545,94 @@ export default function AdminPage() {
   const body =
     tab === "overview" ? (
       <Overview {...c} />
+    ) : tab === "modules" || (tab === "super" && owner) ? (
+      <>
+        <Title
+          title={tab === "super" ? "Super admin" : "Administration modules"}
+        />
+        {tab === "super" ? (
+          <section className="panel stack">
+            <h2>{data.family.name}</h2>
+            <p>Manage access, family preferences and recovery.</p>
+            {(
+              [
+                [
+                  "admins",
+                  "Administrators",
+                  "Independent accounts and permission groups",
+                  UserRoundCog,
+                ],
+                [
+                  "settings/branding",
+                  "Family branding",
+                  "Family name and logo",
+                  Settings,
+                ],
+                [
+                  "settings/modules",
+                  "Module availability",
+                  "Pause or restore family features",
+                  PanelsTopLeft,
+                ],
+                [
+                  "settings/policy",
+                  "Default identity policy",
+                  "Name, photograph and close-relative rules",
+                  Shield,
+                ],
+                [
+                  "backup",
+                  "Manual backup",
+                  "Create a family recovery file",
+                  DatabaseBackup,
+                ],
+              ] as const
+            ).map(([path, title, detail, Icon]) => (
+              <button
+                key={path}
+                className="report-item"
+                onClick={() => go(path)}
+              >
+                <Icon />
+                <span>
+                  <strong>{title}</strong>
+                  <small>{detail}</small>
+                </span>
+                <ChevronRight />
+              </button>
+            ))}
+          </section>
+        ) : (
+          <div className="module-grid">
+            {nav.map(
+              ([path, title, Icon, visible]) =>
+                visible &&
+                path !== "overview" && (
+                  <button
+                    className="report-item"
+                    key={path}
+                    onClick={() => go(path)}
+                  >
+                    <Icon />
+                    <strong>{title}</strong>
+                    <ChevronRight />
+                  </button>
+                ),
+            )}
+          </div>
+        )}
+      </>
+    ) : tab === "reports" && can(data, "Exports") ? (
+      <Reports {...c} selection={id} />
+    ) : tab === "backup" && owner ? (
+      <Backup {...c} />
     ) : tab === "security" ? (
       <Security {...c} />
     ) : tab === "settings" && owner ? (
-      <SettingsForm {...c} />
+      <SettingsForm {...c} section={id} />
     ) : tab === "admins" && owner ? (
       <Manage {...c} />
-    ) : tab === "activity" ? (
+    ) : tab === "activity" && !data.family.disabled.includes("Activity log") ? (
       <>
         <Title title="Activity log" />
         <section className="panel">
@@ -629,7 +728,7 @@ export default function AdminPage() {
                 <ArrowLeft />
               </button>
             )}
-            {label}
+            {tab === "modules" ? "All modules" : label}
           </div>
           <button
             className="icon"

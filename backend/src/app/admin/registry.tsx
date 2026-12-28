@@ -932,7 +932,8 @@ export function Editor({
 
 export function Details(c: Controls & { member: Member }) {
   const { member: p, go, busy, run, data, fail } = c,
-    [manage, M] = useState(false);
+    [manage, M] = useState(false),
+    [life, L] = useState(false);
   const related = data.links.filter((l) => [l.source, l.target].includes(p.id));
   const docs = can(data, "Documents");
   async function upload(f: File, photo: boolean) {
@@ -1001,10 +1002,13 @@ export function Details(c: Controls & { member: Member }) {
           <div className="bar">
             <h2>Relationships & life events</h2>
             {!p.archived && (
-              <button onClick={() => c.relatives(p.id, "manage")}>
-                <Link2 />
-                Manage connections
-              </button>
+              <div className="row">
+                <button onClick={() => L(true)}>Life events</button>
+                <button onClick={() => c.relatives(p.id, "manage")}>
+                  <Link2 />
+                  Manage connections
+                </button>
+              </div>
             )}
           </div>
           <p>Birth — {displayDate(p.born)}</p>
@@ -1158,6 +1162,31 @@ export function Details(c: Controls & { member: Member }) {
           )}
         </div>
       </div>
+      {life && (
+        <Modal title="Life events" close={() => L(false)}>
+          <div className="stack">
+            <strong>{p.name}</strong>
+            <button onClick={() => go("edit/" + p.id)}>
+              Birth · {displayDate(p.born) || "Record date"}
+            </button>
+            <button
+              onClick={() => {
+                L(false);
+                c.relatives(p.id, "manage");
+              }}
+            >
+              Marriage or divorce
+            </button>
+            <button onClick={() => go("edit/" + p.id)}>
+              {p.deceased ? "Death · " + displayDate(p.died) : "Record death"}
+            </button>
+            <small>
+              Recording a death leaves account access unchanged. Use Member
+              accounts to review sign-in separately.
+            </small>
+          </div>
+        </Modal>
+      )}
       {manage && <Account {...c} p={p} close={() => M(false)} />}
     </>
   );

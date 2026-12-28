@@ -47,5 +47,7 @@ Active members submit text/images for admin approval. Configurable categories, a
 
 ## Administration and reporting
 Multiple independent administrative accounts, configurable module-level permissions; president restricted web dashboard. No Excel imports/manual records only; authorized export Excel/PDF of registry, financial statements, attendance, election results, directory (privacy applied). Super admin branding, feature toggles, admin management, architecture ready multi-biradari. Audit important changes identifying administrator; financial edits prior values. Manual backups; no automatic app backups. Web English only; mobile English and Roman Urdu. Light default, dark option; Coral Bloom, soft rounded buttons, subtle border cards, dark headings, shared token system, General Sans desired, rounded outline icons, balanced density.
-## Pending decisions
-See IMPLEMENTATION_PLAN.md. Heritage explicitly deferred. Resolve exact close-relative policies, no-confidence threshold value, financial limit value, request retention/categories, backup/restore and permission matrix before corresponding implementations.
+## Implementation defaults for review
+The super admin creates encrypted family recovery files on demand. Recovery uses a dedicated offline tool against a separate empty database. Staff need Exports and permission for the relevant report module. Registry and election reports also require Registry. Removing an administrator revokes access and preserves audit history.
+## Family configuration
+Set the relationship policy, no-confidence threshold and presidential approval limit for the family. See IMPLEMENTATION_PLAN.md for verification and acceptance work. Heritage remains deferred.

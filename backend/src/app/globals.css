@@ -1500,3 +1500,98 @@ dialog:has(.family-dialog) {
     display: none !important;
   }
 }
+
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
+  gap: var(--space-md);
+}
+.module-grid .access-toggle,
+.report-item {
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  text-align: left;
+}
+.report-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-md);
+  align-items: center;
+  justify-content: start;
+  min-height: 72px;
+}
+.module-grid small,
+.report-item small {
+  display: block;
+  font-weight: 400;
+  margin-top: var(--space-xs);
+}
+.report-item svg:first-child {
+  color: var(--coral);
+}
+.report-preview {
+  margin-top: var(--space-lg);
+}
+.report-scroll {
+  overflow: auto;
+}
+.report-scroll table {
+  min-width: 820px;
+}
+.report-scroll td,
+.report-scroll th {
+  padding: var(--space-sm);
+  min-width: 86px;
+}
+.report-scroll td:first-child {
+  min-width: 76px;
+}
+.report-scroll th {
+  background: var(--wash);
+  color: var(--heading);
+}
+.report-scroll td {
+  vertical-align: top;
+}
+.report-filters select {
+  min-width: 0;
+  max-width: 100%;
+}
+@media print {
+  body:has(.report-preview)
+    :is(aside, .top, .heading, .report-filters, .flash) {
+    display: none !important;
+  }
+  body:has(.report-preview),
+  .report-preview,
+  .report-preview * {
+    background: white !important;
+    color: black !important;
+  }
+  .report-preview {
+    display: block;
+    border: none;
+    margin: 0;
+    padding: 0;
+  }
+  .report-scroll {
+    overflow: visible;
+  }
+  .report-scroll table {
+    table-layout: fixed;
+    min-width: 0;
+    font-size: 9pt;
+  }
+  .report-scroll td,
+  .report-scroll th,
+  .report-scroll td:first-child {
+    min-width: 0;
+    padding: 4px;
+    white-space: normal;
+  }
+  .report-preview tr {
+    break-inside: avoid;
+  }
+}

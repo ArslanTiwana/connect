@@ -50,6 +50,7 @@ export type MemberHome = {
   owner: Details & Preferences & { updated: string; username: string };
   policy: string[];
   family: string;
+  logo?: string | null;
 };
 export type PublicProfile = Person &
   Details & {

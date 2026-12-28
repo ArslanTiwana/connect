@@ -48,7 +48,11 @@ export async function api(b?: Record<string, unknown>) {
   );
   if (res.ok && b?.format === "xlsx") {
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(await res.blob());
+    a.href = URL.createObjectURL(
+      new Blob([await res.arrayBuffer()], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      }),
+    );
     a.download =
       b.op === "network"
         ? "professional-directory.xlsx"
@@ -90,11 +94,13 @@ export function Brand({ data }: { data?: Workspace }) {
 export function Password({
   label = "Password",
   field = "password",
+  minimum = 12,
   optional = false,
   current = false,
 }: {
   label?: string;
   field?: string;
+  minimum?: number;
   optional?: boolean;
   current?: boolean;
 }) {
@@ -108,9 +114,11 @@ export function Password({
           name={field}
           required={!optional}
           autoComplete={current ? "current-password" : "new-password"}
-          minLength={current ? 1 : 12}
+          minLength={current ? 1 : minimum}
           maxLength={128}
-          placeholder={current ? "Enter password" : "At least 12 characters"}
+          placeholder={
+            current ? "Enter password" : "At least " + minimum + " characters"
+          }
         />
         <button
           type="button"

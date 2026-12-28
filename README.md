@@ -176,3 +176,48 @@ Grant **Notifications** to a trusted administrator. At /admin#notifications, cho
 The server writes notices in the same transaction as their source. The unified inbox excludes future reminders and entries aged 30 days or more. Production queue callbacks process delivery and schedule daily expiry sweeps while rows remain. The shared queue carries identifiers and housekeeping signals. The push preview contains no message text or request outcome. An approved or rejected request yields only “A request was processed” for the active submitter. Opening it leads to My requests. The original submission stays erased.
 
 For device acceptance use an authorized test account, opt in on a supported browser or signed native build, and send only to that test account. Check foreground, background, signed-out tap-through, mute and device removal. Expo Android and iOS delivery requires a configured EAS project and platform push credentials.
+
+## Administration and reporting
+
+From **Overview → All modules**, open the tools available to your role. The **Super admin** page groups independent administrators, family branding, module switches, the default identity policy and manual backups. Removing a staff member ends their sessions and clears their grants. Their disabled account and prior activity stay on record. Reassign the appropriate permissions before reactivating access.
+
+**Reports and exports** at `/admin#reports` previews each report before download. Use **Download Excel** for an XLSX workbook or **Print / Save PDF** and select Save as PDF in the browser. The server checks permissions again when preparing a file. A family-wide pause takes precedence over individual grants.
+
+| Report | Required permissions | Scope |
+| --- | --- | --- |
+| Family registry | Registry and Exports | Filter by branch and archive status. Excludes contacts and documents. Restricted records are masked. |
+| Financial statements | Welfare and Exports | Fund balances and verified transactions in whole PKR without donor or recipient names. |
+| Event attendance | Events and Exports | Select an event. Restricted guests and organizers stay masked even for registry staff. |
+| Election results | Registry, Elections and Exports | Select a certified election. Only turnout and candidate totals are included. |
+| Professional directory | Professional network and Exports | Directory listings with contact fields shared across the family. |
+
+**Activity log** at `/admin#activity` supports paginated search by actor, action or record. Times use Pakistan time. Open **View** for the recorded changes, including prior values for welfare corrections. Staff without the Activity log grant see their own actions within their permissions. The family switch can pause that screen.
+
+## Manual backup and recovery
+
+Use **Super admin → Manual backup** on a trusted device. Enter the current admin password and a separate recovery passphrase of at least 16 characters. Verify the browser saved the `.tcb` file. Keep the file private, store the passphrase separately, and note the Git revision used. Loss of the passphrase prevents recovery. There is no app-managed schedule.
+
+The encrypted snapshot contains a single family's source records, attachments, account password hashes, enrolled authenticator secrets, confidential pending cases, messages, elections, financial history and audit trail. It excludes active sessions, temporary setup grants, rate-limit counters, device registrations and push signing keys. It is sensitive even after encryption. A snapshot preserves data as it existed when created. Limit retention and retire obsolete copies, particularly when requests have since been erased.
+
+Run the recovery tool locally from the repository root with Node.js 24, the matching source revision and dependencies installed by `npm ci`. It processes the archive in memory. Use Bash on a trusted machine. The passphrase is read from standard input. Do not put it in a command-line argument, repository or support message.
+
+```bash
+read -r -s -p "Recovery passphrase " recovery_phrase
+printf '\n'
+printf '%s' "$recovery_phrase" | node backend/scripts/recover.mjs --verify /private/family.tcb
+unset recovery_phrase
+```
+
+To rehearse recovery, provision a **new empty PostgreSQL database** with an empty public schema and a direct connection. Keep the application disconnected from this target. The recovery tool refuses occupied targets and checks migration versions. It applies the checked-in schema, replaces only the initial seed records it just created and loads the snapshot in dependency order. A failed attempt may leave the newly provisioned schema in place. Use another empty target for a retry.
+
+```bash
+read -r -s -p "Empty destination database URL " RESTORE_DATABASE_URL
+printf '\n'
+export RESTORE_DATABASE_URL
+read -r -s -p "Recovery passphrase " recovery_phrase
+printf '\n'
+printf '%s' "$recovery_phrase" | node backend/scripts/recover.mjs --restore-empty /private/family.tcb
+unset recovery_phrase RESTORE_DATABASE_URL
+```
+
+Check the restored member and relationship counts, documents, fund totals, administrative sign-in and privacy before any separately authorized cutover. Review newer account suspensions, password changes, erasures and pending alerts against the snapshot. Old sessions and device subscriptions do not transfer. Sign in again and re-register devices after recovery. This tool never switches an application to the restored database.

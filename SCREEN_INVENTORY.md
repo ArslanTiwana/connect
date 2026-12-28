@@ -25,14 +25,14 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | M017 | Find a member | Implemented | Explore family tree (web tested, native bundles exported, device check pending) |
 | M018 | No relatives found | Implemented | Explore family tree (web tested, native bundles exported, device check pending) |
 | M019 | Family branches | Implemented | Explore family tree (web tested, native bundles exported, device check pending) |
-| M020 | Dialog • Khalid Tiwana | Partial | Member web → Explore family tree (quick profile only) |
+| M020 | Dialog • Khalid Tiwana | Implemented | Tree → member card → quick profile, center, expand, view full profile or find relationships |
 | M021 | Khalid Tiwana | Implemented | Member app → Tree → View profile (web verified, device review pending) |
 | M022 | Life timeline | Implemented | Member app → Tree → View profile (web verified, device review pending) |
 | M023 | Nadia Begum | Implemented | Member app → Tree → View profile (web verified, device review pending) |
 | M024 | Hassan Tiwana | Implemented | Member app → Tree → View profile (web verified, device review pending) |
-| M025 | Daughter of Rashid Tiwana | Partial | Member web → Explore family tree (quick profile only) |
+| M025 | Daughter of Rashid Tiwana | Implemented | Tree → restricted profile → View family connections · privacy mask preserved |
 | M026 | Find a relationship | Implemented | Explore family tree (web tested, native bundles exported, device check pending) |
-| M027 | Dialog • Choose a member | Partial | Member web → Explore family tree (member selects, dedicated picker pending) |
+| M027 | Dialog • Choose a member | Implemented | Find relationship → First or Second member → search or filter ancestors |
 | M028 | First cousins | Implemented | Explore family tree (web tested, native bundles exported, device check pending) |
 | M029 | Another connection | Implemented | Explore family tree (web tested, native bundles exported, device check pending) |
 | M030 | Presidential election | Implemented | Member → Presidential elections (English and Roman Urdu) |
@@ -212,7 +212,7 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | A001 | Administration | Implemented | /admin#overview (owner review pending) |
 | A002 | Verification code | Implemented | /admin#overview (owner review pending) |
 | A003 | Overview | Implemented | Overview → connection coverage and filtered registry shortcuts. Full audit history remains under Activity log. |
-| A004 | Administration modules | Planned | — |
+| A004 | Administration modules | Implemented | Overview → All modules · authorized destinations |
 | A005 | Family registry | Implemented | Family registry → Add relative or Manage connections on a member row |
 | A006 | Khalid Tiwana | Implemented | Member record → Add relative and Manage connections |
 | A007 | New family member | Implemented | New family member or Add relative → Create new |
@@ -229,7 +229,7 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | A018 | Account optional | Implemented | Member access → optional sign-in with editable credentials and copy after save |
 | A019 | Edit member | Implemented | /admin#registry (owner review pending) |
 | A020 | Dialog • Name and photograph | Implemented | /admin#registry (owner review pending) |
-| A021 | Life events | Partial | /admin#registry (owner review pending) |
+| A021 | Life events | Implemented | Family registry → member → Life events · birth, marriage, divorce and death |
 | A022 | Record death | Implemented | /admin#registry (owner review pending) |
 | A023 | Restricted documents | Implemented | /admin#registry (owner review pending) |
 | A024 | Add document | Implemented | /admin#registry (owner review pending) |
@@ -316,23 +316,23 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | A105 | Choose branches | Implemented | Admin → Notifications · /admin#notifications |
 | A106 | Choose recipients | Implemented | Admin → Notifications · /admin#notifications |
 | A107 | Dialog • Send notification? | Implemented | Admin → Notifications · /admin#notifications |
-| A108 | Reports and exports | Partial | /admin#events · attendance and /admin#network directory downloads and print previews. Central reports pending |
-| A109 | Financial statements | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
-| A110 | Export preview | Partial | /admin#events · attendance and /admin#network directory downloads and print previews. Central reports pending |
-| A111 | Activity log | Implemented | /admin#activity (owner review pending) |
-| A112 | Change details | Implemented | /admin#activity (owner review pending) |
-| A113 | Super admin | Partial | /admin#admins (owner review pending) |
-| A114 | Administrators | Implemented | /admin#admins (owner review pending) |
-| A115 | New administrator | Implemented | /admin#admins (owner review pending) |
-| A116 | Module permissions | Implemented | /admin#admins (owner review pending) |
-| A117 | Other permissions | Partial | /admin#admins (owner review pending) |
-| A118 | Dialog • Remove administrator? | Partial | /admin#admins (owner review pending) |
-| A119 | Family branding | Implemented | /admin#settings (owner review pending) |
-| A120 | Module availability | Partial | /admin#settings (owner review pending) |
-| A121 | Dialog • Disable selected module? | Implemented | /admin#settings (owner review pending) |
+| A108 | Reports and exports | Implemented | /admin#reports · permission-filtered list of five report types |
+| A109 | Financial statements | Implemented | Reports → Financial statements or Welfare → Statements · whole PKR |
+| A110 | Export preview | Implemented | Reports → Preview report → Download Excel or Print / Save PDF |
+| A111 | Activity log | Implemented | /admin#activity · searchable and paginated by permitted actions |
+| A112 | Change details | Implemented | Activity log → View · actor, record, PKT timestamp and available prior values |
+| A113 | Super admin | Implemented | /admin#super · staff, branding, availability, identity policy and recovery |
+| A114 | Administrators | Implemented | /admin#admins · independent administrators and disabled accounts |
+| A115 | New administrator | Implemented | Administrators → New administrator |
+| A116 | Module permissions | Implemented | Administrators → Edit → Module permissions |
+| A117 | Other permissions | Implemented | Administrators → Edit → Other permissions · accounts, documents, exports and activity |
+| A118 | Dialog • Remove administrator? | Implemented | Administrators → Remove → Remove access · immediate session revocation with history retained |
+| A119 | Family branding | Implemented | Super admin → Family branding · name and logo in admin and authenticated member app |
+| A120 | Module availability | Implemented | Super admin → Module availability · pause and resume per family |
+| A121 | Dialog • Disable selected module? | Implemented | Family settings → Save settings → confirm newly disabled modules |
 | A122 | Default identity policy | Implemented | Family settings → Default identity policy · super admin only |
-| A123 | Manual backup | Planned | — |
-| A124 | Backup created | Planned | — |
+| A123 | Manual backup | Implemented | /admin#backup · current owner password and separate recovery passphrase |
+| A124 | Backup created | Implemented | Backup created → encrypted file, size and Download again · isolated restore tested |
 | A125 | Restricted actions | Implemented | /admin#archives and /admin#requests · restricted actions |
 | A126 | Dialog • Permanently delete? | Implemented | /admin#archives (owner review pending) |
 | A127 | Complaint identity | Implemented | /admin#requests · super admin identity lookup for pending complaints |

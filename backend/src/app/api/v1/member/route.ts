@@ -141,6 +141,7 @@ export async function POST(req: NextRequest) {
                   select: {
                     id: true,
                     name: true,
+                    logo: true,
                     policy: true,
                     disabled: true,
                   },
@@ -522,6 +523,7 @@ export async function POST(req: NextRequest) {
               ? Date.now() + duration * 1000
               : activeSession!.expires,
             family: family.name,
+            logo: family.logo,
           },
           session,
         };

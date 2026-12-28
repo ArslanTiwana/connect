@@ -164,6 +164,8 @@ export function Explorer({
     [expanded, setExpanded] = useState([me]),
     [paternal, setPaternal] = useState(false);
   const [marked, mark] = useState<string[]>([]);
+  const [picking, pick] = useState<"from" | "to">(),
+    [ancestors, filterAncestors] = useState(false);
   const [panel, show] = useState(""),
     [selected, select] = useState(me),
     [from, setFrom] = useState(me),
@@ -273,6 +275,7 @@ export function Explorer({
     if (!pointers.current.size) pan(false);
   }
   function close() {
+    pick(undefined);
     show("");
     search("");
   }
@@ -337,6 +340,14 @@ export function Explorer({
   const matches = people.filter((p) =>
     display(p).toLowerCase().includes(query.trim().toLowerCase()),
   );
+  const choices =
+    picking && ancestors
+      ? matches.filter(
+          (p) =>
+            p.founder ||
+            links.some((e) => e.kind !== "Marriage" && e.source === p.id),
+        )
+      : matches;
   const sorted = [...people].sort(
     (a, b) =>
       Number(b.founder) - Number(a.founder) || label(a).localeCompare(label(b)),
@@ -788,7 +799,18 @@ export function Explorer({
                 : years(active) || t("Dates unknown", "Tareekh maloom nahi")}
             </div>
           </div>
-          {active.bio && <p>{active.bio}</p>}
+          {!active.restricted && active.bio && <p>{active.bio}</p>}
+          {active.restricted && links.some((e) => other(e, selected)) && (
+            <button
+              onClick={() => {
+                setPaternal(false);
+                centerAt(selected);
+              }}
+            >
+              <Network />
+              {t("View family connections", "Khandani rishtay dekhein")}
+            </button>
+          )}
           {onRelative && (
             <>
               <button
@@ -851,29 +873,75 @@ export function Explorer({
           </div>
         </Dialog>
       )}
-      {(panel === "path" || panel === "branches") && (
+      {picking && (
+        <Dialog
+          title={t("Choose a member", "Fard chunein")}
+          close={() => {
+            pick(undefined);
+            search("");
+          }}
+        >
+          <input
+            type="search"
+            aria-label={lookup}
+            placeholder={t("Search by name", "Naam se dhoondein")}
+            value={query}
+            onChange={(e) => search(e.target.value)}
+          />
+          <button
+            aria-pressed={ancestors}
+            onClick={() => filterAncestors(!ancestors)}
+          >
+            {ancestors
+              ? t("Show all members", "Tamam afraad dikhayein")
+              : t("Start from an ancestor", "Buzurg se shuru karein")}
+          </button>
+          <div className="tc-list">
+            {choices.map((p) => (
+              <button
+                key={p.id}
+                onClick={() => {
+                  if (picking === "from") setFrom(p.id);
+                  else setTo(p.id);
+                  pick(undefined);
+                  search("");
+                }}
+              >
+                <Face p={p} />
+                {display(p)} {years(p)}
+              </button>
+            ))}
+            {!choices.length && (
+              <p>{t("No relatives found", "Koi rishtedaar nahi mila")}</p>
+            )}
+          </div>
+        </Dialog>
+      )}
+      {!picking && (panel === "path" || panel === "branches") && (
         <Dialog title={panel === "path" ? finder : compare} close={close}>
-          <label>
-            {t("First member", "Pehla fard")}
-            <select
-              aria-label={t("First member", "Pehla fard")}
-              value={from}
-              onChange={(e) => setFrom(e.target.value)}
-            >
-              {options}
-            </select>
-          </label>
-          <label>
-            {t("Second member", "Doosra fard")}
-            <select
-              aria-label={t("Second member", "Doosra fard")}
-              value={to}
-              onChange={(e) => setTo(e.target.value)}
-            >
-              <option value="">{t("Choose a member", "Fard chunein")}</option>
-              {options}
-            </select>
-          </label>
+          {(["from", "to"] as const).map((k) => {
+            const text =
+                k === "from"
+                  ? t("First member", "Pehla fard")
+                  : t("Second member", "Doosra fard"),
+              id = k === "from" ? from : to;
+            return (
+              <div key={k} className="tc-list">
+                <strong>{text}</strong>
+                <button
+                  aria-label={text}
+                  onClick={() => {
+                    filterAncestors(false);
+                    search("");
+                    pick(k);
+                  }}
+                >
+                  <Search />
+                  {id ? display(get(id)) : t("Choose a member", "Fard chunein")}
+                </button>
+              </div>
+            );
+          })}
           {to && (
             <button
               onClick={() => {

@@ -19,3 +19,6 @@ frontend/ios/
 npm-debug.log*
 
 backend/next-env.d.ts
+
+# Family recovery archives are private even when encrypted.
+*.tcb

@@ -90,6 +90,44 @@ function error(e: unknown) {
     503,
   );
 }
+function activityFilter(s: Session, q = ""): Prisma.AuditWhereInput {
+  const hidden: Prisma.AuditWhereInput[] = [
+    "Welfare",
+    "Fundraising",
+    "Events",
+    "Newsfeed",
+    "Professional network",
+    "Member requests",
+    "Notifications",
+    "Elections",
+  ]
+    .filter(
+      (right) =>
+        !allowed(s, right) ||
+        (right === "Elections" && !allowed(s, "Registry")),
+    )
+    .map((right) => ({ event: { startsWith: right + " · " } }));
+  if (!allowed(s, "Elections") || !allowed(s, "Registry"))
+    hidden.push(
+      { event: { startsWith: "Election · " } },
+      { event: "Exported aggregate election results" },
+    );
+  if (!s.admin.owner) hidden.push({ event: "Manual backup" });
+  return {
+    tenant: s.admin.tenant,
+    NOT: hidden,
+    ...(!allowed(s, "Activity log") ? { actorId: s.adminId } : {}),
+    ...(q
+      ? {
+          OR: [
+            { actor: { contains: q, mode: "insensitive" } },
+            { event: { contains: q, mode: "insensitive" } },
+            { subject: { contains: q, mode: "insensitive" } },
+          ],
+        }
+      : {}),
+  };
+}
 export async function GET(req: NextRequest) {
   try {
     const db = getDb(),
@@ -107,7 +145,29 @@ export async function GET(req: NextRequest) {
     const { tenant, owner, family } = s.admin,
       registry = allowed(s, "Registry"),
       accounts = allowed(s, "Member accounts");
-    const file = req.nextUrl.searchParams.get("file");
+    const params = req.nextUrl.searchParams;
+    if (params.has("activity")) {
+      ensure(
+        !family.disabled.includes("Activity log"),
+        "Activity log is disabled.",
+      );
+      const q = z.string().trim().max(120).parse(params.get("activity"));
+      const page = z.coerce
+        .number()
+        .int()
+        .min(0)
+        .max(1000000)
+        .parse(params.get("page") || 0);
+      const records = await db.audit.findMany({
+        where: activityFilter(s, q),
+        orderBy: [{ at: "desc" }, { id: "desc" }],
+        skip: page * 20,
+        take: 21,
+        omit: { tenant: true, actorId: true },
+      });
+      return json({ rows: records.slice(0, 20), more: records.length > 20 });
+    }
+    const file = params.get("file");
     if (file) {
       ensure(registry, "Registry permission required.");
       const item = await db.attachment.findFirst({
@@ -154,23 +214,9 @@ export async function GET(req: NextRequest) {
         orderBy: { name: "asc" },
       }),
       db.audit.findMany({
-        where: {
-          tenant,
-          NOT: [
-            "Welfare",
-            "Fundraising",
-            "Events",
-            "Newsfeed",
-            "Professional network",
-            "Member requests",
-            "Notifications",
-          ]
-            .filter((right) => !allowed(s, right))
-            .map((right) => ({ event: { startsWith: right + " · " } })),
-          ...(!allowed(s, "Activity log") ? { actorId: s.adminId } : {}),
-        },
-        orderBy: { at: "desc" },
-        take: 300,
+        where: activityFilter(s),
+        orderBy: [{ at: "desc" }, { id: "desc" }],
+        take: family.disabled.includes("Activity log") ? 0 : 300,
         omit: { tenant: true, actorId: true },
       }),
     ]);
@@ -303,6 +349,36 @@ async function change(tx: Prisma.TransactionClient, s: Session, b: Body) {
     });
   };
   const op = b.op;
+  if (b.format !== undefined)
+    ensure(
+      b.format === "pdf" || b.format === "xlsx" || b.format === "preview",
+      "Unsupported format.",
+    );
+  const output =
+    b.format === "xlsx"
+      ? "Excel"
+      : b.format === "preview"
+        ? "Preview"
+        : "Print / PDF";
+  if (op === "reportOptions") {
+    check("Exports");
+    const events = allowed(s, "Events")
+      ? await tx.familyEvent.findMany({
+          where: { tenant },
+          select: { id: true, title: true, cancelled: true, created: true },
+          orderBy: { created: "desc" },
+        })
+      : [];
+    const elections =
+      allowed(s, "Registry") && allowed(s, "Elections")
+        ? await tx.election.findMany({
+            where: { tenant, certified: { not: null } },
+            select: { id: true, certified: true },
+            orderBy: { certified: "desc" },
+          })
+        : [];
+    return { events, elections };
+  }
   if (op === "notifications") {
     check("Notifications");
     return {
@@ -336,7 +412,6 @@ async function change(tx: Prisma.TransactionClient, s: Session, b: Body) {
     check("Professional network");
     if (b.format) {
       check("Exports");
-      ensure(b.format === "xlsx" || b.format === "pdf", "Unsupported format.");
     }
     const value = await network(
       tx,
@@ -351,7 +426,7 @@ async function change(tx: Prisma.TransactionClient, s: Session, b: Body) {
       b.format ? { op: "read" } : b.change,
     );
     if (b.format) {
-      await log("Professional network · export", String(b.format), [
+      await log("Professional network · export", output, [
         String(value.profiles.length) + " entries",
       ]);
       return { rows: directoryRows(value) };
@@ -385,16 +460,14 @@ async function change(tx: Prisma.TransactionClient, s: Session, b: Body) {
         admin: true,
         name: actor,
         id: actorId,
-        registry: allowed(s, "Registry"),
+        registry: !b.format && allowed(s, "Registry"),
       },
       b.format ? { op: "read" } : b.change,
     );
     if (b.format) {
       const e = calendar.events.find((e) => e.id === b.id);
       ensure(e, "Event unavailable.");
-      await log("Events · attendance", e.id, [
-        b.format === "xlsx" ? "Excel" : "PDF",
-      ]);
+      await log("Events · attendance", e.id, [output]);
       return { rows: attendance(e) };
     }
     return { calendar };
@@ -435,7 +508,7 @@ async function change(tx: Prisma.TransactionClient, s: Session, b: Body) {
       throw new InputError(welfareError(e));
     });
     if (b.format) {
-      await log("Welfare · statement", "Fund transactions");
+      await log("Welfare · statement", "Fund transactions", [output]);
       return { rows: statement(w) };
     }
     return { welfare: w };
@@ -452,13 +525,13 @@ async function change(tx: Prisma.TransactionClient, s: Session, b: Body) {
         name: actor,
         export: allowed(s, "Exports"),
       },
-      b.change,
+      b.result ? { op: "read" } : b.change,
     );
     if (b.result) {
       check("Exports");
       const found = info.history.find((r) => r.id === b.result);
       ensure(found, "Choose a certified election.");
-      await log("Exported aggregate election results", found.id);
+      await log("Elections · aggregate results", found.id, [output]);
       return { rows: sheet(found) };
     }
     return { governance: info };
@@ -519,6 +592,25 @@ async function change(tx: Prisma.TransactionClient, s: Session, b: Body) {
     );
     return {};
   }
+  if (op === "removeAdmin") {
+    ensure(owner, "Only the super admin can remove administrators.");
+    const target = id.parse(b.id);
+    const admin = await tx.administrator.findFirst({
+      where: { tenant, id: target, owner: false, active: true },
+      select: { username: true, rights: true },
+    });
+    ensure(admin, "This administrator cannot be removed.");
+    await tx.administrator.update({
+      where: { tenant, id: target, owner: false },
+      data: { active: false, rights: [] },
+    });
+    await tx.adminSession.deleteMany({ where: { adminId: target } });
+    await log("Removed administrator access", admin.username, [
+      "Disabled",
+      ...admin.rights,
+    ]);
+    return {};
+  }
   if (op === "admin") {
     ensure(owner, "Only the super admin can manage administrators.");
     const a = z
@@ -533,9 +625,9 @@ async function change(tx: Prisma.TransactionClient, s: Session, b: Body) {
       .parse(b);
     ensure(
       !a.rights.some((r) =>
-        ["Member accounts", "Documents", "Exports", "Elections"].includes(r),
+        ["Member accounts", "Documents", "Elections"].includes(r),
       ) || a.rights.includes("Registry"),
-      "Registry permission is required for accounts, elections, exports and documents.",
+      "Registry permission is required for accounts, elections and documents.",
     );
     const data = {
       tenant,
@@ -581,10 +673,23 @@ async function change(tx: Prisma.TransactionClient, s: Session, b: Body) {
       })
       .parse(b);
     await tx.biradari.update({ where: { id: tenant }, data });
+    const before = s.admin.family;
     await log("Updated family settings", data.name, [
-      "Branding",
-      "Privacy",
-      "Modules",
+      ...(data.logo !== before.logo || data.name !== before.name
+        ? ["Branding"]
+        : []),
+      ...(before.policy.join() !== data.policy.join()
+        ? [
+            "Identity policy · " +
+              (data.policy.join(", ") || "No default relatives"),
+          ]
+        : []),
+      ...data.disabled
+        .filter((k) => !before.disabled.includes(k))
+        .map((k) => "Disabled · " + k),
+      ...before.disabled
+        .filter((k) => !data.disabled.includes(k as (typeof rights)[number]))
+        .map((k) => "Enabled · " + k),
     ]);
     return {};
   }
@@ -620,9 +725,7 @@ async function change(tx: Prisma.TransactionClient, s: Session, b: Body) {
             p.archived ? "Archived" : p.founder ? "Founder" : "Member",
           ],
     );
-    await log("Exported registry", String(safe.length) + " records", [
-      b.format === "xlsx" ? "Excel" : "Print / PDF",
-    ]);
+    await log("Exported registry", String(safe.length) + " records", [output]);
     return {
       rows: [
         ["No.", "Member", "Gender", "Birth", "Death", "Status", "Record"],
