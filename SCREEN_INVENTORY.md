@@ -1,0 +1,351 @@
+# Master screen implementation tracker
+
+Design reference: owner-held Figma. IDs match the agreed 345 destination inventory (203 member, 127 admin, 15 president). This public-safe index omits private Figma URLs and sample record values. All are planned: Phase 00 previews are not full production screens. Update route, status and test evidence for each feature.
+
+| ID | Screen / state | Status | Route / tests |
+|---|---|---|---|
+| M001 | Sign in | Planned | — |
+| M002 | Reset your password | Planned | — |
+| M003 | Sign-in failed | Planned | — |
+| M004 | Account suspended | Planned | — |
+| M005 | Member home | Planned | — |
+| M006 | More | Planned | — |
+| M007 | Shajra-e-Nasab | Planned | — |
+| M008 | Shajra-e-Nasab | Planned | — |
+| M009 | Shajra-e-Nasab | Planned | — |
+| M010 | Paternal lineage | Planned | — |
+| M011 | Arrange layout | Planned | — |
+| M012 | Arrange layout | Planned | — |
+| M013 | Dialog • Reset arrangement? | Planned | — |
+| M014 | Dialog • Tree options | Planned | — |
+| M015 | Export tree | Planned | — |
+| M016 | Print preview | Planned | — |
+| M017 | Find a member | Planned | — |
+| M018 | No relatives found | Planned | — |
+| M019 | Family branches | Planned | — |
+| M020 | Dialog • Khalid Tiwana | Planned | — |
+| M021 | Khalid Tiwana | Planned | — |
+| M022 | Life timeline | Planned | — |
+| M023 | Nadia Begum | Planned | — |
+| M024 | Hassan Tiwana | Planned | — |
+| M025 | Daughter of Rashid Tiwana | Planned | — |
+| M026 | Find a relationship | Planned | — |
+| M027 | Dialog • Choose a member | Planned | — |
+| M028 | First cousins | Planned | — |
+| M029 | Another connection | Planned | — |
+| M030 | Presidential election | Planned | — |
+| M031 | Self-nomination | Planned | — |
+| M032 | Nomination submitted | Planned | — |
+| M033 | Candidates | Planned | — |
+| M034 | Ahmed Tiwana | Planned | — |
+| M035 | Khalid Tiwana | Planned | — |
+| M036 | Secret ballot | Planned | — |
+| M037 | Dialog • Vote for Ahmed Tiwana? | Planned | — |
+| M038 | Dialog • Vote for Khalid Tiwana? | Planned | — |
+| M039 | Vote recorded | Planned | — |
+| M040 | Election turnout | Planned | — |
+| M041 | Voting unavailable | Planned | — |
+| M042 | Voting has closed | Planned | — |
+| M043 | Certified results | Planned | — |
+| M044 | Elected unopposed | Planned | — |
+| M045 | No confidence | Planned | — |
+| M046 | Dialog • Support this motion? | Planned | — |
+| M047 | Early election initiated | Planned | — |
+| M048 | Welfare funds | Planned | — |
+| M049 | Zakat fund | Planned | — |
+| M050 | Sadaqah fund | Planned | — |
+| M051 | General welfare | Planned | — |
+| M052 | Contributors | Planned | — |
+| M053 | Payment method | Planned | — |
+| M054 | Bank transfer | Planned | — |
+| M055 | JazzCash | Planned | — |
+| M056 | Easypaisa | Planned | — |
+| M057 | Cash contribution | Planned | — |
+| M058 | Record contribution | Planned | — |
+| M059 | Anonymous contribution | Planned | — |
+| M060 | Awaiting verification | Planned | — |
+| M061 | My contributions | Planned | — |
+| M062 | Request assistance | Planned | — |
+| M063 | Dialog • Supporting document | Planned | — |
+| M064 | Dialog • Submit private request? | Planned | — |
+| M065 | My assistance requests | Planned | — |
+| M066 | Assistance payments | Planned | — |
+| M067 | Fundraising | Planned | — |
+| M068 | Education support | Planned | — |
+| M069 | New campaign | Planned | — |
+| M070 | Dialog • Contribution recipient | Planned | — |
+| M071 | Campaign audience | Planned | — |
+| M072 | Choose branches | Planned | — |
+| M073 | Choose members | Planned | — |
+| M074 | Review campaign | Planned | — |
+| M075 | Awaiting approval | Planned | — |
+| M076 | Record contribution | Planned | — |
+| M077 | Pending acceptance | Planned | — |
+| M078 | Contributors | Planned | — |
+| M079 | Comments | Planned | — |
+| M080 | Comments | Planned | — |
+| M081 | My campaigns | Planned | — |
+| M082 | Education support | Planned | — |
+| M083 | Dialog • Confirm contribution? | Planned | — |
+| M084 | Contribution recorded | Planned | — |
+| M085 | Edit campaign | Planned | — |
+| M086 | Dialog • Change audience | Planned | — |
+| M087 | Dialog • Close campaign? | Planned | — |
+| M088 | Dialog • Cancel campaign? | Planned | — |
+| M089 | Proportional refunds | Planned | — |
+| M090 | Campaign closed | Planned | — |
+| M091 | Family events | Planned | — |
+| M092 | Family gathering | Planned | — |
+| M093 | Wedding invitation | Planned | — |
+| M094 | Invitation card | Planned | — |
+| M095 | Directions | Planned | — |
+| M096 | Dialog • Will you attend? | Planned | — |
+| M097 | Attending | Planned | — |
+| M098 | Maybe attending | Planned | — |
+| M099 | Unable to attend | Planned | — |
+| M100 | Dialog • Event reminder | Planned | — |
+| M101 | Past events | Planned | — |
+| M102 | Create event | Planned | — |
+| M103 | Add function | Planned | — |
+| M104 | Event functions | Planned | — |
+| M105 | Dialog • Invitation image | Planned | — |
+| M106 | Invite guests | Planned | — |
+| M107 | Branch invitations | Planned | — |
+| M108 | Individual invitations | Planned | — |
+| M109 | Publish invitation | Planned | — |
+| M110 | My events | Planned | — |
+| M111 | Guest responses | Planned | — |
+| M112 | Edit event | Planned | — |
+| M113 | Dialog • Cancel event? | Planned | — |
+| M114 | Event cancelled | Planned | — |
+| M115 | Janazah notification | Planned | — |
+| M116 | Family updates | Planned | — |
+| M117 | Family announcement | Planned | — |
+| M118 | Graduation news | Planned | — |
+| M119 | Dialog • React to this post | Planned | — |
+| M120 | Reaction added | Planned | — |
+| M121 | Comments | Planned | — |
+| M122 | Comments | Planned | — |
+| M123 | Edit comment | Planned | — |
+| M124 | Dialog • Delete comment? | Planned | — |
+| M125 | Dialog • Report content? | Planned | — |
+| M126 | Report received | Planned | — |
+| M127 | Family poll | Planned | — |
+| M128 | Poll results | Planned | — |
+| M129 | Create a post | Planned | — |
+| M130 | Dialog • Add images | Planned | — |
+| M131 | Create poll | Planned | — |
+| M132 | Post settings | Planned | — |
+| M133 | Comments disabled | Planned | — |
+| M134 | Dialog • Author identity | Planned | — |
+| M135 | Dialog • Reveal your name? | Planned | — |
+| M136 | Dialog • Who can see this? | Planned | — |
+| M137 | Select branches | Planned | — |
+| M138 | Select people | Planned | — |
+| M139 | Pending approval | Planned | — |
+| M140 | My posts | Planned | — |
+| M141 | Edit post | Planned | — |
+| M142 | Dialog • Delete post? | Planned | — |
+| M143 | Professional network | Planned | — |
+| M144 | Find professionals | Planned | — |
+| M145 | Khalid Tiwana | Planned | — |
+| M146 | Dialog • Shared contact details | Planned | — |
+| M147 | External contact | Planned | — |
+| M148 | Family academy | Planned | — |
+| M149 | Professional details | Planned | — |
+| M150 | Add occupation | Planned | — |
+| M151 | Dialog • Directory participation | Planned | — |
+| M152 | Edit business | Planned | — |
+| M153 | Business details | Planned | — |
+| M154 | Opportunities | Planned | — |
+| M155 | Teaching position | Planned | — |
+| M156 | Internship | Planned | — |
+| M157 | New opportunity | Planned | — |
+| M158 | Professional help | Planned | — |
+| M159 | Ask for help | Planned | — |
+| M160 | My requests | Planned | — |
+| M161 | Request category | Planned | — |
+| M162 | Add a relative | Planned | — |
+| M163 | Correct a record | Planned | — |
+| M164 | Report a life event | Planned | — |
+| M165 | Dialog • Request deactivation? | Planned | — |
+| M166 | Pending requests | Planned | — |
+| M167 | Edit request | Planned | — |
+| M168 | Dialog • Withdraw request? | Planned | — |
+| M169 | Request history | Planned | — |
+| M170 | Request approved | Planned | — |
+| M171 | Private complaint | Planned | — |
+| M172 | Dialog • Complaint identity | Planned | — |
+| M173 | Complaint submitted | Planned | — |
+| M174 | Notifications | Planned | — |
+| M175 | All caught up | Planned | — |
+| M176 | Manage notifications | Planned | — |
+| M177 | Dialog • Delete notification? | Planned | — |
+| M178 | Notification preferences | Planned | — |
+| M179 | Other alerts | Planned | — |
+| M180 | Priority alerts off | Planned | — |
+| M181 | My profile | Planned | — |
+| M182 | Edit profile | Planned | — |
+| M183 | Settings | Planned | — |
+| M184 | Account | Planned | — |
+| M185 | Change password | Planned | — |
+| M186 | Privacy | Planned | — |
+| M187 | Name and photo | Planned | — |
+| M188 | Additional relatives | Planned | — |
+| M189 | Dialog • Show name and photo? | Planned | — |
+| M190 | Dialog • Who can see this? | Planned | — |
+| M191 | Preview profile | Planned | — |
+| M192 | Preview profile | Planned | — |
+| M193 | Language | Planned | — |
+| M194 | Assalam-o-Alaikum, Ali | Planned | — |
+| M195 | Appearance | Planned | — |
+| M196 | Assalam-o-Alaikum, Ali | Planned | — |
+| M197 | Dialog • Sign out? | Planned | — |
+| M198 | Loading your family | Planned | — |
+| M199 | Connection lost | Planned | — |
+| M200 | No invitations yet | Planned | — |
+| M201 | Access restricted | Planned | — |
+| M202 | Module unavailable | Planned | — |
+| M203 | Session expired | Planned | — |
+| A001 | Administration | Planned | — |
+| A002 | Verification code | Planned | — |
+| A003 | Overview | Planned | — |
+| A004 | Administration modules | Planned | — |
+| A005 | Family registry | Planned | — |
+| A006 | Khalid Tiwana | Planned | — |
+| A007 | New family member | Planned | — |
+| A008 | Date precision | Planned | — |
+| A009 | Exact date | Planned | — |
+| A010 | Approximate year | Planned | — |
+| A011 | Relationships | Planned | — |
+| A012 | Choose parents | Planned | — |
+| A013 | Search registry | Planned | — |
+| A014 | Marriage history | Planned | — |
+| A015 | Additional marriage | Planned | — |
+| A016 | Child relationship | Planned | — |
+| A017 | Relationship type | Planned | — |
+| A018 | Account optional | Planned | — |
+| A019 | Edit member | Planned | — |
+| A020 | Dialog • Name and photograph | Planned | — |
+| A021 | Life events | Planned | — |
+| A022 | Record death | Planned | — |
+| A023 | Restricted documents | Planned | — |
+| A024 | Add document | Planned | — |
+| A025 | Document preview | Planned | — |
+| A026 | Dialog • Archive this person? | Planned | — |
+| A027 | Archived records | Planned | — |
+| A028 | Registry tree | Planned | — |
+| A029 | Founding ancestors | Planned | — |
+| A030 | Dialog • Export family records | Planned | — |
+| A031 | Member accounts | Planned | — |
+| A032 | Create account | Planned | — |
+| A033 | Member access | Planned | — |
+| A034 | Dialog • Reset password? | Planned | — |
+| A035 | Edit username | Planned | — |
+| A036 | Dialog • Suspend access? | Planned | — |
+| A037 | Dialog • Reactivate account? | Planned | — |
+| A038 | Administrator security | Planned | — |
+| A039 | Verification setup | Planned | — |
+| A040 | Presidential elections | Planned | — |
+| A041 | Schedule election | Planned | — |
+| A042 | Early election | Planned | — |
+| A043 | Voter eligibility | Planned | — |
+| A044 | Select eligible voters | Planned | — |
+| A045 | Dialog • Approve voter list? | Planned | — |
+| A046 | Self-nominations | Planned | — |
+| A047 | Candidate eligibility | Planned | — |
+| A048 | Turnout | Planned | — |
+| A049 | Certify results | Planned | — |
+| A050 | Dialog • Unopposed candidate | Planned | — |
+| A051 | Elders’ decision | Planned | — |
+| A052 | Outcome pending | Planned | — |
+| A053 | Certified election | Planned | — |
+| A054 | Dialog • Aggregate results only | Planned | — |
+| A055 | Confidential support | Planned | — |
+| A056 | Early election started | Planned | — |
+| A057 | Welfare ledger | Planned | — |
+| A058 | Fund categories | Planned | — |
+| A059 | Fund category | Planned | — |
+| A060 | Contributions | Planned | — |
+| A061 | Payment review | Planned | — |
+| A062 | Record contribution | Planned | — |
+| A063 | Member donation | Planned | — |
+| A064 | External donation | Planned | — |
+| A065 | Correct transaction | Planned | — |
+| A066 | Confidential requests | Planned | — |
+| A067 | Assistance review | Planned | — |
+| A068 | Installments | Planned | — |
+| A069 | Direct assistance | Planned | — |
+| A070 | Record disbursement | Planned | — |
+| A071 | Payment recorded | Planned | — |
+| A072 | Awaiting president | Planned | — |
+| A073 | Insufficient funds | Planned | — |
+| A074 | Approval limit | Planned | — |
+| A075 | Campaign approvals | Planned | — |
+| A076 | Campaign review | Planned | — |
+| A077 | Published campaign | Planned | — |
+| A078 | Manual contribution | Planned | — |
+| A079 | Events | Planned | — |
+| A080 | Official invitation | Planned | — |
+| A081 | Additional function | Planned | — |
+| A082 | Event audience | Planned | — |
+| A083 | Official event | Planned | — |
+| A084 | Dialog • Cancel invitation? | Planned | — |
+| A085 | Priority invitation | Planned | — |
+| A086 | Guest responses | Planned | — |
+| A087 | Newsfeed moderation | Planned | — |
+| A088 | Review post | Planned | — |
+| A089 | Review poll | Planned | — |
+| A090 | Member reports | Planned | — |
+| A091 | Dialog • Remove content? | Planned | — |
+| A092 | Official announcement | Planned | — |
+| A093 | Create poll | Planned | — |
+| A094 | Categories | Planned | — |
+| A095 | Edit category | Planned | — |
+| A096 | Professional records | Planned | — |
+| A097 | Professional profile | Planned | — |
+| A098 | Add profession | Planned | — |
+| A099 | Business record | Planned | — |
+| A100 | Dialog • Directory export | Planned | — |
+| A101 | Shared requests | Planned | — |
+| A102 | Registry correction | Planned | — |
+| A103 | Confidential complaint | Planned | — |
+| A104 | Custom notification | Planned | — |
+| A105 | Choose branches | Planned | — |
+| A106 | Choose recipients | Planned | — |
+| A107 | Dialog • Send notification? | Planned | — |
+| A108 | Reports and exports | Planned | — |
+| A109 | Financial statements | Planned | — |
+| A110 | Export preview | Planned | — |
+| A111 | Activity log | Planned | — |
+| A112 | Change details | Planned | — |
+| A113 | Super admin | Planned | — |
+| A114 | Administrators | Planned | — |
+| A115 | New administrator | Planned | — |
+| A116 | Module permissions | Planned | — |
+| A117 | Other permissions | Planned | — |
+| A118 | Dialog • Remove administrator? | Planned | — |
+| A119 | Family branding | Planned | — |
+| A120 | Module availability | Planned | — |
+| A121 | Dialog • Disable selected module? | Planned | — |
+| A122 | Default identity policy | Planned | — |
+| A123 | Manual backup | Planned | — |
+| A124 | Backup created | Planned | — |
+| A125 | Restricted actions | Planned | — |
+| A126 | Dialog • Permanently delete? | Planned | — |
+| A127 | Complaint identity | Planned | — |
+| P001 | President sign-in | Planned | — |
+| P002 | President dashboard | Planned | — |
+| P003 | Disbursement approvals | Planned | — |
+| P004 | Review payment | Planned | — |
+| P005 | Supporting document | Planned | — |
+| P006 | Dialog • Approve payment? | Planned | — |
+| P007 | Dialog • Decline payment? | Planned | — |
+| P008 | Decision recorded | Planned | — |
+| P009 | Confidential assistance | Planned | — |
+| P010 | Private complaints | Planned | — |
+| P011 | Complaint to president | Planned | — |
+| P012 | Official announcements | Planned | — |
+| P013 | New announcement | Planned | — |
+| P014 | Pinned announcement | Planned | — |
+| P015 | Announcement published | Planned | — |

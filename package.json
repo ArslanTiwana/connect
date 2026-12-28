@@ -1,0 +1,25 @@
+{
+  "name": "tiwanaconnect",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev:mobile": "npm run start -w frontend",
+    "dev:backend": "npm run dev -w backend",
+    "typecheck": "npm run typecheck --workspaces",
+    "lint": "npm run lint --workspaces",
+    "test": "npm run test -w backend",
+    "build": "npm run build -w backend",
+    "build:mobile:web": "npm run export:web -w frontend",
+    "db:generate": "npm run db:generate -w backend",
+    "db:validate": "npm run db:validate -w backend",
+    "db:migrate:dev": "npm run db:migrate:dev -w backend",
+    "db:migrate:deploy": "npm run db:migrate:deploy -w backend"
+  }
+}

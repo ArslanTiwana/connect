@@ -1,0 +1,158 @@
+# TiwanaConnect — Living implementation plan
+
+**Revision:** 0.3 · 28 December 2026  
+**Stage:** Phase 00 ChatGPT-first repository and development preview setup  
+**Source of truth:** This tracker will live at `IMPLEMENTATION_PLAN.md` in the single Git repository once access is established. Update it with each reviewed implementation checkpoint. Product rules remain in the agreed requirements; this document does not silently change them.
+
+## 1. Baseline and current progress
+
+| Deliverable | Status | Evidence / next action |
+|---|---|---|
+| Product requirements | Agreed | TiwanaConnect_Product_Requirements_v1.0; 11 active modules, heritage deferred |
+| UI direction | Agreed | Coral Bloom, light default, dark optional, charcoal / coral, soft rounded, General Sans |
+| Screen inventory | Draft complete | TiwanaConnect-Master-Inventory.md: 203 member, 127 admin, 15 president destinations, including states |
+| Figma | Updated by owner | Owner-held Figma design (private link omitted); check each screen against implementation |
+| GitHub | User reports empty repository created | Connected; public by owner choice; owner explicitly authorized initial ChatGPT push |
+| Neon PostgreSQL | User reports database created | Connected; development branch created; initial tenant table verified; production unchanged |
+| Application code, tests and deployment | Phase 00 scaffolded | Type check, lint, 3 contrast tests, Next.js build and Expo web export passed in cloud; local live API and Prisma history baseline pending; no deployment |
+
+## 2. Architecture decisions
+
+**Confirmed requirements:** one repository, React Native mobile application, PostgreSQL on Neon, Prisma ORM; family-only launch and tenant-ready design; no public registration, no chat, no matrimonial module, no generic community/village scope. Mobile English/Roman Urdu; administration English only.
+
+**Technical choices and proposals:** Next.js App Router + TypeScript (interpreting “noxt js” as Next.js); Expo + Expo Router, React Native + TypeScript; npm workspaces with one lockfile; versioned REST API; Zod input validation; TanStack Query for remote state; native gestures/animation and custom tree layout with a vector rendering layer, evaluated on target devices. Next.js serves admin and restricted president web dashboards and all server APIs. No third application or microservices. Pin mutually compatible stable versions after repository inspection. Hosting recommendation is Vercel or another compatible Node host for Next.js, Expo EAS development builds and mobile releases; not yet a hosting decision or deployment authorization.
+
+```mermaid
+flowchart TD
+    M[React Native member app] -->|HTTPS JSON / authenticated API| N[Next.js application]
+    A[Administrator web browser] --> N
+    P[President web browser] --> N
+    N --> G[Permission, privacy and tenant guards]
+    G --> S[Domain services and transactions]
+    S --> O[Prisma ORM]
+    O --> D[(Neon PostgreSQL)]
+    S -. private file storage / authorized access .-> F[Object storage - provider pending]
+    S -. delivery queue .-> Q[Mobile push - provider pending]
+```
+
+### Repository layout (two application folders)
+
+```text
+tiwanaconnect/
+  frontend/                     # Expo React Native member app
+    app/                        # Expo Router screens
+    src/
+      components/               # UI primitives / reusable layouts
+      features/                 # Module-owned UI, queries and flows
+      theme/                    # Native adapter for root tokens
+      i18n/                     # English and Roman Urdu resources
+      lib/                      # API client, secure session access
+    assets/
+    tests/
+    package.json
+    .env.example                # Public API base URL only
+  backend/                      # Next.js web dashboards and API
+    src/
+      app/
+        (admin)/admin/           # Admin pages
+        (president)/president/   # Restricted president pages
+        api/v1/                 # Versioned route handlers
+      components/               # Web UI primitives / layouts
+      modules/                  # Auth, registry, elections, etc.
+      lib/                      # Prisma, validation, auth, audit, policy
+      theme/                    # Web adapter for root tokens
+    prisma/
+      schema.prisma
+      migrations/
+      seed.ts                   # Fictional development data only
+    prisma.config.ts
+    tests/
+    package.json
+    .env.example                # Keys only; never actual secrets
+  design-tokens.json             # Canonical semantic color/spacing/type/etc.
+  package.json                   # Workspace scripts
+  package-lock.json              # One dependency lockfile
+  README.md                      # Setup and operating instructions
+  IMPLEMENTATION_PLAN.md         # Living milestone tracker
+  SCREEN_INVENTORY.md            # Figma IDs and actual implementation/test status
+  PRODUCT_REQUIREMENTS.md        # Reviewed text baseline (no private member data)
+  .gitignore
+  .github/workflows/             # CI configuration, not an app
+```
+
+One shared semantic design-token source must generate or feed both platform theme adapters. Use light as first-launch appearance; preserve dark as an optional mode. Avoid hardcoded color literals in feature components; chart and tree connector colors also use tokens. Derive exact values, typography, corner radii and component variants from the updated Figma file during Phase 0. Honor system text size and reduced motion. General Sans font distribution/licensing to be verified; choose a documented fallback only when needed. No real family records or photos in Git or seed data.
+
+### API and data design
+
+- Version `/api/v1` for the mobile client. Keep domain logic in services, not route handlers or React components. Web dashboards call the same guarded domain services; never duplicate authorization logic. Validate inputs, paginate searches, define stable error codes, and serialize role-specific responses rather than returning raw Prisma records.
+- `Biradari` is a tenant boundary from day one; one tenant `Tiwana` initially. Scope access to tenant IDs resolved by authenticated identity, not arbitrary client claims. Test two synthetic tenant boundaries even though launch is single-family. Provide tenant-specific branding/config and module availability. No cross-family discovery.
+- Separate `Person` (genealogy record), optional `MemberAccount`, independent `AdminAccount`, role assignments, permission grants and sessions. Deactivation/suspension must not delete or break genealogy. Hash passwords and rate-limit login/reset attempts; secrets only on server. Secure mobile session storage and HttpOnly web cookies; optional admin MFA per requirement, implementation details reviewed. Manual initial super-admin setup, never fixed production seed credentials.
+- Registry: parent-child links with relationship type and provenance; marriage links including historical periods; date precision (exact, year/approximate, unknown); maternal/paternal view; graph-focused queries; validate no ancestry cycles, self-relationships or invalid duplicate edges, while allowing multiple valid kinship paths. Branch membership derived from descendants of selected ancestors. No relationship label on ordinary tree cards. Privacy policy and per-person exceptions evaluated server-side on every viewer response, including nodes, search, posts, images, exports and relationship paths. Resolve masked labels without leaking related identities. Optional canvas arrangement is presentation metadata, not genealogy.
+- Elections: separate approved voter list and eligibility, nominations, cycle and certified results. Separate identifiable participation control from ballot choice; atomic one-vote enforcement, no candidate tally before close, no linkage in admin tools, exports, audit or request logs. Review design for practical ballot confidentiality across application, operations and database access; role restrictions, minimized metadata and explicit threat model are required, not merely hiding columns in UI. Store confidential no-confidence support separately. Test ties, uncontested and early elections, term transitions.
+- Welfare: fixed-precision money (never floating point); contributions, requests, approvals, disbursements/installments and audit history with prior values. Configurable global approval threshold. Use transactions and concurrency tests against overspending; no negative balance. Externally transferred/cash contributions only, recorded after verification. Campaign balances/contributions separate from central funds; organizer acceptance, selected visibility, proportional refund workflow after closure when applicable.
+- Events, feed, directory, member requests and notifications: explicit audience authorization, approval rules, actor identity/privacy rules, optional anonymous authors/donors, priority opt-out notification routing, 30-day notification history, no public suggestions. Outbox / delivery mechanism for reliable notifications; private documents and images use authorization-gated storage, never public URLs for restricted media.
+- Admin: module permissions; super admin only branding, permissions, feature availability and exceptional permanent deletions; restricted president actions; audit important changes without copying secrets or ballot content. Excel/PDF exports enforce authorization. Manual backups and a tested restore procedure, with no application-managed automatic backups.
+
+## 3. Implementation milestones
+
+Use vertical slices: schema + migration -> guarded API/services -> admin action -> member/president experience -> tests -> review. Do not mark a module complete solely because UI exists. Each phase ends with a demonstrable result and commits. Effort in calendar days is not promised before setup.
+
+| Phase | Scope | Demonstration / exit gate | Status |
+|---|---|---|---|
+| 0 | Connect repo and Neon; establish workspace, tokens, UI kit, API contract, baseline migrations/config, local run scripts, CI | Run mobile and web dev apps; API health returns success; test database migration on dedicated dev branch; no secrets committed | Starter ready; laptop baseline and live API verification pending |
+| 1 | Accounts, roles, tenant membership, member records, basic admin; manual account issuance and member home | Admin adds person with no account, links parents, later creates login; member signs in; suspended member denied, record retained | Not started |
+| 2 | Family registry/shajra/relationship finder (priority) | Admin adds and edits people and linked relationships; member explores both tree modes, expands/collapses immediate connections, zooms/pans, centers, quick profile, primary and alternate paths; female masking verified; arrangement toggle starts off | Not started |
+| 3 | Governance and presidential elections | Prepare eligible list, approve candidate eligibility, confidential single vote, turnout, close/certify result, restricted president dashboard and confidential early election workflow | Not started |
+| 4 | Welfare, Zakat, Sadaqah | Submit and verify donation, view fund totals, request assistance, approve/disburse under threshold logic, installment, audit edit, balance safe; recipient privacy | Not started |
+| 5 | Member-led fundraising | Campaign create/approve/publish to allowed audience, contribution submission/organizer acceptance, anonymity, closure and refunds workflow | Not started |
+| 6 | Events and invitations | Multi-function weddings, admin vs personal events, audience selection, invited active accounts, RSVP, change/cancel, reminders and Janazah alerts | Not started |
+| 7 | Newsfeed and announcements | Moderation/publishing, image posts, anonymity, audience, reactions, comments, polls, reports and pinned announcements | Not started |
+| 8 | Professional network and member requests | Optional profile directory and business, jobs/help posts, private minimal request flow, corrections and complaints | Not started |
+| 9 | Notifications, complete administration, reporting | Category preferences, push deep links, 30-day history, exports, logs, module switches and manual backup/restore; notification capability integrated earlier for modules as needed | Not started |
+| 10 | Integration and family pilot | Complete inventory coverage, both themes and member languages, responsive admin, Android/iOS device testing, security & privacy gates, private staging; launch only after approval | Not started |
+
+Feature dependencies: foundational auth, authorization, tokens, member records, audit and shared notification hooks are built before dependent features. Heritage stays deferred. All design inventory IDs remain tracked; implementation-specific error/empty/loading/permission states may add more.
+
+## 4. How we will keep development living
+
+For each inventory row track screen ID, Figma ID (private link retained separately), route, permitted role/audience, UI state, API contract, implementation status, test status, review notes, commit/PR. Use statuses: `planned`, `in progress`, `implemented`, `tested`, `owner approved`. A working screen must include navigation and real persistence where specified. Static mockups and dummy counters are not complete. Every checkpoint updates this plan and the inventory in the same PR. Preserve Figma design unless owner approves a deliberate change. Each PR has a summary, test results, screenshots where useful, and explicit unresolved items. Use small reviewable commits and a feature branch; avoid force pushes; protect main if enabled. No production migration or deployment without owner approval.
+
+Quality gates for every slice: lint/typecheck/build; unit + database integration tests for critical domain rules; mobile and browser flow checks; no PII in logs; no authorization based solely on client UI; validate contrast, screen reader labels, system scaling, long Roman Urdu labels, keyboard use and reduced motion. Tests use fictional tenant data. Production launch gate includes security review, ballot confidentiality threat-model review, privacy/export checks, financial concurrency tests, backup restore rehearsal and owner sign-off.
+
+## 5. First setup checklist
+
+- [ ] Next.js + Expo, owner explicitly chose public visibility. Keep all private data and secrets outside Git. ChatGPT-first; owner authorized initial commit and Vercel previews; local Codex handoff optional.
+- [ ] Neon connected, dedicated development branch created. Configure local ignored environment; only development. Initial SQL applied via connector because direct DNS was unavailable. Verify schema and record migration history via Prisma migrate resolve (see README); production unchanged.
+- [ ] Create repo root files, frontend/ and backend/ workspace, stable version lock, lint/typecheck, local run scripts, CI. Commit only example environment variable names.
+- [ ] Set pooled `DATABASE_URL` for backend application traffic and direct `DIRECT_URL` for migration CLI in server-only environment; validate target and connection without printing secrets. Configure Prisma for pinned version. Separate production runtime/migration roles where practical.
+- [ ] Confirm object-storage and push provider later; use local/test implementations for initial slice without public data. Use only public API base URL in mobile env. No DB password, service keys or signing secret shipped to mobile.
+- [ ] Extract canonical tokens and establish UI primitives from updated Figma; verify light and dark appearance on both apps; establish mobile language dictionaries.
+- [ ] Initial tenant migration generated and SQL applied only on development. Resolve migration history and confirm API from laptop. No fictional or real persons/accounts seeded yet; those are Phase 01.
+- [ ] First acceptance demo: admin creates real development records and issues login, mobile signs in and loads linked family data. Review, then proceed to full tree.
+
+## 6. Deferred policy choices (do not invent silently)
+
+Resolve before implementing the corresponding workflow; configurable values need explicit owner-approved production defaults:
+
+- Exact permitted female identity relationship categories, close-relative/contact rules, predefined request categories, request history vs resolved queue retention, media policy and permission matrix.
+- No-confidence threshold, approved voters' support calculation, zero-candidate/zero-vote handling, interim office transition, confidentiality threat model and certifier permissions.
+- Presidential approval threshold, how to aggregate installments and avoid splitting to bypass approval; fundraiser pending contribution/closure, payment evidence, proportional refund recording and rounding.
+- Per-function or per-event RSVP, edited-post reapproval, poll settings, opportunity moderation. Exact notifications by category.
+- Manual recovery/backup/restore procedures, operational access, password policy and MVP release devices. Hosting, object storage, push delivery and app distribution provider accounts.
+
+## 7. Technical references
+
+- Next.js App Router: https://nextjs.org/docs/app
+- Expo Router: https://docs.expo.dev/router/introduction/
+- Expo workspaces: https://docs.expo.dev/guides/monorepos/
+- Prisma PostgreSQL connection configuration: https://www.prisma.io/docs/orm/v7/core-concepts/supported-databases/postgresql
+
+## 8. Change log
+
+| Revision | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-28 | Initial implementation roadmap after owner-reported Figma light-mode update; repository and Neon access not established. |
+
+| 0.2 | 2026-12-28 | Phase 00 starter created, Neon development table verified; owner requested optional local VS Code Codex workflow. At that checkpoint: no GitHub writes or deployment. Prisma migrate resolve and live API test pending on laptop. |
+
+| 0.3 | 2026-12-28 | Owner chose ChatGPT-first, authorized initial push and Vercel development previews. Added deployment config; deployment confirmation and migration ledger pending. |

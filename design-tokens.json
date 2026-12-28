@@ -1,0 +1,20 @@
+{
+  "theme": "Coral Bloom",
+  "defaultMode": "light",
+  "colors": {
+    "light": {
+      "canvas": "#F6F3F0", "surface": "#FFFCF9", "ink": "#202221", "heading": "#171918",
+      "muted": "#574F49", "rule": "#DDD5CF", "coral": "#A94E3B", "tint": "#F6E3DC",
+      "success": "#326548", "danger": "#A1333A", "onInk": "#FFFFFF", "onCoral": "#FFFFFF"
+    },
+    "dark": {
+      "canvas": "#1B1918", "surface": "#262321", "ink": "#F3EAE4", "heading": "#F3EAE4",
+      "muted": "#C2B5AC", "rule": "#4B433E", "coral": "#EEA28E", "tint": "#492E29",
+      "success": "#92C7A5", "danger": "#F6A5AA", "onInk": "#202221", "onCoral": "#202221"
+    }
+  },
+  "space": {"xs": 4, "sm": 8, "md": 16, "lg": 24, "xl": 32, "xxl": 48},
+  "radius": {"sm": 8, "md": 13, "lg": 20, "pill": 999},
+  "type": {"family": "General Sans", "fallback": "DM Sans", "body": 16, "caption": 14, "title": 28, "display": 36},
+  "motion": {"fast": 140, "normal": 220, "tree": 320}
+}
