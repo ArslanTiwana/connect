@@ -1,6 +1,6 @@
 # TiwanaConnect
 
-Private-access family management software. The source repository is public by owner choice; the application and member data are not public. The web application serves administrator sign-in and the family registry at /admin. The member app opens a privacy-filtered tree, profiles and account settings. The mobile Vercel project proxies /api/v1/member to the backend for same-origin cookie sessions. Keep the stable domains in frontend/vercel.json, the member API and the mobile client in sync. See IMPLEMENTATION_PLAN.md for coverage.
+Private-access family management software. The source repository is public by owner choice; the application and member data are not public. The web application serves administrator sign-in and the family registry at /admin. The member app includes a privacy-filtered tree, profiles, account settings, elections, welfare and fundraising. The mobile Vercel project proxies /api/v1/member to the backend for same-origin cookie sessions. Keep the stable domains in frontend/vercel.json, the member API and the mobile client in sync. See IMPLEMENTATION_PLAN.md for coverage.
 
 ## First super administrator
 
@@ -19,7 +19,7 @@ The owner completes setup in the same browser. The first account consumes the gr
 2. Clone your repository locally and extract the contents of the starter ZIP into the repository root (the folder containing .git). Do not extract into an additional nested folder. Open that root in VS Code. Keep Codex in the local workspace. Review all diffs and push manually unless explicitly authorizing Codex to push.
 3. In the VS Code terminal at the root, run `npm ci`. The single lockfile and npm workspaces install both apps. Run the project checks listed below.
 4. Create `backend/.env` from `backend/.env.example` on your laptop. In the Neon Console choose the existing **Connect project**, **development** branch and **neondb** database, and copy the pooled URL as DATABASE_URL and direct URL as DIRECT_URL. Never place the actual values in a prompt or Git. Do not use production credentials.
-5. The existing Neon development branch has both migrations and matching ledger entries. Check Prisma migration status before changes. On a fresh isolated database use `npm run db:migrate:deploy`. Never reset a database to clear drift.
+5. The existing Neon development branch has a migration ledger. Check Prisma migration status before changes. On a fresh isolated database use `npm run db:migrate:deploy`. Never reset a database to clear drift.
 6. Set `frontend/.env` using its .env.example. For Android/iOS on a physical phone, use your laptop's LAN address (for example http://192.168.1.100:3000) and a trusted network; for web preview, use http://localhost:3000.
 7. Start separate VS Code terminal tabs:
    ```sh
@@ -83,3 +83,13 @@ The family pays outside the app. Members select a fund and payment method, submi
 Members request assistance for themselves, optionally attaching one PDF, JPEG or PNG up to 2 MB. Administrators review requests or initiate direct assistance. If the full case exceeds the limit, the serving president approves or declines it at /president. One approval covers every installment. The limit check applies before disbursement, including later payments on cases without a presidential approval if settings change. At the exact limit, administration can pay directly. Approval does not reserve funds. Record each payment only after actual disbursement. The application checks the case remainder and fund balance when posting.
 
 Changes to posted amounts, methods or references require a correction reason. Inspect previous values under Activity log. The Excel and print/PDF statement omits donor and recipient identities, payment references, reasons and attachments. Only open supporting documents from trusted senders. File size and signature checks do not constitute malware scanning.
+
+## Member-led fundraising
+
+In the member app, open Fundraising and choose Start a campaign. Pick a recipient (organizer or administration), specify any external payment instructions and select the audience. Everyone in that audience can read those instructions after approval. Both the target and deadline are optional. The organizer decides when to close, including after either milestone.
+
+Review submissions at /admin#fundraising with Fundraising permission. Registry permission governs access to restricted registry names. Administrators can approve or reject submissions. An organizer can revise a rejected submission and send it back for review. Changes to a published campaign take effect immediately. Branches include the selected ancestor and descendants. A contributor who later loses access retains a private contribution and refund history without the campaign details.
+
+Pay outside the app, then submit the amount and anonymity choice. Anonymity hides the donor from other viewers. The organizer and authorized staff see donor labels subject to identity restrictions. Administrators can submit entries for external donors and members without accounts. The organizer checks receipt with the recipient and accepts or declines each entry. Only accepted amounts count. These campaigns have separate records from the welfare funds.
+
+Before closing or cancelling, resolve all pending contributions. Enter the unused amount, review the proposed refunds and confirm. Shares are calculated in integer paisa across accepted gifts, grouped by registered member. External entries use one share per receipt. Residual paisa go to the largest fractional remainders, with ties in receipt order. After returning each amount outside the app, the organizer or authorized administrator records its reference or cash details. Check existing records before making an external payment. The app cannot verify external transfers.

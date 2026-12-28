@@ -70,30 +70,30 @@ Design reference: owner-held Figma. IDs match the agreed 345 destination invento
 | M064 | Dialog • Submit private request? | Implemented | Member → Welfare funds · English and Roman Urdu |
 | M065 | My assistance requests | Implemented | Member → Welfare funds · English and Roman Urdu |
 | M066 | Assistance payments | Implemented | Member → Welfare funds · English and Roman Urdu |
-| M067 | Fundraising | Planned | — |
-| M068 | Education support | Planned | — |
-| M069 | New campaign | Planned | — |
-| M070 | Dialog • Contribution recipient | Planned | — |
-| M071 | Campaign audience | Planned | — |
-| M072 | Choose branches | Planned | — |
-| M073 | Choose members | Planned | — |
-| M074 | Review campaign | Planned | — |
-| M075 | Awaiting approval | Planned | — |
-| M076 | Record contribution | Planned | — |
-| M077 | Pending acceptance | Planned | — |
-| M078 | Contributors | Planned | — |
-| M079 | Comments | Planned | — |
-| M080 | Comments | Planned | — |
-| M081 | My campaigns | Planned | — |
-| M082 | Education support | Planned | — |
-| M083 | Dialog • Confirm contribution? | Planned | — |
-| M084 | Contribution recorded | Planned | — |
-| M085 | Edit campaign | Planned | — |
-| M086 | Dialog • Change audience | Planned | — |
-| M087 | Dialog • Close campaign? | Planned | — |
-| M088 | Dialog • Cancel campaign? | Planned | — |
-| M089 | Proportional refunds | Planned | — |
-| M090 | Campaign closed | Planned | — |
+| M067 | Fundraising | Implemented | Member → Fundraising · English and Roman Urdu |
+| M068 | Education support | Implemented | Member → Fundraising · English and Roman Urdu |
+| M069 | New campaign | Implemented | Member → Fundraising · English and Roman Urdu |
+| M070 | Dialog • Contribution recipient | Implemented | Member → Fundraising · English and Roman Urdu |
+| M071 | Campaign audience | Implemented | Member → Fundraising · English and Roman Urdu |
+| M072 | Choose branches | Implemented | Member → Fundraising · English and Roman Urdu |
+| M073 | Choose members | Implemented | Member → Fundraising · English and Roman Urdu |
+| M074 | Review campaign | Implemented | Member → Fundraising · English and Roman Urdu |
+| M075 | Awaiting approval | Implemented | Member → Fundraising · English and Roman Urdu |
+| M076 | Record contribution | Implemented | Member → Fundraising · English and Roman Urdu |
+| M077 | Pending acceptance | Implemented | Member → Fundraising · English and Roman Urdu |
+| M078 | Contributors | Implemented | Member → Fundraising · English and Roman Urdu |
+| M079 | Comments | Implemented | Member → Fundraising · English and Roman Urdu |
+| M080 | Comments | Implemented | Member → Fundraising · English and Roman Urdu |
+| M081 | My campaigns | Implemented | Member → Fundraising · English and Roman Urdu |
+| M082 | Education support | Implemented | Member → Fundraising · English and Roman Urdu |
+| M083 | Dialog • Confirm contribution? | Implemented | Member → Fundraising · English and Roman Urdu |
+| M084 | Contribution recorded | Implemented | Member → Fundraising · English and Roman Urdu |
+| M085 | Edit campaign | Implemented | Member → Fundraising · English and Roman Urdu |
+| M086 | Dialog • Change audience | Implemented | Member → Fundraising · English and Roman Urdu |
+| M087 | Dialog • Close campaign? | Implemented | Member → Fundraising · English and Roman Urdu |
+| M088 | Dialog • Cancel campaign? | Implemented | Member → Fundraising · English and Roman Urdu |
+| M089 | Proportional refunds | Implemented | Member → Fundraising · English and Roman Urdu |
+| M090 | Campaign closed | Implemented | Member → Fundraising · English and Roman Urdu |
 | M091 | Family events | Planned | — |
 | M092 | Family gathering | Planned | — |
 | M093 | Wedding invitation | Planned | — |
@@ -281,10 +281,10 @@ Design reference: owner-held Figma. IDs match the agreed 345 destination invento
 | A072 | Awaiting president | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
 | A073 | Insufficient funds | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
 | A074 | Approval limit | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
-| A075 | Campaign approvals | Planned | — |
-| A076 | Campaign review | Planned | — |
-| A077 | Published campaign | Planned | — |
-| A078 | Manual contribution | Planned | — |
+| A075 | Campaign approvals | Implemented | /admin#fundraising · Fundraising permission |
+| A076 | Campaign review | Implemented | /admin#fundraising · Fundraising permission |
+| A077 | Published campaign | Implemented | /admin#fundraising · Fundraising permission |
+| A078 | Manual contribution | Implemented | /admin#fundraising · Fundraising permission |
 | A079 | Events | Planned | — |
 | A080 | Official invitation | Planned | — |
 | A081 | Additional function | Planned | — |

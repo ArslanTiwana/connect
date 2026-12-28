@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   Vote,
   HeartHandshake,
+  Megaphone,
   Settings,
   ScrollText,
   ShieldCheck,
@@ -36,6 +37,7 @@ import {
   type Controls,
   type Result,
 } from "./ui";
+import { CampaignDesk } from "./campaigns";
 import { WelfareDesk } from "./welfare";
 import { Elections } from "./elections";
 import { Directory, Editor, Details, Tree } from "./registry";
@@ -310,6 +312,7 @@ export default function AdminPage() {
     ["registry", "Family registry", Users, registry],
     ["tree", "Registry tree", Network, registry],
     ["welfare", "Welfare", HeartHandshake, can(data, "Welfare")],
+    ["fundraising", "Fundraising", Megaphone, can(data, "Fundraising")],
     ["elections", "Elections", Vote, registry && can(data, "Elections")],
     [
       "accounts",
@@ -348,6 +351,8 @@ export default function AdminPage() {
       <Directory {...c} tab={tab} />
     ) : tab === "welfare" && can(data, "Welfare") ? (
       <WelfareDesk />
+    ) : tab === "fundraising" && can(data, "Fundraising") ? (
+      <CampaignDesk />
     ) : registry && tab === "elections" && can(data, "Elections") ? (
       <Elections {...c} />
     ) : registry && tab === "tree" ? (

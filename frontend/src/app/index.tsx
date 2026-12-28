@@ -1,3 +1,4 @@
+import Campaigns from "@/components/Campaigns";
 import WelfareFunds from "@/components/WelfareFunds";
 import { remember, restore } from "@/lib/credentials";
 import Elections from "@/components/Elections";
@@ -36,6 +37,7 @@ import {
 
 type Page =
   | "login"
+  | "fundraising"
   | "welfare"
   | "elections"
   | "help"
@@ -147,6 +149,7 @@ export default function Home() {
     suspended: tr("Account suspended", "Account moattal hai"),
     home: t.welcome + ", " + (me?.name.split(" ")[0] || ""),
     profile: t.profile,
+    fundraising: tr("Fundraising", "Chanda muhim"),
     welfare: tr("Welfare funds", "Falah ke funds"),
     elections: tr("Presidential elections", "Sadar ka intikhab"),
     more,
@@ -508,6 +511,7 @@ export default function Home() {
   const profileMenu = (
     <>
       {menu(titles.welfare, "HeartHandshake", () => go("welfare"))}
+      {menu(titles.fundraising, "Megaphone", () => go("fundraising"))}
       {menu(titles.elections, "ShieldCheck", () => go("elections"))}
       {menu(t.profile, "UserRound", () => go("profile"))}
       {menu(relatives, "UsersRound", () => go("family"))}
@@ -718,6 +722,7 @@ export default function Home() {
               </Copy>
             )}
             {menu(titles.welfare, "HeartHandshake", () => go("welfare"))}
+            {menu(titles.fundraising, "Megaphone", () => go("fundraising"))}
             {menu(titles.elections, "ShieldCheck", () => go("elections"))}
             {menu(
               preview,
@@ -731,6 +736,8 @@ export default function Home() {
           </>
         );
       }
+      case "fundraising":
+        return <Campaigns token={token} expired={clear} />;
       case "welfare":
         return <WelfareFunds token={token} expired={clear} />;
       case "elections":

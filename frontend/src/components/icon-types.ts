@@ -24,6 +24,7 @@ export type IconName =
   | "RefreshCw"
   | "UsersRound"
   | "BookOpen"
+  | "Megaphone"
   | "HeartHandshake"
   | "Wallet"
   | "AtSign";

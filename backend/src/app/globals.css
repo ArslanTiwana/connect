@@ -1000,3 +1000,30 @@ dialog [role="alert"]:empty {
     min-height: 40px;
   }
 }
+
+.campaign-desk .wf-metrics button {
+  align-items: stretch;
+  text-align: left;
+  padding: var(--space-lg);
+  font-weight: 500;
+}
+.campaign-desk .wf-metrics button:hover {
+  border-color: var(--coral);
+}
+.campaign-desk .search {
+  max-width: 370px;
+}
+.campaign-desk .wf-grid td:nth-child(2) {
+  white-space: normal;
+}
+@media (max-width: 760px) {
+  .campaign-desk .wf-metrics button {
+    padding: var(--space-md);
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .campaign-desk .wf-metrics .bar {
+    flex-direction: row-reverse;
+  }
+}

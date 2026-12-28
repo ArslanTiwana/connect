@@ -8,6 +8,7 @@ datasource db {
 }
 
 model Biradari {
+  campaigns      Campaign[]
   approvalLimit  BigInt?
   methods        Json            @default("{}")
   welfareVersion Int             @default(0)
@@ -312,4 +313,82 @@ model Payment {
 
   @@index([tenant, caseId])
   @@map("welfare_payments")
+}
+
+model Campaign {
+  id           String            @id @default(uuid()) @db.Uuid
+  tenant       String            @db.Uuid
+  family       Biradari          @relation(fields: [tenant], references: [id])
+  organizer    String            @db.Uuid
+  title        String
+  purpose      String
+  description  String
+  recipient    String
+  instructions String
+  target       BigInt?
+  deadline     String
+  everyone     Boolean
+  individuals  String[]          @db.Uuid
+  branches     String[]          @db.Uuid
+  status       String            @default("Pending")
+  version      Int               @default(0)
+  reviewer     String?           @db.Uuid
+  unused       BigInt            @default(0)
+  closed       DateTime?
+  created      DateTime          @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+  gifts        CampaignGift[]
+  comments     CampaignComment[]
+  refunds      CampaignRefund[]
+
+  @@unique([tenant, id])
+  @@index([tenant, status, created])
+  @@map("campaigns")
+}
+
+model CampaignGift {
+  id         String    @id @default(uuid()) @db.Uuid
+  tenant     String    @db.Uuid
+  campaignId String    @db.Uuid
+  campaign   Campaign  @relation(fields: [tenant, campaignId], references: [tenant, id])
+  member     String?   @db.Uuid
+  external   String    @default("")
+  manual     Boolean
+  amount     BigInt
+  anonymous  Boolean
+  status     String    @default("Pending")
+  decided    DateTime?
+  created    DateTime  @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+
+  @@index([tenant, campaignId, status])
+  @@index([tenant, member])
+  @@map("campaign_gifts")
+}
+
+model CampaignComment {
+  id         String   @id @default(uuid()) @db.Uuid
+  tenant     String   @db.Uuid
+  campaignId String   @db.Uuid
+  campaign   Campaign @relation(fields: [tenant, campaignId], references: [tenant, id])
+  author     String   @db.Uuid
+  body       String
+  created    DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+
+  @@index([tenant, campaignId, created])
+  @@map("campaign_comments")
+}
+
+model CampaignRefund {
+  id          String    @id @default(uuid()) @db.Uuid
+  tenant      String    @db.Uuid
+  campaignId  String    @db.Uuid
+  campaign    Campaign  @relation(fields: [tenant, campaignId], references: [tenant, id])
+  giftId      String    @db.Uuid
+  contributed BigInt
+  amount      BigInt
+  paid        DateTime?
+  recordedBy  String?   @db.Uuid
+  reference   String    @default("")
+
+  @@unique([tenant, campaignId, giftId])
+  @@map("campaign_refunds")
 }

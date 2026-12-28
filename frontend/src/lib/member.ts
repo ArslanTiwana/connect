@@ -1,3 +1,4 @@
+import type { Fundraising } from "../../../fundraising";
 import type { Welfare } from "../../../welfare";
 import type { Governance } from "../../../governance";
 import type { MemberHome, PublicProfile } from "../../../member-profile";
@@ -9,6 +10,7 @@ export function browserSession() {
 }
 export class MemberError extends Error {}
 export type Reply = MemberHome & {
+  fundraising?: Fundraising;
   governance?: Governance;
   welfare?: Welfare;
   token?: string;

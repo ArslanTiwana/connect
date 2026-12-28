@@ -1,7 +1,7 @@
 # TiwanaConnect — Living implementation plan
 
-**Revision:** 0.9 · 28 December 2026  
-**Stage:** Welfare, Zakat and Sadaqah implemented. Owner activation and acceptance pending.
+**Revision:** 1.0 · 28 December 2026  
+**Stage:** Member-led fundraising implemented. Owner activation and acceptance pending.
 **Source of truth:** This tracker lives at `IMPLEMENTATION_PLAN.md` in the single Git repository. Update it with each reviewed implementation checkpoint. Product rules remain in the agreed requirements; this document does not silently change them.
 
 ## 1. Baseline and current progress
@@ -14,7 +14,7 @@
 | Figma | Updated by owner | Owner-held Figma design (private link omitted); check each screen against implementation |
 | GitHub | Foundation pushed | `ArslanTiwana/connect`, `main`, foundation commit `248156860a7acbf38584286ef3f34728343118b4`; public by owner choice |
 | Neon PostgreSQL | Development connected | Initial tenant table verified, live API database health passed; migration ledger recorded on Neon via connector; production unchanged |
-| Application code, tests and deployment | Welfare checkpoint | See section 13 for scope and checks. |
+| Application code, tests and deployment | Fundraising checkpoint | See section 14 for scope and checks. |
 
 ### Live applications
 
@@ -23,7 +23,7 @@
 - President: https://connect-two-chi.vercel.app/president
 - API/database health: https://connect-two-chi.vercel.app/api/v1/health — verified `{"status":"ok"}`; mobile connection check passed.
 - Vercel projects `tiwanaconnect-mobile` (`frontend/`) and `connect` (`backend/`) use the same repository and stable Vercel Production domains. The backend uses a secret `DATABASE_URL` for Neon development only. The mobile build has only the public API endpoint. Node 24 is saved for subsequent builds of both projects.
-- Administrator access is gated by first-owner device approval and sign-in. Use fictional data during acceptance. The member app supports sign-in, privacy controls, family exploration and elections. The elected president has a separate portal.
+- Administrator access is gated by first-owner device approval and sign-in. Use fictional data during acceptance. The member app supports sign-in, privacy controls, family exploration, elections, welfare and fundraising. The elected president has a separate portal.
 
 ## 2. Architecture decisions
 
@@ -113,7 +113,7 @@ Use vertical slices: schema + migration -> guarded API/services -> admin action 
 | 2 | Family registry/shajra/relationship finder (priority) | Admin adds and edits people and linked relationships; member explores both tree modes, expands/collapses immediate connections, zooms/pans, centers, quick profile, primary and alternate paths; female masking verified; arrangement toggle starts off | Web verified, native device tests pending |
 | 3 | Governance and presidential elections | Prepare eligible list, approve candidate eligibility, confidential single vote, turnout, close/certify result, restricted president dashboard and confidential early election workflow | Implemented, owner review pending |
 | 4 | Welfare, Zakat, Sadaqah | Submit and verify donation, view fund totals, request assistance, approve/disburse under threshold logic, installment, audit edit, balance safe; recipient privacy | Implemented, owner review pending |
-| 5 | Member-led fundraising | Campaign create/approve/publish to allowed audience, contribution submission/organizer acceptance, anonymity, closure and refunds workflow | Not started |
+| 5 | Member-led fundraising | Campaign create/approve/publish to allowed audience, contribution submission/organizer acceptance, anonymity, closure and refunds workflow | Implemented, owner review pending |
 | 6 | Events and invitations | Multi-function weddings, admin vs personal events, audience selection, invited active accounts, RSVP, change/cancel, reminders and Janazah alerts | Not started |
 | 7 | Newsfeed and announcements | Moderation/publishing, image posts, anonymity, audience, reactions, comments, polls, reports and pinned announcements | Not started |
 | 8 | Professional network and member requests | Optional profile directory and business, jobs/help posts, private minimal request flow, corrections and complaints | Not started |
@@ -145,7 +145,7 @@ Resolve before implementing the corresponding workflow; configurable values need
 
 - Exact permitted female identity relationship categories, close-relative/contact rules, predefined request categories, request history vs resolved queue retention, media policy and permission matrix.
 - Configure the support threshold per family. Review the ballot privacy boundary in section 12 before conducting a binding election.
-- Admin configures the family-wide welfare approval limit. Resolve fundraising contribution/closure, payment evidence, proportional refund recording and rounding.
+- Admin configures the family-wide welfare approval limit. Fundraising uses separate campaign records and external refunds as detailed in section 14.
 - Per-function or per-event RSVP, edited-post reapproval, poll settings, opportunity moderation. Exact notifications by category.
 - Manual recovery/backup/restore procedures, operational access, password policy and MVP release devices. Object storage, push delivery and native app distribution provider accounts.
 
@@ -208,4 +208,12 @@ Resolve before implementing the corresponding workflow; configurable values need
 - The admin dashboard includes balances, category management, verification, manual donations, direct assistance, installments, financial corrections with old values, Excel and print/PDF statements. Welfare permissions and disabled-module checks apply on the server. Family-wide settings are restricted to the super admin.
 - The president approves a case once before any installment if its full amount exceeds the limit. The admin records each payment separately. Until the limit is configured, all cases need presidential approval. Only the designated Neon branch received migration 20261228030000_welfare. Money uses integer paisa with transactional updates and nonnegative fund checks.
 - Verified Prisma validation, type checking, lint, 22 tests, Next.js build, Expo web and native Android/iOS exports. Isolated PostgreSQL and Chromium checks included submissions, anonymity, false recipient IDs, private uploads, live term checks, admin permissions, duplicate transfers, concurrent requests, balance and installment limits, approvals and declines, corrections, audit visibility and statement exports. Real phones and signed-in live acceptance remain pending.
-- First owner activation is still required. Configure the limit and payment instructions, then verify with authorized members. Next phase is member-led fundraising with separate balances and organizer acceptance. No transfers are initiated by the application.
+- First owner activation is still required. Configure the limit and payment instructions, then verify with authorized members. No transfers are initiated by the application.
+
+## 14. Member-led fundraising checkpoint (1.0, 28 December 2026)
+
+- Member destinations M067–M090 are implemented in English and Roman Urdu. The organizer chooses the audience, optional target, deadline, payment instructions and recipient. Review is required before first publication. Published edits take effect immediately. The deadline is informational and contributions can continue above target until the organizer closes or cancels.
+- Administration destinations A075–A078 use /admin#fundraising. Fundraising permission covers review, manual entries, comments and refund records. Approval and rejection are separate from an organizer's decision to accept a contribution. Anonymity applies to the audience. Registry privacy still applies to the organizer and fundraising staff.
+- A contribution requires only an amount and anonymity choice. Manual entries follow the same acceptance process. Pending amounts block closure and cancellation. Exact shares of unused money use accepted contributions and largest-remainder rounding in paisa. Organizers and authorized administrators record external payments, with duplicate refund protection. There are no campaign expenses, event links, automatic transfers or welfare balance changes.
+- Migration 20261228040000_campaigns applied only to the designated Neon branch. Verified its checksum and empty tables. Checked Prisma, types, lint, 28 automated tests, Next.js build, Expo web and native bundle exports. Isolated PostgreSQL and Chromium checks covered permissions, private withdrawals, branch access, editing, anonymous contributions, stale submissions, manual donors, pending decisions, cancellation, closure, refund totals and duplicate protection.
+- Owner activation, live signed-in acceptance and real phone checks remain. Next module is Events and Invitations.

@@ -419,11 +419,17 @@ export async function welfare(
     };
   }
   const names = new Map<string, string>();
-  if (admin && actor.registry) for (const p of people) names.set(p.id, p.name);
+  if (admin)
+    for (const p of people)
+      names.set(
+        p.id,
+        actor.registry || p.gender === "Male" || p.visible
+          ? p.name
+          : "Private member",
+      );
   else {
     const links = await tx.connection.findMany({ where: { tenant } });
-    for (const p of memberView(people, links, me, admin ? [] : family.policy)
-      .people)
+    for (const p of memberView(people, links, me, family.policy).people)
       names.set(p.id, p.name);
   }
   const gifts = await tx.donation.findMany({

@@ -1,3 +1,4 @@
+import { fundraising } from "@/lib/fundraising";
 import { welfare } from "@/lib/welfare";
 import { governance } from "@/lib/governance";
 import { NextRequest, NextResponse } from "next/server";
@@ -37,6 +38,7 @@ const preferences = person
   .strict();
 const editVersion = z.iso.datetime();
 const action = z.discriminatedUnion("op", [
+  z.object({ op: z.literal("fundraising"), change: z.unknown() }),
   z.object({
     op: z.literal("welfare"),
     change: z.unknown(),
@@ -140,6 +142,27 @@ export async function POST(req: NextRequest) {
         )
           throw new Problem(login ? "unavailable" : "expired", 401);
         const me = p.id;
+        if (a.op === "fundraising") {
+          try {
+            return {
+              data: {
+                fundraising: await fundraising(
+                  tx,
+                  tenant,
+                  { id: me, admin: false, name: p.name },
+                  a.change,
+                ),
+              },
+            };
+          } catch (e) {
+            if (e instanceof InputError) {
+              if (e.message.startsWith("Records"))
+                throw new Problem("conflict", 409);
+              throw new Problem("unavailable", 403);
+            }
+            throw e;
+          }
+        }
         if (a.op === "welfare") {
           try {
             return {

@@ -1,3 +1,4 @@
+import { fundraising } from "@/lib/fundraising";
 import { welfare, welfareError } from "@/lib/welfare";
 import { statement } from "../../../../../../welfare";
 import { governance } from "@/lib/governance";
@@ -145,9 +146,9 @@ export async function GET(req: NextRequest) {
       db.audit.findMany({
         where: {
           tenant,
-          ...(!allowed(s, "Welfare")
-            ? { NOT: { event: { startsWith: "Welfare · " } } }
-            : {}),
+          NOT: ["Welfare", "Fundraising"]
+            .filter((right) => !allowed(s, right))
+            .map((right) => ({ event: { startsWith: right + " · " } })),
           ...(!allowed(s, "Activity log") ? { actorId: s.adminId } : {}),
         },
         orderBy: { at: "desc" },
@@ -284,6 +285,22 @@ async function change(tx: Prisma.TransactionClient, s: Session, b: Body) {
     });
   };
   const op = b.op;
+  if (op === "fundraising") {
+    check("Fundraising");
+    return {
+      fundraising: await fundraising(
+        tx,
+        tenant,
+        {
+          id: actorId,
+          admin: true,
+          name: actor,
+          registry: allowed(s, "Registry"),
+        },
+        b.change,
+      ),
+    };
+  }
   if (op === "welfare") {
     check("Welfare");
     if (b.format) check("Exports");
