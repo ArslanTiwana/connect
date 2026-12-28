@@ -9,7 +9,8 @@ import {
   type Governance,
   type Candidate,
 } from "../../../governance";
-import { memberView } from "../../../family-graph";
+import { requests } from "./requests";
+import { empty } from "../../../requests";
 type Tx = Prisma.TransactionClient;
 type Actor = {
   role: "admin" | "member" | "president";
@@ -170,15 +171,23 @@ export async function governance(
       });
     } else if (a.op === "concern") {
       ensure(highest, "There is no current president.");
-      await tx.concern.create({
-        data: {
-          tenant,
-          author: me,
-          recipient: highest,
-          message: a.message,
-          anonymous: a.anonymous,
+      // Earlier clients still send concerns through the elections API.
+      ensure(office, "There is no current president.");
+      await requests(
+        tx,
+        tenant,
+        { role: "member", id: me },
+        {
+          op: "create",
+          draft: {
+            ...empty("Complaint"),
+            recipient: "President",
+            term: office.id,
+            anonymous: a.anonymous,
+            details: a.message,
+          },
         },
-      });
+      );
     } else if (a.op === "support") {
       ensure(
         office && office.id === a.id && family.threshold > 0,
@@ -468,29 +477,6 @@ export async function governance(
     }));
     result.canExport = actor.export;
   }
-  if (actor.role === "president") {
-    const reports = await tx.concern.findMany({
-      where: { tenant, recipient: me },
-      orderBy: { created: "desc" },
-    });
-    const names = new Map<string, string>();
-    if (reports.some((r) => !r.anonymous)) {
-      const records = await tx.person.findMany({
-        where: { tenant, archived: false },
-      });
-      const links = await tx.connection.findMany({ where: { tenant } });
-      for (const p of memberView(records, links, me, family.policy).people)
-        names.set(p.id, p.name);
-    }
-    result.president = true;
-    result.concerns = reports.map((r) => ({
-      id: r.id,
-      created: r.created.toISOString(),
-      author: r.anonymous
-        ? "Anonymous"
-        : names.get(r.author) || "Family member",
-      message: r.message,
-    }));
-  }
+  if (actor.role === "president") result.president = true;
   return result;
 }

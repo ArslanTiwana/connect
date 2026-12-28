@@ -1,3 +1,4 @@
+import { requests } from "@/lib/requests";
 import { network } from "@/lib/network";
 import { directoryRows } from "../../../../../../network";
 import { newsfeed } from "@/lib/newsfeed";
@@ -159,6 +160,7 @@ export async function GET(req: NextRequest) {
             "Events",
             "Newsfeed",
             "Professional network",
+            "Member requests",
           ]
             .filter((right) => !allowed(s, right))
             .map((right) => ({ event: { startsWith: right + " · " } })),
@@ -298,6 +300,24 @@ async function change(tx: Prisma.TransactionClient, s: Session, b: Body) {
     });
   };
   const op = b.op;
+  if (op === "requests") {
+    check("Member requests");
+    return {
+      requests: await requests(
+        tx,
+        tenant,
+        {
+          role: "admin",
+          id: actorId,
+          name: actor,
+          owner,
+          registry: allowed(s, "Registry"),
+          accounts: allowed(s, "Member accounts"),
+        },
+        b.change,
+      ),
+    };
+  }
   if (op === "network") {
     check("Professional network");
     if (b.format) {

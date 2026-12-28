@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import { RequestDesk } from "../admin/requests";
 import { FeedDesk } from "../admin/feed";
 import { WelfareDesk } from "../admin/welfare";
 import { Brand, Password, Username } from "../admin/ui";
@@ -16,7 +17,11 @@ async function request(payload: Record<string, string>) {
 }
 export default function President() {
   const [data, set] = useState<
-      Governance & { feedEnabled?: boolean; welfareEnabled?: boolean }
+      Governance & {
+        requestsEnabled?: boolean;
+        feedEnabled?: boolean;
+        welfareEnabled?: boolean;
+      }
     >(),
     [busy, B] = useState(true),
     [error, E] = useState("");
@@ -88,23 +93,7 @@ export default function President() {
       </section>
       {data.feedEnabled && <FeedDesk president />}
       {data.welfareEnabled && <WelfareDesk president />}
-      <section className="panel stack">
-        <h2>Private concerns</h2>
-        {data.concerns?.length ? (
-          data.concerns.map((c) => (
-            <article key={c.id} className="stack tight">
-              <div className="bar">
-                <strong>{c.author}</strong>
-                <small>{new Date(c.created).toLocaleDateString("en-GB")}</small>
-              </div>
-              <p>{c.message}</p>
-              <hr />
-            </article>
-          ))
-        ) : (
-          <p>No private concerns received.</p>
-        )}
-      </section>
+      {data.requestsEnabled && <RequestDesk president />}
       {data.current && (
         <section className="panel">
           <h2>Presidential election</h2>

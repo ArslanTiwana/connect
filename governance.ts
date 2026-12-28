@@ -63,7 +63,6 @@ export type Governance = {
   president?: boolean;
   threshold: number;
   canExport?: boolean;
-  concerns?: Concern[];
 };
 export type Change =
   | { op: "read" }
@@ -90,14 +89,7 @@ export type Change =
       photo?: string;
     }
   | { op: "vote"; id: string; candidate: string }
-  | { op: "support"; id: string }
-  | { op: "concern"; message: string; anonymous: boolean };
-export type Concern = {
-  id: string;
-  message: string;
-  author: string;
-  created: string;
-};
+  | { op: "support"; id: string };
 
 export type WindowRecord = {
   nominate: Date | null;

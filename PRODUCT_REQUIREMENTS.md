@@ -30,7 +30,12 @@ Active members submit text/images for admin approval. Configurable categories, a
 - Administrators may publish profiles and work contacts of relatives without accounts without requesting separate permission. Jobs, internships and professional help requests publish immediately. Members manage their own listings. Administrators can remove listings.
 
 ## Member requests
-Minimal private queue; predefined categories; can concern another member if appropriate. No attachments; edit/withdraw pending. Approve/reject only, no reason required or request for more info. Admin manually updates approved registry records. Complete member request history/status vs removal from active queue after processing (exact retention to confirm). Private complaint recipient admin or president; anonymity option, authorized super admin can see identity. Shared admin queue, no assignment/priority/public suggestions.
+
+- Provide a private, shared pending queue for adding a relative, correcting a record, reporting birth, marriage or death, deactivating one's own login and sending a private complaint. Members can choose another family record where appropriate. Exclude attachments, public suggestions, assignment, priority flags, follow-up questions and mandatory decision reasons.
+- Allow edits and withdrawal until a decision. Approval, rejection or withdrawal deletes the entire submission. Do not offer request history, an archive or a result page. Only a generic, unlinked reviewer action remains in the administrative audit.
+- Registry changes require manual entry. Approval of account deactivation ends access without affecting the member's place in the tree.
+- The sender selects administration or the serving president. Disable the president choice during a vacancy. Avoid forwarding private complaints to a successor. The sender can explicitly redirect a pending complaint. Only an authorized super admin may identify the sender of an anonymous complaint while it remains pending.
+
 ## Notifications
 Mobile push and in-app, per-category preferences, immediate priority urgent events unless disabled. Official announcements/elections push; deep link to relevant screen. No reaction/comment, registry-change, birthday or anniversary notifications. Mark all read/delete, retain 30 days. Admin custom alerts to all/branches/individuals.
 ## Administration and reporting

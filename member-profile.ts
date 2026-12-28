@@ -27,6 +27,7 @@ export type Preferences = {
 };
 export type MemberHome = {
   expires: number;
+  requestsEnabled: boolean;
   networkEnabled: boolean;
   tree: Family;
   owner: Details & Preferences & { updated: string; username: string };

@@ -1,3 +1,4 @@
+import Requests from "@/components/Requests";
 import {
   ProfessionalNetwork,
   WorkSummary,
@@ -44,6 +45,7 @@ import {
 
 type Page =
   | "login"
+  | "requests"
   | "network"
   | "feed"
   | "events"
@@ -100,6 +102,9 @@ export default function Home() {
   const [invite, inviteSet] = useState(""),
     [pendingInvite, queueInvite] = useState("");
   useEffect(() => listen(queueInvite), []);
+  const [requestStart, requestSet] = useState<"" | "Deactivate" | "Complaint">(
+    "",
+  );
   const [networkTarget, setTarget] = useState("");
   const [user, U] = useState(""),
     [pass, P] = useState(""),
@@ -164,6 +169,7 @@ export default function Home() {
     suspended: tr("Account suspended", "Account moattal hai"),
     home: t.welcome + ", " + (me?.name.split(" ")[0] || ""),
     profile: t.profile,
+    requests: tr("My requests", "Meri darkhwastein"),
     network: tr("Professional network", "Pesha war rabtay"),
     feed: tr("Family updates", "Khandani khabrein"),
     events: tr("Family events", "Khandani taqreebat"),
@@ -197,6 +203,10 @@ export default function Home() {
     Q("");
     show("");
     nav((v) => (reset ? [next] : [...v, next]));
+  }
+  function openRequests(start: "" | "Deactivate" | "Complaint" = "") {
+    requestSet(start);
+    go("requests");
   }
   function openNetwork(id = "") {
     setTarget(id);
@@ -256,6 +266,7 @@ export default function Home() {
     H({
       tree: r.tree,
       networkEnabled: r.networkEnabled,
+      requestsEnabled: r.requestsEnabled,
       owner: r.owner,
       policy: r.policy,
       family: r.family,
@@ -561,6 +572,8 @@ export default function Home() {
       {menu(titles.welfare, "HeartHandshake", () => go("welfare"))}
       {menu(titles.fundraising, "Megaphone", () => go("fundraising"))}
       {menu(titles.feed, "BookOpen", () => openFeed())}
+      {home?.requestsEnabled &&
+        menu(titles.requests, "Mail", () => openRequests())}
       {home?.networkEnabled &&
         menu(titles.network, "BriefcaseBusiness", () => openNetwork())}
       {menu(titles.events, "CalendarDays", () => openEvents())}
@@ -776,6 +789,8 @@ export default function Home() {
             {menu(titles.welfare, "HeartHandshake", () => go("welfare"))}
             {menu(titles.fundraising, "Megaphone", () => go("fundraising"))}
             {menu(titles.feed, "BookOpen", () => openFeed())}
+            {home?.requestsEnabled &&
+              menu(titles.requests, "Mail", () => openRequests())}
             {home?.networkEnabled &&
               menu(titles.network, "BriefcaseBusiness", () => openNetwork())}
             {menu(titles.events, "CalendarDays", () => openEvents())}
@@ -792,6 +807,15 @@ export default function Home() {
           </>
         );
       }
+      case "requests":
+        return (
+          <Requests
+            start={requestStart}
+            token={token}
+            people={home.tree.people}
+            expired={clear}
+          />
+        );
       case "network":
         return (
           <ProfessionalNetwork
@@ -827,7 +851,15 @@ export default function Home() {
       case "welfare":
         return <WelfareFunds token={token} expired={clear} />;
       case "elections":
-        return <Elections token={token} expired={clear} />;
+        return (
+          <Elections
+            token={token}
+            expired={clear}
+            complaint={
+              home.requestsEnabled ? () => openRequests("Complaint") : undefined
+            }
+          />
+        );
       case "more":
         return profileMenu;
       case "family":
@@ -1159,10 +1191,16 @@ export default function Home() {
             <Entry label={t.username} value={home.owner.username} />
             <Copy>
               {tr(
-                "Administration manages your username. Contact them for a password reset or to deactivate your account.",
-                "Username, password reset ya account band karne ke liye intizamiya se rabta karein.",
+                "Administration manages your username. Contact them for a password reset.",
+                "Username ya password reset ke liye intizamiya se rabta karein.",
               )}
             </Copy>
+            {home.requestsEnabled &&
+              menu(
+                tr("Request deactivation", "Account band karne ki darkhwast"),
+                "KeyRound",
+                () => openRequests("Deactivate"),
+              )}
             {menu(security, "KeyRound", () => {
               P("");
               C("");

@@ -165,20 +165,20 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | M157 | New opportunity | Implemented | Member → Professional network · English and Roman Urdu |
 | M158 | Professional help | Implemented | Member → Professional network · English and Roman Urdu |
 | M159 | Ask for help | Implemented | Member → Professional network · English and Roman Urdu |
-| M160 | My requests | Planned | — |
-| M161 | Request category | Planned | — |
-| M162 | Add a relative | Planned | — |
-| M163 | Correct a record | Planned | — |
-| M164 | Report a life event | Planned | — |
-| M165 | Dialog • Request deactivation? | Planned | — |
-| M166 | Pending requests | Planned | — |
-| M167 | Edit request | Planned | — |
-| M168 | Dialog • Withdraw request? | Planned | — |
-| M169 | Request history | Planned | — |
-| M170 | Request approved | Planned | — |
-| M171 | Private complaint | Planned | — |
-| M172 | Dialog • Complaint identity | Planned | — |
-| M173 | Complaint submitted | Planned | — |
+| M160 | My requests | Implemented | Member → My requests · English and Roman Urdu |
+| M161 | Request category | Implemented | Member → My requests · English and Roman Urdu |
+| M162 | Add a relative | Implemented | Member → My requests · English and Roman Urdu |
+| M163 | Correct a record | Implemented | Member → My requests · English and Roman Urdu |
+| M164 | Report a life event | Implemented | Member → My requests · English and Roman Urdu |
+| M165 | Dialog • Request deactivation? | Implemented | Member → My requests · English and Roman Urdu |
+| M166 | Pending requests | Implemented | Member → My requests · English and Roman Urdu |
+| M167 | Edit request | Implemented | Member → My requests · English and Roman Urdu |
+| M168 | Dialog • Withdraw request? | Implemented | Member → My requests · English and Roman Urdu |
+| M169 | Request history | Removed | Owner decision · resolved and withdrawn submissions are erased |
+| M170 | Request approved | Removed | Owner decision · resolved and withdrawn submissions are erased |
+| M171 | Private complaint | Implemented | Member → My requests · English and Roman Urdu |
+| M172 | Dialog • Complaint identity | Implemented | Member → My requests · English and Roman Urdu |
+| M173 | Complaint submitted | Implemented | Member → My requests · English and Roman Urdu |
 | M174 | Notifications | Partial | Event and announcement inboxes. Unified notifications pending |
 | M175 | All caught up | Partial | Event and announcement inboxes. Unified notifications pending |
 | M176 | Manage notifications | Partial | Event and announcement inboxes. Unified notifications pending |
@@ -189,7 +189,7 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | M181 | My profile | Implemented | Member app → Profile → My professional profile |
 | M182 | Edit profile | Implemented | Member app → Profile (web verified, device review pending) |
 | M183 | Settings | Partial | Member app → Settings (notifications pending) |
-| M184 | Account | Partial | Member app → Settings (deactivation via administration) |
+| M184 | Account | Implemented | Member → Settings → Account → Request deactivation |
 | M185 | Change password | Implemented | Member app → Settings (web verified, device review pending) |
 | M186 | Privacy | Implemented | Member app → Settings (web verified, device review pending) |
 | M187 | Name and photo | Implemented | Member app → Settings (web verified, device review pending) |
@@ -309,9 +309,9 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | A098 | Add profession | Implemented | /admin#network · Professional network · Registry for offline edits |
 | A099 | Business record | Implemented | /admin#network · Professional network · Registry for offline edits |
 | A100 | Dialog • Directory export | Implemented | /admin#network · Professional network + Exports |
-| A101 | Shared requests | Planned | — |
-| A102 | Registry correction | Planned | — |
-| A103 | Confidential complaint | Planned | — |
+| A101 | Shared requests | Implemented | /admin#requests · shared queue, manual registry edits and private complaints |
+| A102 | Registry correction | Implemented | /admin#requests · shared queue, manual registry edits and private complaints |
+| A103 | Confidential complaint | Implemented | /admin#requests · shared queue, manual registry edits and private complaints |
 | A104 | Custom notification | Planned | — |
 | A105 | Choose branches | Planned | — |
 | A106 | Choose recipients | Planned | — |
@@ -333,9 +333,9 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | A122 | Default identity policy | Implemented | /admin#settings (owner review pending) |
 | A123 | Manual backup | Planned | — |
 | A124 | Backup created | Planned | — |
-| A125 | Restricted actions | Partial | /admin#archives (owner review pending) |
+| A125 | Restricted actions | Implemented | /admin#archives and /admin#requests · restricted actions |
 | A126 | Dialog • Permanently delete? | Implemented | /admin#archives (owner review pending) |
-| A127 | Complaint identity | Planned | — |
+| A127 | Complaint identity | Implemented | /admin#requests · super admin identity lookup for pending complaints |
 | P001 | President sign-in | Implemented | /president · restricted sign-in, term and private inbox |
 | P002 | President dashboard | Implemented | /president · restricted sign-in, term, private inbox, welfare approvals and official announcements |
 | P003 | Disbursement approvals | Implemented | /president · Welfare approvals and confidential cases |
@@ -343,10 +343,10 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | P005 | Supporting document | Implemented | /president · Welfare approvals and confidential cases |
 | P006 | Dialog • Approve payment? | Implemented | /president · Welfare approvals and confidential cases |
 | P007 | Dialog • Decline payment? | Implemented | /president · Welfare approvals and confidential cases |
-| P008 | Decision recorded | Implemented | /president · Welfare approvals and confidential cases |
+| P008 | Decision recorded | Implemented | /president · Welfare and private complaint decisions |
 | P009 | Confidential assistance | Implemented | /president · Welfare approvals and confidential cases |
-| P010 | Private complaints | Partial | /president · restricted sign-in, term and private inbox |
-| P011 | Complaint to president | Partial | /president · restricted sign-in, term and private inbox |
+| P010 | Private complaints | Implemented | /president · private complaints and decisions during the active term |
+| P011 | Complaint to president | Implemented | /president · private complaints and decisions during the active term |
 | P012 | Official announcements | Implemented | /president · official announcements during an active term |
 | P013 | New announcement | Implemented | /president · official announcements during an active term |
 | P014 | Pinned announcement | Implemented | /president · official announcements during an active term |

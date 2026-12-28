@@ -1,3 +1,4 @@
+import { requests } from "@/lib/requests";
 import { network, workPreview } from "@/lib/network";
 import { newsfeed } from "@/lib/newsfeed";
 import { events } from "@/lib/events";
@@ -43,6 +44,7 @@ const preferences = person
   .strict();
 const editVersion = z.iso.datetime();
 const action = z.discriminatedUnion("op", [
+  z.object({ op: z.literal("requests"), change: z.unknown() }).strict(),
   z.object({ op: z.literal("network"), change: z.unknown() }),
   z.object({ op: z.literal("feed"), change: z.unknown() }),
   z.object({ op: z.literal("events"), change: z.unknown() }),
@@ -155,6 +157,26 @@ export async function POST(req: NextRequest) {
         )
           throw new Problem(login ? "unavailable" : "expired", 401);
         const me = p.id;
+        if (a.op === "requests") {
+          try {
+            return {
+              data: {
+                requests: await requests(
+                  tx,
+                  tenant,
+                  { role: "member", id: me },
+                  a.change,
+                ),
+              },
+            };
+          } catch (err) {
+            if (err instanceof InputError)
+              throw err.message.startsWith("Records")
+                ? new Problem("conflict", 409)
+                : new Problem("unavailable", 403);
+            throw err;
+          }
+        }
         if (a.op === "network") {
           try {
             return {
@@ -454,6 +476,8 @@ export async function POST(req: NextRequest) {
             tree,
             owner,
             policy: family.policy,
+            requestsEnabled:
+              !p.deceased && !family.disabled.includes("Member requests"),
             networkEnabled:
               !p.deceased && !family.disabled.includes("Professional network"),
             expires: session

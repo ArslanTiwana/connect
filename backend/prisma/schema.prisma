@@ -124,6 +124,7 @@ model Connection {
 }
 
 model MemberAccount {
+  requests           MemberRequest[]
   listings           NetworkListing[]
   announcementAlerts Boolean          @default(true)
   newsNotices        FeedNotice[]
@@ -680,4 +681,23 @@ model NetworkListing {
 
   @@index([tenant, state, created])
   @@map("network_listings")
+}
+
+model MemberRequest {
+  id         String        @id @default(uuid()) @db.Uuid
+  tenant     String        @db.Uuid
+  sender     String        @db.Uuid
+  account    MemberAccount @relation(fields: [tenant, sender], references: [tenant, personId], onDelete: Cascade)
+  kind       String
+  target     String?       @db.Uuid
+  topic      String        @default("")
+  details    String        @default("")
+  president  String?       @db.Uuid
+  anonymous  Boolean       @default(false)
+  version    Int           @default(1)
+  created    DateTime      @default(now()) @db.Timestamptz(3)
+
+  @@index([tenant, sender])
+  @@index([tenant, president, created])
+  @@map("member_requests")
 }

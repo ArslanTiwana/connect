@@ -1,9 +1,11 @@
 "use client";
+import { RequestDesk } from "./requests";
 import { NetworkDesk } from "./network";
 import { FeedDesk } from "./feed";
 import { EventDesk } from "./events";
 import { useEffect, useState } from "react";
 import {
+  Mail,
   Users,
   LayoutDashboard,
   Vote,
@@ -158,6 +160,12 @@ function Overview(c: Controls) {
   return (
     <>
       <Title title="Overview">
+        {can(data, "Member requests") && (
+          <button onClick={() => go("requests")}>
+            <Mail />
+            Shared requests
+          </button>
+        )}
         {can(data, "Registry") && (
           <button className="primary" onClick={() => go("new")}>
             <Plus />
@@ -327,6 +335,7 @@ export default function AdminPage() {
       BriefcaseBusiness,
       can(data, "Professional network"),
     ],
+    ["requests", "Member requests", Mail, can(data, "Member requests")],
     ["elections", "Elections", Vote, registry && can(data, "Elections")],
     [
       "accounts",
@@ -367,6 +376,12 @@ export default function AdminPage() {
       <WelfareDesk />
     ) : tab === "fundraising" && can(data, "Fundraising") ? (
       <CampaignDesk />
+    ) : tab === "requests" && can(data, "Member requests") ? (
+      <RequestDesk
+        owner={owner}
+        registry={registry}
+        accounts={can(data, "Member accounts")}
+      />
     ) : tab === "network" && can(data, "Professional network") ? (
       <NetworkDesk registry={registry} canExport={can(data, "Exports")} />
     ) : tab === "newsfeed" && can(data, "Newsfeed") ? (

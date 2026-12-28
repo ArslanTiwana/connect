@@ -11,6 +11,7 @@ export const rights = [
   "Events",
   "Newsfeed",
   "Professional network",
+  "Member requests",
 ] as const;
 export const relations = [
   "Father",

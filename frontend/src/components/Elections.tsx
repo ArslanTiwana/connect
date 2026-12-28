@@ -38,9 +38,11 @@ async function load(change: Change, token: string) {
 export default function Elections({
   token,
   expired,
+  complaint,
 }: {
   token: string;
   expired: () => void;
+  complaint?: () => void;
 }) {
   const ur = useLanguage().language === "romanUrdu",
     t = (en: string, roman: string) => (ur ? roman : en);
@@ -54,9 +56,7 @@ export default function Elections({
     [form, F] = useState(""),
     [intro, I] = useState(""),
     [manifesto, A] = useState(""),
-    [photo, P] = useState<string>(),
-    [message, S] = useState(""),
-    [anonymous, H] = useState(false);
+    [photo, P] = useState<string>();
   const expire = useEffectEvent(expired);
   useEffect(() => {
     let live = true;
@@ -88,8 +88,6 @@ export default function Elections({
       I("");
       A("");
       P(undefined);
-      S("");
-      H(false);
       C(undefined);
       if (change.op === "vote")
         N(
@@ -113,13 +111,6 @@ export default function Elections({
                 "Early election initiated.",
                 "Waqt se pehle intikhab shuru ho gaya.",
               ),
-        );
-      if (change.op === "concern")
-        N(
-          t(
-            "Sent privately to the president.",
-            "Sadar ko paigham bhej diya gaya.",
-          ),
         );
     } catch (e) {
       if (e instanceof Error && e.message === "expired") expired();
@@ -412,40 +403,10 @@ export default function Elections({
                   )}
                 </Card>
               )}
-              {form === "concern" ? (
-                <Card>
-                  <Field
-                    label={t("Private concern", "Makhfi paigham")}
-                    value={message}
-                    onChangeText={S}
-                    maxLength={2500}
-                    multiline
-                  />
-                  <Row
-                    title={t(
-                      "Hide my name from the president",
-                      "Sadar se mera naam chupayein",
-                    )}
-                    chosen={anonymous}
-                    onPress={() => H(!anonymous)}
-                  />
-                  <Copy kind="small">
-                    {t(
-                      "An authorized super admin may identify the sender.",
-                      "Super admin bhejnay walay ko pehchan sakta hai.",
-                    )}
-                  </Copy>
-                  <Action
-                    label={t("Send privately", "Makhfi bhejein")}
-                    disabled={busy || !message.trim()}
-                    onPress={() => run({ op: "concern", message, anonymous })}
-                  />
-                  <Action label={cancel} secondary onPress={() => F("")} />
-                </Card>
-              ) : (
+              {complaint && (
                 <Row
                   title={t("Write to the president", "Sadar ko likhein")}
-                  onPress={() => F("concern")}
+                  onPress={complaint}
                   icon="Mail"
                 />
               )}

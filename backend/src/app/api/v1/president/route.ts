@@ -1,3 +1,4 @@
+import { requests } from "@/lib/requests";
 import { newsfeed } from "@/lib/newsfeed";
 import { announceAfter } from "@/lib/announcement-push";
 import { welfare, welfareError } from "@/lib/welfare";
@@ -10,6 +11,7 @@ import { username, ensure } from "@/lib/registry";
 import { z } from "zod";
 const key = "tc_president";
 const action = z.discriminatedUnion("op", [
+  z.object({ op: z.literal("requests"), change: z.unknown() }).strict(),
   z.object({ op: z.literal("feed"), change: z.unknown() }),
   z.object({
     op: z.literal("welfare"),
@@ -81,6 +83,23 @@ export async function POST(req: NextRequest) {
           { role: "president", id: record.personId, name: record.person.name },
           { op: "read" },
         );
+        if (a.op === "requests") {
+          return {
+            payload: {
+              requests: await requests(
+                tx,
+                record.tenant,
+                {
+                  role: "president",
+                  id: record.personId,
+                  name: record.person.name,
+                },
+                a.change,
+              ),
+            },
+            session: undefined,
+          };
+        }
         if (a.op === "feed")
           return {
             payload: {
@@ -114,6 +133,8 @@ export async function POST(req: NextRequest) {
         return {
           payload: {
             ...payload,
+            requestsEnabled:
+              !record.person.family.disabled.includes("Member requests"),
             feedEnabled: !record.person.family.disabled.includes("Newsfeed"),
             welfareEnabled: !record.person.family.disabled.includes("Welfare"),
           },

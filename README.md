@@ -1,6 +1,6 @@
 # TiwanaConnect
 
-Private-access family management software. The source repository is public by owner choice; the application and member data are not public. The web application serves administrator sign-in and the family registry at /admin. The member app includes a privacy-filtered tree, profiles, account settings, elections, welfare, fundraising, family events, family updates and the professional network. The mobile Vercel project proxies /api/v1/member to the backend for same-origin cookie sessions. Keep the stable domains in frontend/vercel.json, the member API and the mobile client in sync. See IMPLEMENTATION_PLAN.md for coverage.
+Private-access family management software. The source repository is public by owner choice; the application and member data are not public. The web application serves administrator sign-in and the family registry at /admin. The member app includes a privacy-filtered tree, profiles, account settings, elections, welfare, fundraising, family events, family updates, professional networking and private member requests. The mobile Vercel project proxies /api/v1/member to the backend for same-origin cookie sessions. Keep the stable domains in frontend/vercel.json, the member API and the mobile client in sync. See IMPLEMENTATION_PLAN.md for coverage.
 
 ## First super administrator
 
@@ -133,3 +133,15 @@ Opportunities supports jobs and internships. Professional help supports requests
 At /admin#network, grant Professional network to maintain categories and review shared records and listings. Add Registry to edit records for people without accounts. Administrators may publish these professional profiles and work contacts directly, without a separate permission step. The family’s identity and matching contact restrictions still apply. Once an account exists, the member manages the professional profile. Add Exports for Excel or the print view with Save as PDF. The export uses the audience shared with the entire biradari, even if the administrator can edit restricted records. The family module switch controls member access.
 
 Apply the versioned migration 20261229030000_professional_network before deploying the code to a new environment. It seeds profession and business categories for existing families. Each new family can set up its own categories.
+
+## Member requests and complaints
+
+Members can open My requests from Home or More. New request supports adding a relative, correcting a record, reporting a birth, marriage or death, and requesting deactivation of the signed-in account. Account settings also link to deactivation. Choose Private complaint to contact administration or the serving president. A vacancy disables the president choice. A complaint stays with its original recipient. If a new president takes office, the sender can edit and explicitly redirect a pending complaint or withdraw it.
+
+The app stores only pending requests. Members can edit or withdraw them until a reviewer decides. Approval, rejection and withdrawal delete the submission from the application database. The app keeps no request or complaint history, outcome list, attachments or public discussion. A general activity log records which reviewer handled a queue action or checked an identity. It omits the submission reference, sender, message, request details and outcome. Database-provider recovery copies have a separate lifecycle.
+
+At /admin#requests, grant Member requests to review complaints addressed to administration. Registry is also required for family changes. Open a record alongside the submission before deciding if you need to consult the original details. Approval opens an editor, and the administrator makes and saves changes manually. Deactivation also requires Member accounts. Approval suspends access, revokes sessions and removes registered notification devices while leaving family records intact.
+
+The president's private inbox is at /president. The server checks the active term on every visit and decision. Only the super admin with registry access can check the sender of a pending anonymous complaint. Use Check identity in the review dialog or enter the full complaint reference from the intended reviewer under Complaint identity. A lookup does not grant access to the president's message. Anonymous authors should omit identifying details from the message itself.
+
+The versioned migration 20261229040000_member_requests creates the pending queue. Older election clients submit through the same server-side workflow. The earlier presidential inbox was empty on the designated branch at migration time.
