@@ -47,7 +47,6 @@ export type Profile = {
   editable: boolean;
   offline: boolean;
   restricted: boolean;
-  consentAt?: string;
   portrait?: boolean;
 };
 export type Ad = {
@@ -64,7 +63,7 @@ export type Listing = Ad & {
   name: string;
   mine: boolean;
   created: string;
-  state: "Published" | "Closed" | "Pending" | "Rejected";
+  state: "Published" | "Closed";
 };
 export type Network = {
   profiles: Profile[];
@@ -83,7 +82,6 @@ export type Change =
       visibility: Visibility;
       broader: boolean;
       details: Details;
-      consent: boolean;
     }
   | {
       op: "category";
@@ -95,7 +93,7 @@ export type Change =
     }
   | { op: "create" | "edit"; id: string; version: number; ad: Ad }
   | {
-      op: "delete" | "close" | "approve" | "reject";
+      op: "delete" | "close";
       id: string;
       version: number;
     };
@@ -143,17 +141,19 @@ export const adFields = ({
   category,
   contact,
 }: Ad): Ad => ({ kind, title, description, location, category, contact });
-export const submission = (
-  { member, version, details, broader, visibility }: Profile,
-  consent = false,
-): Change => ({
+export const submission = ({
+  member,
+  version,
+  details,
+  broader,
+  visibility,
+}: Profile): Change => ({
   op: "save",
   member,
   version,
   details,
   broader,
   visibility,
-  consent,
 });
 export const hasContact = (c: Channels) =>
   !!(c.phone.trim() || c.whatsapp.trim() || c.email.trim());

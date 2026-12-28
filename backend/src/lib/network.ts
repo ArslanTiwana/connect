@@ -103,7 +103,8 @@ const command = z.discriminatedUnion("op", [
       details,
       broader: z.boolean(),
       visibility: z.enum(publication),
-      consent: z.boolean(),
+      // Accept older clients during the rollout. This value is never required or stored.
+      consent: z.boolean().optional(),
     })
     .strict(),
   z
@@ -119,7 +120,7 @@ const command = z.discriminatedUnion("op", [
   z.object({ op: z.enum(["create", "edit"]), id, version, ad }).strict(),
   z
     .object({
-      op: z.enum(["close", "delete", "approve", "reject"]),
+      op: z.enum(["close", "delete"]),
       id,
       version,
     })
@@ -140,7 +141,7 @@ function userCanSee(p: Row, me: string, close: boolean) {
     record.visibility !== "Private" &&
     !p.archived &&
     !p.deceased &&
-    (p.account ? p.account.active : !!record.consentAt) &&
+    (!p.account || p.account.active) &&
     canShowIdentity(p, record.broader, me, close)
   );
 }
@@ -183,7 +184,6 @@ function project(p: Row, me: string, close: boolean, edit: boolean): Profile {
     offline: !p.account,
     editable: edit,
     restricted: edit && p.gender === "Female" && !p.visible,
-    ...(edit && r?.consentAt ? { consentAt: r.consentAt.toISOString() } : {}),
     portrait: !!p.files.length,
     details: edit
       ? d
@@ -364,10 +364,6 @@ export async function network(
     );
     if (admin) {
       ensure(!a.broader, "Only a member may expand identity visibility.");
-      ensure(
-        a.visibility === "Private" || a.consent,
-        "Record permission before sharing this profile.",
-      );
     }
     ensure(!a.broader || p.gender === "Female", denied);
     for (const r of a.details.roles)
@@ -403,13 +399,10 @@ export async function network(
       }
     }
     if (business) business.images = ids;
-    const recorded = admin && a.visibility !== "Private";
     const data = {
       visibility: a.visibility,
       broader: a.visibility !== "Private" && a.broader,
       details: a.details,
-      consentAt: recorded ? new Date() : null,
-      consentBy: recorded ? actor.id : null,
     };
     const key = { tenant, member: p.id };
     p.professional = old
@@ -425,11 +418,7 @@ export async function network(
       });
     await audit(p.id, [
       data.visibility,
-      recorded
-        ? "Offline consent recorded"
-        : admin
-          ? "Private draft"
-          : "Self-managed",
+      admin ? "Admin-managed profile" : "Self-managed",
       business ? "Business included" : "No business",
       data.broader ? "Network identity shared" : "Standard identity policy",
     ]);
@@ -465,12 +454,7 @@ export async function network(
       });
     await audit(a.id, [kind, data.state]);
   }
-  if (
-    a.op === "delete" ||
-    a.op === "close" ||
-    a.op === "approve" ||
-    a.op === "reject"
-  ) {
+  if (a.op === "delete" || a.op === "close") {
     const old = await tx.networkListing.findFirst({
       where: { tenant, id: a.id },
     });
@@ -488,18 +472,10 @@ export async function network(
     const where = { tenant, id: a.id, version: a.version };
     if (a.op === "delete") await tx.networkListing.delete({ where });
     else {
-      if (a.op === "close")
-        ensure(me === old.member && old.state === "Published", denied);
-      else ensure(admin && old.state === "Pending", denied);
-      const state =
-        a.op === "close"
-          ? "Closed"
-          : a.op === "approve"
-            ? "Published"
-            : "Rejected";
+      ensure(me === old.member && old.state === "Published", denied);
       await tx.networkListing.update({
         where,
-        data: { state, version: { increment: 1 } },
+        data: { state: "Closed", version: { increment: 1 } },
       });
     }
     await audit(a.id, [old.kind]);

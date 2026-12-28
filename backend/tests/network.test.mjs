@@ -135,9 +135,11 @@ test("export includes directory rows only and omits images and internal identifi
   assert.equal(rows[1][6], "Trade");
   assert.doesNotMatch(JSON.stringify(rows), /excluded|photo|"id"/);
 });
-test("empty profiles stay private and saving requires fresh consent from an offline editor", () => {
+test("empty profiles stay private and admins can list members without a consent field", () => {
   assert.equal(activeProfile(blankDetails()), false);
   assert.ok(activeProfile(details));
-  assert.equal(submission({ ...profile, consentAt: "prior" }).consent, false);
-  assert.ok(submission(profile, true).consent);
+  const save = submission({ ...profile, offline: true });
+  assert.equal(save.visibility, "Directory");
+  assert.equal(Object.hasOwn(save, "consent"), false);
+  assert.equal(save.broader, false);
 });

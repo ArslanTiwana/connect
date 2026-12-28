@@ -106,8 +106,8 @@ function ContactFields({
     <>
       <h3>Shared contact details</h3>
       <small>
-        Only enter methods the member agreed to share. Personal contact
-        restrictions still apply to matching numbers and emails.
+        Enter work contacts for this profile. Personal contact restrictions
+        still apply to matching numbers and emails.
       </small>
       {(["phone", "whatsapp", "email"] as const).map((k) => (
         <label key={k}>
@@ -145,7 +145,6 @@ export function NetworkDesk({
     [role, R] = useState<Occupation>(blankRole),
     [index, J] = useState(-1),
     [company, C] = useState<Business>(blankBusiness),
-    [consent, O] = useState(false),
     [category, A] = useState<Category>(newCategory("Profession")),
     [ad, L] = useState<Listing>(),
     [print, W] = useState<string[][]>();
@@ -169,7 +168,6 @@ export function NetworkDesk({
   }
   function edit(x: Profile) {
     P(x);
-    O(false);
     open("Professional profile");
   }
   function update(patch: Partial<Details>) {
@@ -788,25 +786,11 @@ export function NetworkDesk({
                         business.
                       </small>
                     )}
-                    {profile.consentAt && (
-                      <small>
-                        Last permission recorded on{" "}
-                        {new Date(profile.consentAt).toLocaleDateString(
-                          "en-GB",
-                        )}
-                        .
-                      </small>
-                    )}
                     {profile.visibility !== "Private" && (
-                      <label className="check">
-                        <input
-                          type="checkbox"
-                          checked={consent}
-                          onChange={() => O(!consent)}
-                        />
-                        The member gave permission to share these details,
-                        contacts and photographs.
-                      </label>
+                      <small>
+                        Saving shares this record and its work contacts with the
+                        selected audience. Family privacy settings still apply.
+                      </small>
                     )}
                     <button
                       className="primary"
@@ -814,13 +798,10 @@ export function NetworkDesk({
                         busy ||
                         !validContact(fields.contact) ||
                         (profile.visibility !== "Private" &&
-                          (!activeProfile(fields) || !consent))
+                          !activeProfile(fields))
                       }
                       onClick={() =>
-                        run(
-                          submission(profile, consent),
-                          "Professional record saved.",
-                        )
+                        run(submission(profile), "Professional record saved.")
                       }
                     >
                       Save profile

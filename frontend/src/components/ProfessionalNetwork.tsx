@@ -76,8 +76,6 @@ const phrases: Record<string, string> = {
   Directory: "Directory",
   Closed: "Band",
   Published: "Shaya shuda",
-  Pending: "Jaizay mein",
-  Rejected: "Mustarad",
 };
 async function load(token: string, change: Change) {
   const n = (await request({ op: "network", change }, token)).network;
