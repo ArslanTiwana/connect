@@ -1,3 +1,5 @@
+import { network } from "@/lib/network";
+import { directoryRows } from "../../../../../../network";
 import { newsfeed } from "@/lib/newsfeed";
 import { announceAfter } from "@/lib/announcement-push";
 import { events as eventDesk } from "@/lib/events";
@@ -151,7 +153,13 @@ export async function GET(req: NextRequest) {
       db.audit.findMany({
         where: {
           tenant,
-          NOT: ["Welfare", "Fundraising", "Events", "Newsfeed"]
+          NOT: [
+            "Welfare",
+            "Fundraising",
+            "Events",
+            "Newsfeed",
+            "Professional network",
+          ]
             .filter((right) => !allowed(s, right))
             .map((right) => ({ event: { startsWith: right + " · " } })),
           ...(!allowed(s, "Activity log") ? { actorId: s.adminId } : {}),
@@ -290,6 +298,32 @@ async function change(tx: Prisma.TransactionClient, s: Session, b: Body) {
     });
   };
   const op = b.op;
+  if (op === "network") {
+    check("Professional network");
+    if (b.format) {
+      check("Exports");
+      ensure(b.format === "xlsx" || b.format === "pdf", "Unsupported format.");
+    }
+    const value = await network(
+      tx,
+      tenant,
+      {
+        admin: true,
+        id: actorId,
+        name: actor,
+        registry: allowed(s, "Registry"),
+        exporting: !!b.format,
+      },
+      b.format ? { op: "read" } : b.change,
+    );
+    if (b.format) {
+      await log("Professional network · export", String(b.format), [
+        String(value.profiles.length) + " entries",
+      ]);
+      return { rows: directoryRows(value) };
+    }
+    return { network: value };
+  }
   if (op === "feed") {
     check("Newsfeed");
     return {
@@ -824,13 +858,15 @@ export async function POST(req: NextRequest) {
         new Uint8Array(
           exportSheet(
             result.rows,
-            b.op === "events"
-              ? "Event attendance"
-              : b.op === "welfare"
-                ? "Welfare statement"
-                : b.result
-                  ? "Election results"
-                  : "Family registry",
+            b.op === "network"
+              ? "Professional directory"
+              : b.op === "events"
+                ? "Event attendance"
+                : b.op === "welfare"
+                  ? "Welfare statement"
+                  : b.result
+                    ? "Election results"
+                    : "Family registry",
           ),
         ),
         {
@@ -838,13 +874,15 @@ export async function POST(req: NextRequest) {
             "Content-Type":
               "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             "Content-Disposition":
-              b.op === "events"
-                ? 'attachment; filename="event-attendance.xlsx"'
-                : b.op === "welfare"
-                  ? 'attachment; filename="welfare-statement.xlsx"'
-                  : b.result
-                    ? 'attachment; filename="election-results.xlsx"'
-                    : 'attachment; filename="family-registry.xlsx"',
+              b.op === "network"
+                ? 'attachment; filename="professional-directory.xlsx"'
+                : b.op === "events"
+                  ? 'attachment; filename="event-attendance.xlsx"'
+                  : b.op === "welfare"
+                    ? 'attachment; filename="welfare-statement.xlsx"'
+                    : b.result
+                      ? 'attachment; filename="election-results.xlsx"'
+                      : 'attachment; filename="family-registry.xlsx"',
             "Cache-Control": "private, no-store",
           },
         },

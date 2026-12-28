@@ -4,6 +4,7 @@ export function exportSheet(
   title:
     | "Family registry"
     | "Election results"
+    | "Professional directory"
     | "Event attendance"
     | "Welfare statement" = "Family registry",
 ) {

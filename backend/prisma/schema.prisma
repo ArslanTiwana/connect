@@ -8,6 +8,7 @@ datasource db {
 }
 
 model Biradari {
+  workCategories WorkCategory[]
   posts          FeedPost[]
   postCategories FeedCategory[]
   invitations    FamilyEvent[]
@@ -74,31 +75,32 @@ model Throttle {
 }
 
 model Person {
-  id         String         @id @default(uuid()) @db.Uuid
-  tenant     String         @db.Uuid
-  family     Biradari       @relation(fields: [tenant], references: [id])
-  name       String
-  gender     String
-  born       String
-  deceased   Boolean
-  died       String
-  bio        String
-  phone      String
-  email      String
-  address    String
-  education  String
-  occupation String
-  founder    Boolean
-  visible    Boolean
-  extra      String[]
-  contact    Json
-  archived   Boolean        @default(false)
-  updated    DateTime       @updatedAt
-  created    DateTime       @default(now())
-  account    MemberAccount?
-  files      Attachment[]
-  outgoing   Connection[]   @relation("source")
-  incoming   Connection[]   @relation("target")
+  professional ProfessionalProfile?
+  id           String               @id @default(uuid()) @db.Uuid
+  tenant       String               @db.Uuid
+  family       Biradari             @relation(fields: [tenant], references: [id])
+  name         String
+  gender       String
+  born         String
+  deceased     Boolean
+  died         String
+  bio          String
+  phone        String
+  email        String
+  address      String
+  education    String
+  occupation   String
+  founder      Boolean
+  visible      Boolean
+  extra        String[]
+  contact      Json
+  archived     Boolean              @default(false)
+  updated      DateTime             @updatedAt
+  created      DateTime             @default(now())
+  account      MemberAccount?
+  files        Attachment[]
+  outgoing     Connection[]         @relation("source")
+  incoming     Connection[]         @relation("target")
 
   @@unique([tenant, id])
   @@map("people")
@@ -122,6 +124,7 @@ model Connection {
 }
 
 model MemberAccount {
+  listings           NetworkListing[]
   announcementAlerts Boolean          @default(true)
   newsNotices        FeedNotice[]
   pollChoices        FeedVote[]
@@ -621,4 +624,60 @@ model FeedNotice {
   @@id([tenant, postId, member])
   @@index([tenant, member, created])
   @@map("feed_notices")
+}
+
+model WorkCategory {
+  id      String   @id @default(uuid()) @db.Uuid
+  tenant  String   @db.Uuid
+  family  Biradari @relation(fields: [tenant], references: [id])
+  kind    String
+  name    String
+  active  Boolean  @default(true)
+  version Int      @default(1)
+
+  @@unique([tenant, kind, name])
+  @@map("work_categories")
+}
+
+model ProfessionalProfile {
+  member     String      @id @db.Uuid
+  tenant     String      @db.Uuid
+  person     Person      @relation(fields: [tenant, member], references: [tenant, id], onDelete: Cascade)
+  version    Int         @default(1)
+  visibility String      @default("Private")
+  broader    Boolean     @default(false)
+  consentAt  DateTime?   @db.Timestamptz(3)
+  consentBy  String?     @db.Uuid
+  details    Json
+  images     WorkImage[]
+
+  @@unique([tenant, member])
+  @@index([tenant, visibility])
+  @@map("professional_profiles")
+}
+
+model WorkImage {
+  id      String              @id @default(uuid()) @db.Uuid
+  tenant  String              @db.Uuid
+  member  String              @db.Uuid
+  profile ProfessionalProfile @relation(fields: [tenant, member], references: [tenant, member], onDelete: Cascade)
+  data    Bytes
+
+  @@index([tenant, member])
+  @@map("work_images")
+}
+
+model NetworkListing {
+  id      String        @id @db.Uuid
+  member  String        @db.Uuid
+  tenant  String        @db.Uuid
+  account MemberAccount @relation(fields: [tenant, member], references: [tenant, personId], onDelete: Cascade)
+  kind    String
+  state   String
+  version Int           @default(1)
+  details Json
+  created DateTime      @default(now()) @db.Timestamptz(3)
+
+  @@index([tenant, state, created])
+  @@map("network_listings")
 }

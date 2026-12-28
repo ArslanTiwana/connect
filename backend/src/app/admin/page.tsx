@@ -1,4 +1,5 @@
 "use client";
+import { NetworkDesk } from "./network";
 import { FeedDesk } from "./feed";
 import { EventDesk } from "./events";
 import { useEffect, useState } from "react";
@@ -10,6 +11,7 @@ import {
   Megaphone,
   CalendarDays,
   Newspaper,
+  BriefcaseBusiness,
   Settings,
   ScrollText,
   ShieldCheck,
@@ -319,6 +321,12 @@ export default function AdminPage() {
     ["fundraising", "Fundraising", Megaphone, can(data, "Fundraising")],
     ["events", "Events", CalendarDays, can(data, "Events")],
     ["newsfeed", "Newsfeed", Newspaper, can(data, "Newsfeed")],
+    [
+      "network",
+      "Professional network",
+      BriefcaseBusiness,
+      can(data, "Professional network"),
+    ],
     ["elections", "Elections", Vote, registry && can(data, "Elections")],
     [
       "accounts",
@@ -359,6 +367,8 @@ export default function AdminPage() {
       <WelfareDesk />
     ) : tab === "fundraising" && can(data, "Fundraising") ? (
       <CampaignDesk />
+    ) : tab === "network" && can(data, "Professional network") ? (
+      <NetworkDesk registry={registry} canExport={can(data, "Exports")} />
     ) : tab === "newsfeed" && can(data, "Newsfeed") ? (
       <FeedDesk />
     ) : tab === "events" && can(data, "Events") ? (

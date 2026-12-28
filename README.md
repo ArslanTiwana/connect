@@ -1,6 +1,6 @@
 # TiwanaConnect
 
-Private-access family management software. The source repository is public by owner choice; the application and member data are not public. The web application serves administrator sign-in and the family registry at /admin. The member app includes a privacy-filtered tree, profiles, account settings, elections, welfare, fundraising, family events and family updates. The mobile Vercel project proxies /api/v1/member to the backend for same-origin cookie sessions. Keep the stable domains in frontend/vercel.json, the member API and the mobile client in sync. See IMPLEMENTATION_PLAN.md for coverage.
+Private-access family management software. The source repository is public by owner choice; the application and member data are not public. The web application serves administrator sign-in and the family registry at /admin. The member app includes a privacy-filtered tree, profiles, account settings, elections, welfare, fundraising, family events, family updates and the professional network. The mobile Vercel project proxies /api/v1/member to the backend for same-origin cookie sessions. Keep the stable domains in frontend/vercel.json, the member API and the mobile client in sync. See IMPLEMENTATION_PLAN.md for coverage.
 
 ## First super administrator
 
@@ -121,3 +121,15 @@ The author controls new comments. Members can react with Like, MashaAllah, Mubar
 Administrators with Newsfeed permission can open **/admin#newsfeed** to approve or reject posts, review reports, remove content, manage categories, publish announcements and polls, and change official pins. The serving president can use **/president** to publish and manage their own announcements. An optional invitation link is shown only to members who already have access to that event. Changes to family records never create automatic posts.
 
 **Announcement alerts** shows the last 30 days of official updates. Members can mark all read, delete individual alerts or opt out. Comments and reactions do not trigger alerts. Events and announcements share the device registration and delivery queue. Device prompts omit post content. Delivery opens the app and checks access again. The same browser and native push setup requirements as Events apply.
+
+## Professional and business network
+
+Open Professional network from Home or More in the member app. My professional profile starts private. Add occupations, professional links, education, skills and one business. Use Directory settings to choose Private, Profile only or Join directory. Save the profile after editing occupations or the business. Search works across members, skills, occupations and businesses. Business photos are private, with up to four JPEG or PNG images and a combined 2 MB limit per upload.
+
+The family identity policy applies by default. Wider identity consent applies to the professional network and its listings. It leaves restricted family profiles and the tree unchanged. Phone, WhatsApp and email are optional. An explicitly entered work contact that matches a protected personal contact follows the personal privacy setting. Review any names, addresses and contact information in free text, photographs and linked websites before sharing.
+
+Opportunities supports jobs and internships. Professional help supports requests for advice and specialists. These listings publish immediately and require a contact method. Members can edit, close or delete their own listings. An administrator can remove a listing. Contact actions show the destination before opening the external app.
+
+At /admin#network, grant Professional network to maintain categories and review shared records and listings. Add Registry to edit records for people without accounts. The administrator must record offline permission before sharing a record and confirm it again when changing shared details. Add Exports for Excel or the print view with Save as PDF. The export uses the audience shared with the entire biradari, even if the administrator can edit restricted records. The family module switch controls member access.
+
+Apply the versioned migration 20261229030000_professional_network before deploying the code to a new environment. It seeds profession and business categories for existing families. Each new family can set up its own categories.

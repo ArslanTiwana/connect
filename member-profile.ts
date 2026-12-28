@@ -27,12 +27,19 @@ export type Preferences = {
 };
 export type MemberHome = {
   expires: number;
+  networkEnabled: boolean;
   tree: Family;
   owner: Details & Preferences & { updated: string; username: string };
   policy: string[];
   family: string;
 };
-export type PublicProfile = Person & Details;
+export type PublicProfile = Person &
+  Details & {
+    professional?: Pick<
+      import("./network").Profile,
+      "name" | "visibility" | "details"
+    >;
+  };
 export function detailsFor(
   person: Person,
   raw: Details & { contact: Contact },

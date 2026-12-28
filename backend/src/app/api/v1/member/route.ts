@@ -1,3 +1,4 @@
+import { network, workPreview } from "@/lib/network";
 import { newsfeed } from "@/lib/newsfeed";
 import { events } from "@/lib/events";
 import { notifyAfter } from "@/lib/event-push";
@@ -42,6 +43,7 @@ const preferences = person
   .strict();
 const editVersion = z.iso.datetime();
 const action = z.discriminatedUnion("op", [
+  z.object({ op: z.literal("network"), change: z.unknown() }),
   z.object({ op: z.literal("feed"), change: z.unknown() }),
   z.object({ op: z.literal("events"), change: z.unknown() }),
   z.object({ op: z.literal("fundraising"), change: z.unknown() }),
@@ -95,6 +97,7 @@ export async function POST(req: NextRequest) {
       body?.op !== "welfare" &&
       body?.op !== "events" &&
       body?.op !== "feed" &&
+      body?.op !== "network" &&
       Number(req.headers.get("content-length")) > 250000
     )
       throw new Problem("invalid");
@@ -152,6 +155,26 @@ export async function POST(req: NextRequest) {
         )
           throw new Problem(login ? "unavailable" : "expired", 401);
         const me = p.id;
+        if (a.op === "network") {
+          try {
+            return {
+              data: {
+                network: await network(
+                  tx,
+                  tenant,
+                  { admin: false, id: me, name: p.name },
+                  a.change,
+                ),
+              },
+            };
+          } catch (err) {
+            if (err instanceof InputError)
+              throw err.message.startsWith("Records")
+                ? new Problem("conflict", 409)
+                : new Problem("unavailable", 403);
+            throw err;
+          }
+        }
         if (a.op === "feed") {
           try {
             return {
@@ -381,6 +404,18 @@ export async function POST(req: NextRequest) {
                 ";base64," +
                 Buffer.from(photo.data).toString("base64");
           }
+          if (
+            !shown.restricted &&
+            !family.disabled.includes("Professional network")
+          ) {
+            profile.professional = await workPreview(
+              tx,
+              tenant,
+              target,
+              viewer,
+              approvedRelatives(rows, links, viewer, family.policy).has(target),
+            );
+          }
           return { data: { profile } };
         }
         tree.people.sort(
@@ -419,6 +454,8 @@ export async function POST(req: NextRequest) {
             tree,
             owner,
             policy: family.policy,
+            networkEnabled:
+              !p.deceased && !family.disabled.includes("Professional network"),
             expires: session
               ? Date.now() + duration * 1000
               : activeSession!.expires,

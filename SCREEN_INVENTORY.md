@@ -148,23 +148,23 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | M140 | My posts | Implemented | Member → Family updates · English and Roman Urdu |
 | M141 | Edit post | Implemented | Member → Family updates · English and Roman Urdu |
 | M142 | Dialog • Delete post? | Implemented | Member → Family updates · English and Roman Urdu |
-| M143 | Professional network | Planned | — |
-| M144 | Find professionals | Planned | — |
-| M145 | Khalid Tiwana | Planned | — |
-| M146 | Dialog • Shared contact details | Planned | — |
-| M147 | External contact | Planned | — |
-| M148 | Family academy | Planned | — |
-| M149 | Professional details | Planned | — |
-| M150 | Add occupation | Planned | — |
-| M151 | Dialog • Directory participation | Planned | — |
-| M152 | Edit business | Planned | — |
-| M153 | Business details | Planned | — |
-| M154 | Opportunities | Planned | — |
-| M155 | Teaching position | Planned | — |
-| M156 | Internship | Planned | — |
-| M157 | New opportunity | Planned | — |
-| M158 | Professional help | Planned | — |
-| M159 | Ask for help | Planned | — |
+| M143 | Professional network | Implemented | Member → Professional network · English and Roman Urdu |
+| M144 | Find professionals | Implemented | Member → Professional network · English and Roman Urdu |
+| M145 | Khalid Tiwana | Implemented | Member → Professional network · English and Roman Urdu |
+| M146 | Dialog • Shared contact details | Implemented | Member → Professional network · English and Roman Urdu |
+| M147 | External contact | Implemented | Member → Professional network · English and Roman Urdu |
+| M148 | Family academy | Implemented | Member → Professional network · English and Roman Urdu |
+| M149 | Professional details | Implemented | Member → Professional network · English and Roman Urdu |
+| M150 | Add occupation | Implemented | Member → Professional network · English and Roman Urdu |
+| M151 | Dialog • Directory participation | Implemented | Member → Professional network · English and Roman Urdu |
+| M152 | Edit business | Implemented | Member → Professional network · English and Roman Urdu |
+| M153 | Business details | Implemented | Member → Professional network · English and Roman Urdu |
+| M154 | Opportunities | Implemented | Member → Professional network · English and Roman Urdu |
+| M155 | Teaching position | Implemented | Member → Professional network · English and Roman Urdu |
+| M156 | Internship | Implemented | Member → Professional network · English and Roman Urdu |
+| M157 | New opportunity | Implemented | Member → Professional network · English and Roman Urdu |
+| M158 | Professional help | Implemented | Member → Professional network · English and Roman Urdu |
+| M159 | Ask for help | Implemented | Member → Professional network · English and Roman Urdu |
 | M160 | My requests | Planned | — |
 | M161 | Request category | Planned | — |
 | M162 | Add a relative | Planned | — |
@@ -186,7 +186,7 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | M178 | Notification preferences | Partial | Event and announcement inboxes. Unified notifications pending |
 | M179 | Other alerts | Planned | — |
 | M180 | Priority alerts off | Planned | — |
-| M181 | My profile | Partial | Member app → Profile (professional network pending) |
+| M181 | My profile | Implemented | Member app → Profile → My professional profile |
 | M182 | Edit profile | Implemented | Member app → Profile (web verified, device review pending) |
 | M183 | Settings | Partial | Member app → Settings (notifications pending) |
 | M184 | Account | Partial | Member app → Settings (deactivation via administration) |
@@ -302,13 +302,13 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | A091 | Dialog • Remove content? | Implemented | /admin#newsfeed · Newsfeed permission |
 | A092 | Official announcement | Implemented | /admin#newsfeed · Newsfeed permission |
 | A093 | Create poll | Implemented | /admin#newsfeed · Newsfeed permission |
-| A094 | Categories | Implemented | /admin#newsfeed · Newsfeed permission · newsfeed categories, profession and business categories follow separately |
+| A094 | Categories | Implemented | /admin#newsfeed · Newsfeed permission · newsfeed categories. /admin#network · profession and business categories |
 | A095 | Edit category | Implemented | /admin#newsfeed · Newsfeed permission |
-| A096 | Professional records | Planned | — |
-| A097 | Professional profile | Planned | — |
-| A098 | Add profession | Planned | — |
-| A099 | Business record | Planned | — |
-| A100 | Dialog • Directory export | Planned | — |
+| A096 | Professional records | Implemented | /admin#network · Professional network · Registry for offline edits |
+| A097 | Professional profile | Implemented | /admin#network · Professional network · Registry for offline edits |
+| A098 | Add profession | Implemented | /admin#network · Professional network · Registry for offline edits |
+| A099 | Business record | Implemented | /admin#network · Professional network · Registry for offline edits |
+| A100 | Dialog • Directory export | Implemented | /admin#network · Professional network + Exports |
 | A101 | Shared requests | Planned | — |
 | A102 | Registry correction | Planned | — |
 | A103 | Confidential complaint | Planned | — |
@@ -316,9 +316,9 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | A105 | Choose branches | Planned | — |
 | A106 | Choose recipients | Planned | — |
 | A107 | Dialog • Send notification? | Planned | — |
-| A108 | Reports and exports | Partial | /admin#events · attendance export and print preview. Central reports pending |
+| A108 | Reports and exports | Partial | /admin#events · attendance and /admin#network directory downloads and print previews. Central reports pending |
 | A109 | Financial statements | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
-| A110 | Export preview | Partial | /admin#events · attendance export and print preview. Central reports pending |
+| A110 | Export preview | Partial | /admin#events · attendance and /admin#network directory downloads and print previews. Central reports pending |
 | A111 | Activity log | Implemented | /admin#activity (owner review pending) |
 | A112 | Change details | Implemented | /admin#activity (owner review pending) |
 | A113 | Super admin | Partial | /admin#admins (owner review pending) |

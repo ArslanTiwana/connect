@@ -12,6 +12,7 @@ export function browserSession() {
 }
 export class MemberError extends Error {}
 export type Reply = MemberHome & {
+  network?: import("../../../network").Network;
   feed?: Feed;
   calendar?: CalendarData;
   fundraising?: Fundraising;

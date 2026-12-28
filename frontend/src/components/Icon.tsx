@@ -1,5 +1,8 @@
 import {
   House,
+  BriefcaseBusiness,
+  Building2,
+  GraduationCap,
   Network,
   ContactRound,
   Ellipsis,
@@ -34,6 +37,9 @@ import {
 import type { IconProps } from "./icon-types";
 const icons = {
   House,
+  BriefcaseBusiness,
+  Building2,
+  GraduationCap,
   Network,
   ContactRound,
   Ellipsis,

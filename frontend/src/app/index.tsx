@@ -1,3 +1,7 @@
+import {
+  ProfessionalNetwork,
+  WorkSummary,
+} from "@/components/ProfessionalNetwork";
 import { Newsfeed, NewsBanner } from "@/components/Newsfeed";
 import { FamilyEvents, EventBanner } from "@/components/FamilyEvents";
 import { listen } from "@/lib/event-device";
@@ -40,6 +44,7 @@ import {
 
 type Page =
   | "login"
+  | "network"
   | "feed"
   | "events"
   | "fundraising"
@@ -95,6 +100,7 @@ export default function Home() {
   const [invite, inviteSet] = useState(""),
     [pendingInvite, queueInvite] = useState("");
   useEffect(() => listen(queueInvite), []);
+  const [networkTarget, setTarget] = useState("");
   const [user, U] = useState(""),
     [pass, P] = useState(""),
     [current, C] = useState(""),
@@ -158,6 +164,7 @@ export default function Home() {
     suspended: tr("Account suspended", "Account moattal hai"),
     home: t.welcome + ", " + (me?.name.split(" ")[0] || ""),
     profile: t.profile,
+    network: tr("Professional network", "Pesha war rabtay"),
     feed: tr("Family updates", "Khandani khabrein"),
     events: tr("Family events", "Khandani taqreebat"),
     fundraising: tr("Fundraising", "Chanda muhim"),
@@ -190,6 +197,10 @@ export default function Home() {
     Q("");
     show("");
     nav((v) => (reset ? [next] : [...v, next]));
+  }
+  function openNetwork(id = "") {
+    setTarget(id);
+    go("network");
   }
   function openFeed(id = "") {
     postSet(id);
@@ -244,6 +255,7 @@ export default function Home() {
     if (!r.tree || !r.owner) throw new Error();
     H({
       tree: r.tree,
+      networkEnabled: r.networkEnabled,
       owner: r.owner,
       policy: r.policy,
       family: r.family,
@@ -549,6 +561,8 @@ export default function Home() {
       {menu(titles.welfare, "HeartHandshake", () => go("welfare"))}
       {menu(titles.fundraising, "Megaphone", () => go("fundraising"))}
       {menu(titles.feed, "BookOpen", () => openFeed())}
+      {home?.networkEnabled &&
+        menu(titles.network, "BriefcaseBusiness", () => openNetwork())}
       {menu(titles.events, "CalendarDays", () => openEvents())}
       {menu(titles.elections, "ShieldCheck", () => go("elections"))}
       {menu(t.profile, "UserRound", () => go("profile"))}
@@ -762,6 +776,8 @@ export default function Home() {
             {menu(titles.welfare, "HeartHandshake", () => go("welfare"))}
             {menu(titles.fundraising, "Megaphone", () => go("fundraising"))}
             {menu(titles.feed, "BookOpen", () => openFeed())}
+            {home?.networkEnabled &&
+              menu(titles.network, "BriefcaseBusiness", () => openNetwork())}
             {menu(titles.events, "CalendarDays", () => openEvents())}
             {menu(titles.elections, "ShieldCheck", () => go("elections"))}
             {menu(
@@ -776,6 +792,17 @@ export default function Home() {
           </>
         );
       }
+      case "network":
+        return (
+          <ProfessionalNetwork
+            token={token}
+            initial={networkTarget}
+            self={me.id}
+            expired={clear}
+            occupation={home.owner.occupation}
+            education={home.owner.education}
+          />
+        );
       case "feed":
         return (
           <Newsfeed
@@ -811,6 +838,23 @@ export default function Home() {
           viewed && (
             <>
               {summary(viewed)}
+              {page === "profile"
+                ? home.networkEnabled &&
+                  menu(
+                    tr("My professional profile", "Meri pesha war profile"),
+                    "BriefcaseBusiness",
+                    () => openNetwork(me.id),
+                  )
+                : person?.professional && (
+                    <>
+                      <WorkSummary profile={person.professional} />
+                      {menu(
+                        tr("Professional details", "Peshay ki tafseel"),
+                        "BriefcaseBusiness",
+                        () => openNetwork(viewed.id),
+                      )}
+                    </>
+                  )}
               {page === "profile" && (
                 <>
                   <Action
@@ -1080,6 +1124,9 @@ export default function Home() {
                 value={member(viewer) ? label(member(viewer)!) : ""}
               />
               {summary(person, true)}
+              {person.professional && (
+                <WorkSummary profile={person.professional} preview />
+              )}
               <Action
                 secondary
                 label={tr(

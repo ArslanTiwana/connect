@@ -1,7 +1,7 @@
 # TiwanaConnect — Living implementation plan
 
-**Revision:** 1.3 · 29 December 2026  
-**Stage:** Newsfeed and announcements implemented. Owner activation, live acceptance and physical push checks pending.
+**Revision:** 1.4 · 29 December 2026  
+**Stage:** Professional and business network implemented. Owner activation, live acceptance and physical push checks pending.
 **Source of truth:** This tracker lives at `IMPLEMENTATION_PLAN.md` in the single Git repository. Update it with each reviewed implementation checkpoint. Product rules remain in the agreed requirements; this document does not silently change them.
 
 ## 1. Baseline and current progress
@@ -14,7 +14,7 @@
 | Figma | Updated by owner | Owner-held Figma design (private link omitted); check each screen against implementation |
 | GitHub | Foundation pushed | `ArslanTiwana/connect`, `main`, foundation commit `248156860a7acbf38584286ef3f34728343118b4`; public by owner choice |
 | Neon PostgreSQL | Development connected | Initial tenant table verified, live API database health passed; migration ledger recorded on Neon via connector; production unchanged |
-| Application code, tests and deployment | Newsfeed and announcements | See section 17 for scope and checks. |
+| Application code, tests and deployment | Professional and business network | See section 18 for scope and checks. |
 
 ### Live applications
 
@@ -23,7 +23,7 @@
 - President: https://connect-two-chi.vercel.app/president
 - API/database health: https://connect-two-chi.vercel.app/api/v1/health — verified `{"status":"ok"}`; mobile connection check passed.
 - Vercel projects `tiwanaconnect-mobile` (`frontend/`) and `connect` (`backend/`) use the same repository and stable Vercel Production domains. The backend uses a secret `DATABASE_URL` for Neon development only. The mobile build has only the public API endpoint. Node 24 is saved for subsequent builds of both projects.
-- Administrator access is gated by first-owner device approval and sign-in. Use fictional data during acceptance. The member app supports sign-in, privacy controls, family exploration, elections, welfare and fundraising. The elected president has a separate portal.
+- Administrator access is gated by first-owner device approval and sign-in. Use fictional data during acceptance. The member app supports sign-in, privacy controls, family exploration, elections, welfare, fundraising, events, newsfeed and professional networking. The elected president has a separate portal.
 
 ## 2. Architecture decisions
 
@@ -116,7 +116,7 @@ Use vertical slices: schema + migration -> guarded API/services -> admin action 
 | 5 | Member-led fundraising | Campaign create/approve/publish to allowed audience, contribution submission/organizer acceptance, anonymity, closure and refunds workflow | Implemented, owner review pending |
 | 6 | Events and invitations | Multi-function weddings, admin vs personal events, audience selection, invited active accounts, RSVP, change/cancel, reminders and Janazah alerts | Implemented, owner and device checks pending |
 | 7 | Newsfeed and announcements | Moderation/publishing, image posts, anonymity, audience, reactions, comments, polls, reports and pinned announcements | Implemented, owner and device checks pending |
-| 8 | Professional network and member requests | Optional profile directory and business, jobs/help posts, private minimal request flow, corrections and complaints | Not started |
+| 8 | Professional network and member requests | Optional profile directory and business, jobs/help posts, private minimal request flow, corrections and complaints | Network implemented, member requests next |
 | 9 | Notifications, complete administration, reporting | Category preferences, push deep links, 30-day history, exports, logs, module switches and manual backup/restore; notification capability integrated earlier for modules as needed | Not started |
 | 10 | Integration and family pilot | Complete inventory coverage, both themes and member languages, responsive admin, Android/iOS device testing, security & privacy gates, private staging; launch only after approval | Not started |
 
@@ -146,7 +146,7 @@ Resolve before implementing the corresponding workflow; configurable values need
 - Exact permitted female identity relationship categories, close-relative/contact rules, predefined request categories, request history vs resolved queue retention, media policy and permission matrix.
 - Configure the support threshold per family. Review the ballot privacy boundary in section 12 before conducting a binding election.
 - Admin configures the family-wide welfare approval limit. Fundraising uses separate campaign records and external refunds as detailed in section 14.
-- Opportunity moderation. Exact notifications by category.
+- Review immediate professional listing publication and recorded offline consent. Confirm exact notifications by category.
 - Manual recovery/backup/restore procedures, operational access, password policy and MVP release devices. Object storage, push delivery and native app distribution provider accounts.
 
 ## 7. Technical references
@@ -191,7 +191,7 @@ Resolve before implementing the corresponding workflow; configurable values need
 - A preview returns only the caller's own profile as seen by a selected family member. The profile endpoint applies the same policy before returning an approved photo, contact fields or other information. A restricted identity also hides the contact fields. The existing family relationship policy defines the close-relative audience for this release. A name exception alone does not grant close-relative contact access. Review this interpretation with the owner.
 - Eight-hour sessions use separately prefixed, hashed credentials in existing expiring login storage, with no new migration. Browser sign-in uses a same-origin Vercel rewrite and an HTTP-only cookie on the stable mobile domain. Native sessions use in-memory bearer credentials. Archive, suspension, username or password changes invalidate access. Web preferences persist locally.
 - Verified local Prisma validation, workspace type checking and lint, 15 tests, Next build, Expo export, Chromium browser and PostgreSQL checks with synthetic identities. Covered denied cross-family selection, tampered profile changes, account suspension, profile edits, actual viewer versus preview, stale changes, password rotation, sign-out and existing tree controls.
-- Remaining work includes real-device testing, native secure persistence, professional-network details, requests for deactivation, notification controls and adding later modules to navigation. Full mobile canvas remains web-only. Live acceptance requires an activated owner and issued member credentials. Next feature area is governance and elections.
+- Remaining work includes real-device testing, native secure persistence, requests for deactivation, notification controls and adding later modules to navigation. Full mobile canvas remains web-only. Live acceptance requires an activated owner and issued member credentials. Next feature area is governance and elections.
 
 ## 12. Presidential governance checkpoint (0.8, 28 December 2026)
 
@@ -240,3 +240,12 @@ Resolve before implementing the corresponding workflow; configurable values need
 - Applied 20261229020000_newsfeed on the designated Neon branch. Verified the migration checksum and the three initial categories. No live posts, alerts or test accounts were created.
 - Verified Prisma validation, type checks, lint, 43 automated tests, Next.js build, Expo web export, Android and iOS JavaScript bundles. Chromium tests against isolated PostgreSQL covered role restrictions, branch and individual selection, anonymous posts and replies, explicit name disclosure, private image access after audience changes, immediate edits, poll changes and closure, comment and post removal, report review, categories, official pins, read status and opt-out. Repeated the Events and Invitations tests. Local worker tests used simulated delivery.
 - Owner activation is still required for signed-in live acceptance. Test real device delivery and opening a private announcement after login. Native delivery requires the signed app and provider configuration. The next module is Professional and Business Network.
+
+## 18. Professional and business network (1.4, 29 December 2026)
+
+- M143–M159 and M181 support an optional professional profile, several occupations, a single business with private photos, directory search and contact confirmation in English and Roman Urdu. Members can create, edit, close or remove job, internship and professional help listings. Restricted tree identities remain masked when a member broadens professional visibility.
+- A096–A100 provide searchable tables, business and occupation editing for members without accounts, category management, listing removal and audience-filtered Excel and printable PDF exports. Professional network permission controls the module. Registry permits offline editing and Exports permits directory downloads. Administrative events are audited.
+- Defaults for owner review are immediate listing publication with administrator removal and recorded offline consent before sharing a member's professional details. Private is the initial profile setting. Free text and photo content need manual review by the person publishing them.
+- Applied 20261229030000_professional_network to the designated Neon branch only. The checksum matched. The migration added six professional and six business categories. No member profiles, listings or sample accounts were created on the shared database.
+- Prisma validation, type checks, lint, all 50 automated tests, the Next.js build, Expo web export and Android and iOS JavaScript exports passed. Isolated PostgreSQL and Chromium checks covered uploads, account and role boundaries, restricted identity, consent and withdrawal, profile-only sharing, search, stale edits, multiple occupations, listing lifecycle, category changes, the module switch and both export formats.
+- Live acceptance needs owner activation in the owner's browser. Check the directory with two family accounts and confirm handoff to phone, WhatsApp and email on a real device. Native distribution and device push checks remain separate. Next is Module 09, private member requests and complaints. Heritage remains deferred.

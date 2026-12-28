@@ -1123,3 +1123,48 @@ dialog [role="alert"]:empty {
     white-space: normal;
   }
 }
+
+.work-desk .wf-grid :is(td, td small) {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  max-width: 16rem;
+}
+.work-desk [role="status"] {
+  padding-block: var(--space-sm);
+}
+.work-desk .work-photo {
+  background: no-repeat center/contain;
+  height: 36dvh;
+}
+.work-desk .filters {
+  flex-wrap: wrap;
+}
+.work-desk dialog input {
+  max-width: 100%;
+}
+.work-desk .filters select {
+  width: auto;
+}
+.work-print article {
+  padding-block: var(--space-md);
+  border-bottom: 1px solid var(--rule);
+  break-inside: avoid;
+  overflow-wrap: anywhere;
+}
+.work-print article strong {
+  margin-right: var(--space-sm);
+}
+@media (max-width: 760px) {
+  .work-desk .heading .row {
+    flex-wrap: wrap;
+  }
+  .work-desk .heading button {
+    flex: 1 1 auto;
+  }
+  .work-desk .heading .primary {
+    flex-basis: 100%;
+  }
+  .work-desk .wf-grid :is(td, td small) {
+    max-width: none;
+  }
+}

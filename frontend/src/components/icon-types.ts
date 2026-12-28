@@ -1,4 +1,7 @@
 export type IconName =
+  | "BriefcaseBusiness"
+  | "GraduationCap"
+  | "Building2"
   | "House"
   | "Network"
   | "ContactRound"
