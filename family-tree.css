@@ -1,0 +1,459 @@
+/* Coral Bloom. Camera measurements and card geometry live in family-graph. */
+.tc-tree,
+.tc-tree * {
+  box-sizing: border-box;
+}
+.tc-tree {
+  font:
+    var(--tc-small)/1.45 "General Sans",
+    var(--dm, "DM Sans"),
+    system-ui,
+    sans-serif;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: var(--tc-large);
+  border: 1px solid var(--rule);
+  overflow: hidden;
+  min-width: 0;
+  --tc-shadow: 0 6px 20px color-mix(in srgb, var(--ink) 7%, transparent);
+  --tc-wash: color-mix(in srgb, var(--canvas) 70%, var(--surface));
+}
+.tc-tree.tc-member {
+  height: 100dvh;
+  border-radius: 0;
+  border: none;
+}
+.tc-tree :is(button, input, select) {
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid var(--rule);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  background: var(--surface);
+  padding: var(--tc-sm) calc(var(--tc-sm) * 1.5);
+  min-height: 42px;
+  min-width: 0;
+  max-width: 100%;
+  gap: var(--tc-sm);
+  border-radius: var(--tc-radius);
+  cursor: pointer;
+  transition: background var(--tree-motion);
+  overflow-wrap: anywhere;
+}
+.tc-tree :is(input, select) {
+  display: block;
+  font-weight: 400;
+  width: 100%;
+}
+.tc-tree button:hover:not(:disabled) {
+  background: var(--tc-wash);
+  border-color: var(--coral);
+}
+.tc-tree button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.tc-tree button.tc-primary,
+.tc-tree button.tc-primary:hover:not(:disabled) {
+  color: var(--on-ink);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.tc-tree svg.lucide {
+  height: 18px;
+  width: 18px;
+  flex-shrink: 0;
+  stroke-width: 1.8;
+}
+.tc-toolbar,
+.tc-modes,
+.tc-actions,
+.tc-foot,
+.tc-zoom,
+.tc-edit,
+.tc-head,
+.tc-foot > span,
+.tc-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--tc-sm);
+}
+.tc-toolbar,
+.tc-foot,
+.tc-edit,
+.tc-member header {
+  padding: var(--tc-md);
+  flex-wrap: wrap;
+}
+.tc-toolbar,
+.tc-edit {
+  border-bottom: 1px solid var(--rule);
+}
+.tc-edit {
+  background: var(--tint);
+}
+.tc-edit span {
+  flex: 1;
+  min-width: 160px;
+}
+.tc-modes,
+.tc-toolbar > .tc-actions,
+.tc-zoom {
+  background: var(--tc-wash);
+  border: 1px solid var(--rule);
+  border-radius: var(--tc-radius);
+  gap: 0;
+  min-width: 0;
+}
+.tc-tree .tc-modes button,
+.tc-tree .tc-toolbar > .tc-actions > *,
+.tc-tree .tc-zoom button,
+.tc-tree .tc-foot button,
+.tc-tree .tc-card button {
+  background: none;
+  border: none;
+}
+.tc-tree .tc-modes {
+  padding: 3px;
+}
+.tc-tree .tc-modes button {
+  min-height: 36px;
+  color: var(--muted);
+}
+.tc-tree .tc-modes button[aria-pressed="true"] {
+  background: var(--surface);
+  box-shadow: var(--tc-shadow);
+  color: var(--coral);
+  border-radius: calc(var(--tc-radius) - 3px);
+}
+.tc-toolbar > .tc-actions {
+  flex: 1 1 170px;
+  margin-right: auto;
+  max-width: 360px;
+  background: var(--surface);
+}
+.tc-tree .tc-toolbar > .tc-actions select {
+  padding-left: 0;
+  text-overflow: ellipsis;
+}
+.tc-area {
+  position: relative;
+  min-height: 420px;
+  height: clamp(480px, 65vh, 860px);
+  background:
+    radial-gradient(var(--rule) 1px, transparent 1px) center/22px 22px,
+    var(--tc-wash);
+}
+.tc-member .tc-area {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+.tc-canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+.tc-canvas:active {
+  cursor: grabbing;
+}
+.tc-world,
+.tc-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  transition: transform var(--tree-motion) ease;
+}
+.tc-world > svg path {
+  transition: d var(--tree-motion) ease;
+  animation: tc-open var(--tree-motion) ease;
+}
+.tc-card {
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  border-radius: var(--tc-large);
+  box-shadow: var(--tc-shadow);
+  display: flex;
+  flex-direction: column;
+  animation: tc-open var(--tree-motion) ease;
+}
+.tc-card[data-active="true"] {
+  outline: 2px solid var(--coral);
+  border-color: var(--surface);
+}
+.tc-card[data-active="true"] .tc-face {
+  background: var(--coral);
+  color: var(--on-coral);
+}
+.tc-tree .tc-person {
+  justify-content: flex-start;
+  flex: 1;
+  width: 100%;
+  text-align: left;
+  overflow: hidden;
+}
+.tc-person strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.3;
+  color: var(--heading);
+}
+.tc-person small,
+.tc-path small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+}
+.tc-face {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  background: var(--tint) center/cover;
+  color: var(--coral);
+  font-weight: 700;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.tc-card .tc-actions {
+  border-top: 1px solid var(--rule);
+  justify-content: center;
+  color: var(--muted);
+  gap: 0;
+}
+.tc-tree .tc-card .tc-actions button {
+  min-height: 36px;
+  flex: 1;
+  color: var(--muted);
+}
+.tc-tree .tc-card .tc-actions button.tc-expand {
+  color: var(--coral);
+  border-left: 1px solid var(--rule);
+  border-radius: 0 0 var(--tc-large) 0;
+}
+.tc-tree .tc-drag .tc-person {
+  cursor: ew-resize;
+}
+.tc-moving * {
+  transition: none !important;
+}
+.tc-zoom {
+  position: absolute;
+  bottom: var(--tc-md);
+  right: var(--tc-md);
+  background: var(--surface);
+  box-shadow: var(--tc-shadow);
+  font-variant-numeric: tabular-nums;
+}
+.tc-zoom span {
+  min-width: 4ch;
+  text-align: center;
+}
+.tc-foot {
+  border-top: 1px solid var(--rule);
+  padding-block: var(--tc-sm);
+}
+.tc-foot > span {
+  margin-right: auto;
+  color: var(--muted);
+}
+.tc-tree .tc-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: var(--tc-lg);
+  width: min(460px, 94vw);
+  max-height: 88dvh;
+  overflow: auto;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  border-radius: var(--tc-large);
+  box-shadow: var(--tc-shadow);
+  overflow-wrap: anywhere;
+}
+.tc-dialog[open],
+.tc-list,
+.tc-dialog label,
+.tc-path {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tc-sm);
+}
+.tc-dialog[open] {
+  gap: var(--tc-md);
+}
+.tc-dialog > * {
+  flex-shrink: 0;
+}
+.tc-dialog::backdrop {
+  background: color-mix(in srgb, var(--ink) 28%, transparent);
+}
+.tc-dialog:has(.tc-sheet) {
+  width: min(920px, 94vw);
+}
+.tc-head {
+  justify-content: space-between;
+}
+.tc-tree :is(h2, h3, p) {
+  color: var(--heading);
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: normal;
+}
+.tc-tree h2 {
+  font-size: calc(var(--tc-body) * 1.25);
+}
+.tc-tree h3 {
+  font-size: var(--tc-body);
+}
+.tc-tree p {
+  color: var(--muted);
+  font-weight: 400;
+}
+.tc-list {
+  max-height: 44dvh;
+  overflow: auto;
+}
+.tc-list button,
+.tc-path button {
+  justify-content: flex-start;
+  text-align: left;
+  flex-shrink: 0;
+}
+.tc-path {
+  border-top: 1px solid var(--rule);
+  padding-top: var(--tc-md);
+}
+.tc-path button {
+  width: 100%;
+}
+.tc-path small {
+  margin: var(--tc-sm) 0;
+  color: var(--coral);
+}
+.tc-sheet svg {
+  max-height: 58dvh;
+}
+@keyframes tc-open {
+  from {
+    opacity: 0;
+    scale: 0.95;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@media (max-width: 740px) {
+  .tc-tree .tc-toolbar {
+    padding: var(--tc-sm);
+  }
+  .tc-modes {
+    width: 100%;
+  }
+  .tc-modes button {
+    flex: 1;
+  }
+  .tc-toolbar > .tc-actions {
+    flex: 1 1 90px;
+    max-width: none;
+  }
+  .tc-tree .tc-toolbar button,
+  .tc-tree .tc-foot button,
+  .tc-tree .tc-edit button {
+    padding-inline: var(--tc-sm);
+  }
+  .tc-foot {
+    gap: 0;
+    justify-content: space-between;
+    padding: var(--tc-sm);
+  }
+  .tc-foot > span {
+    display: none;
+  }
+  .tc-foot button {
+    flex: 1;
+    flex-direction: column;
+    text-align: center;
+    font-size: 0.9em;
+  }
+  .tc-tree .tc-edit {
+    padding: var(--tc-sm);
+    max-height: 25vh;
+    overflow: auto;
+  }
+  .tc-edit span {
+    flex-basis: 100%;
+  }
+  .tc-member header {
+    padding: var(--tc-sm);
+  }
+  .tc-tree .tc-dialog {
+    padding: var(--tc-md);
+  }
+  .tc-member select,
+  .tc-member input {
+    font-size: var(--tc-body);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tc-tree * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.tc-member .tc-person strong {
+  font-size: var(--tc-body);
+}
+.tc-member .tc-person small {
+  font-size: var(--tc-small);
+}
+@media print {
+  body:has(.tc-tree) :not(:has(.tc-sheet), .tc-sheet, .tc-sheet *) {
+    display: none !important;
+  }
+  body:has(.tc-sheet),
+  body:has(.tc-sheet) *:has(.tc-sheet) {
+    display: block !important;
+    position: static !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    transform: none !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .tc-dialog::backdrop {
+    display: none !important;
+  }
+  .tc-sheet {
+    color: var(--heading);
+    background: var(--surface);
+    break-inside: avoid;
+  }
+  .tc-sheet svg {
+    display: block;
+    width: 100%;
+    height: 85vh;
+  }
+  .tc-sheet * {
+    animation: none !important;
+  }
+}

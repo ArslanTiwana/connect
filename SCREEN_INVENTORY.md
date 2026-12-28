@@ -10,29 +10,29 @@ Design reference: owner-held Figma. IDs match the agreed 345 destination invento
 | M004 | Account suspended | Planned | — |
 | M005 | Member home | Planned | — |
 | M006 | More | Planned | — |
-| M007 | Shajra-e-Nasab | Planned | — |
-| M008 | Shajra-e-Nasab | Planned | — |
-| M009 | Shajra-e-Nasab | Planned | — |
-| M010 | Paternal lineage | Planned | — |
-| M011 | Arrange layout | Planned | — |
-| M012 | Arrange layout | Planned | — |
-| M013 | Dialog • Reset arrangement? | Planned | — |
-| M014 | Dialog • Tree options | Planned | — |
-| M015 | Export tree | Planned | — |
-| M016 | Print preview | Planned | — |
-| M017 | Find a member | Planned | — |
-| M018 | No relatives found | Planned | — |
-| M019 | Family branches | Planned | — |
-| M020 | Dialog • Khalid Tiwana | Planned | — |
+| M007 | Shajra-e-Nasab | Partial | Member web → Explore family tree (web implemented, native parity pending) |
+| M008 | Shajra-e-Nasab | Partial | Member web → Explore family tree (web implemented, native parity pending) |
+| M009 | Shajra-e-Nasab | Partial | Member web → Explore family tree (web implemented, native parity pending) |
+| M010 | Paternal lineage | Partial | Member web → Explore family tree (web implemented, native parity pending) |
+| M011 | Arrange layout | Partial | Member web → Explore family tree (web implemented, native parity pending) |
+| M012 | Arrange layout | Partial | Member web → Explore family tree (web implemented, native parity pending) |
+| M013 | Dialog • Reset arrangement? | Partial | Member web → Explore family tree (web implemented, native parity pending) |
+| M014 | Dialog • Tree options | Partial | Member web → Explore family tree (web implemented, native parity pending) |
+| M015 | Export tree | Partial | Member web → Explore family tree (web implemented, native parity pending) |
+| M016 | Print preview | Partial | Member web → Explore family tree (web implemented, native parity pending) |
+| M017 | Find a member | Partial | Member web → Explore family tree (web implemented, native parity pending) |
+| M018 | No relatives found | Partial | Member web → Explore family tree (web implemented, native parity pending) |
+| M019 | Family branches | Partial | Member web → Explore family tree (web implemented, native parity pending) |
+| M020 | Dialog • Khalid Tiwana | Partial | Member web → Explore family tree (quick profile only) |
 | M021 | Khalid Tiwana | Planned | — |
 | M022 | Life timeline | Planned | — |
 | M023 | Nadia Begum | Planned | — |
 | M024 | Hassan Tiwana | Planned | — |
-| M025 | Daughter of Rashid Tiwana | Planned | — |
-| M026 | Find a relationship | Planned | — |
-| M027 | Dialog • Choose a member | Planned | — |
-| M028 | First cousins | Planned | — |
-| M029 | Another connection | Planned | — |
+| M025 | Daughter of Rashid Tiwana | Partial | Member web → Explore family tree (quick profile only) |
+| M026 | Find a relationship | Partial | Member web → Explore family tree (web implemented, native parity pending) |
+| M027 | Dialog • Choose a member | Partial | Member web → Explore family tree (member selects, dedicated picker pending) |
+| M028 | First cousins | Partial | Member web → Explore family tree (web implemented, native parity pending) |
+| M029 | Another connection | Partial | Member web → Explore family tree (web implemented, native parity pending) |
 | M030 | Presidential election | Planned | — |
 | M031 | Self-nomination | Planned | — |
 | M032 | Nomination submitted | Planned | — |
@@ -234,7 +234,7 @@ Design reference: owner-held Figma. IDs match the agreed 345 destination invento
 | A025 | Document preview | Implemented | /admin#registry (owner review pending) |
 | A026 | Dialog • Archive this person? | Implemented | /admin#registry (owner review pending) |
 | A027 | Archived records | Implemented | /admin#registry (owner review pending) |
-| A028 | Registry tree | Partial | /admin#registry (owner review pending) |
+| A028 | Registry tree | Implemented | /admin#tree (owner review pending) |
 | A029 | Founding ancestors | Implemented | /admin#registry (owner review pending) |
 | A030 | Dialog • Export family records | Implemented | /admin#registry (owner review pending) |
 | A031 | Member accounts | Implemented | /admin#accounts (owner review pending) |

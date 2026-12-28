@@ -1,3 +1,4 @@
+import { memberView } from "../../../../../../family-graph";
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
@@ -39,7 +40,7 @@ export async function POST(req: NextRequest) {
             occupation: true,
             education: true,
             bio: true,
-            family: { select: { disabled: true } },
+            family: { select: { disabled: true, policy: true } },
           },
         },
       },
@@ -54,7 +55,52 @@ export async function POST(req: NextRequest) {
     )
       return fail(401);
     const { name, occupation, education, bio } = account.person;
-    return Response.json({ name, occupation, education, bio }, { headers });
+    const tenant = account.tenant;
+    const [people, links] = await db.$transaction(
+      [
+        db.person.findMany({
+          where: { tenant, archived: false },
+          orderBy: { name: "asc" },
+          select: {
+            id: true,
+            name: true,
+            gender: true,
+            founder: true,
+            born: true,
+            died: true,
+            deceased: true,
+            archived: true,
+            visible: true,
+            extra: true,
+          },
+        }),
+        db.connection.findMany({
+          where: { tenant },
+          select: {
+            source: true,
+            target: true,
+            kind: true,
+            state: true,
+            start: true,
+            end: true,
+          },
+        }),
+      ],
+      { isolationLevel: "RepeatableRead" },
+    );
+    const tree = memberView(
+      people,
+      links,
+      account.personId,
+      account.person.family.policy,
+    );
+    tree.people.sort(
+      (a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id),
+    );
+    return Response.json(
+      { name, occupation, education, bio, tree },
+      { headers },
+    );
   } catch (e) {
     return fail(
       e instanceof InputError ? 429 : e instanceof z.ZodError ? 400 : 503,

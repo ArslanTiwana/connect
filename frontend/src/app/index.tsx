@@ -1,3 +1,5 @@
+import FamilyScreen from "@/components/Family";
+import type { Family } from "../../../family-graph";
 import { useState } from "react";
 import { ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -6,6 +8,7 @@ import { Action, Card, typography } from "@/components/ui";
 import { tokens, useTheme } from "@/theme";
 import { useLanguage } from "@/i18n";
 type Profile = {
+  tree: Family;
   name: string;
   bio: string;
   education: string;
@@ -14,12 +17,13 @@ type Profile = {
 export default function Home() {
   const router = useRouter(),
     { colors } = useTheme(),
-    { t } = useLanguage();
+    { t, language } = useLanguage();
   const [username, U] = useState(""),
     [password, P] = useState(""),
     [busy, B] = useState(false),
     [profile, S] = useState<Profile>(),
     [error, E] = useState(false);
+  const [showTree, openTree] = useState(false);
   const heading = [typography.heading, { color: colors.heading }],
     body = [typography.body, { color: colors.ink }],
     caption = [typography.caption, { color: colors.muted }];
@@ -56,6 +60,8 @@ export default function Home() {
       B(false);
     }
   }
+  if (profile?.tree && showTree)
+    return <FamilyScreen family={profile.tree} back={() => openTree(false)} />;
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas }}>
       <ScrollView
@@ -101,7 +107,16 @@ export default function Home() {
                 </Text>
               ) : null,
             )}
+            {profile.tree && (
+              <Action
+                label={
+                  language === "en" ? "Explore family tree" : "Shajra-e-Nasab"
+                }
+                onPress={() => openTree(true)}
+              />
+            )}
             <Action
+              secondary
               label={t.logout}
               onPress={() => {
                 S(undefined);
