@@ -1,8 +1,8 @@
 # TiwanaConnect — Living implementation plan
 
-**Revision:** 0.3 · 28 December 2026  
-**Stage:** Phase 00 ChatGPT-first repository and development preview setup  
-**Source of truth:** This tracker will live at `IMPLEMENTATION_PLAN.md` in the single Git repository once access is established. Update it with each reviewed implementation checkpoint. Product rules remain in the agreed requirements; this document does not silently change them.
+**Revision:** 0.4 · 28 December 2026  
+**Stage:** Phase 00 live development previews; Prisma migration ledger reconciliation pending  
+**Source of truth:** This tracker lives at `IMPLEMENTATION_PLAN.md` in the single Git repository. Update it with each reviewed implementation checkpoint. Product rules remain in the agreed requirements; this document does not silently change them.
 
 ## 1. Baseline and current progress
 
@@ -12,15 +12,24 @@
 | UI direction | Agreed | Coral Bloom, light default, dark optional, charcoal / coral, soft rounded, General Sans |
 | Screen inventory | Draft complete | TiwanaConnect-Master-Inventory.md: 203 member, 127 admin, 15 president destinations, including states |
 | Figma | Updated by owner | Owner-held Figma design (private link omitted); check each screen against implementation |
-| GitHub | User reports empty repository created | Connected; public by owner choice; owner explicitly authorized initial ChatGPT push |
-| Neon PostgreSQL | User reports database created | Connected; development branch created; initial tenant table verified; production unchanged |
-| Application code, tests and deployment | Phase 00 scaffolded | Type check, lint, 3 contrast tests, Next.js build and Expo web export passed in cloud; local live API and Prisma history baseline pending; no deployment |
+| GitHub | Foundation pushed | `ArslanTiwana/connect`, `main`, foundation commit `248156860a7acbf38584286ef3f34728343118b4`; public by owner choice |
+| Neon PostgreSQL | Development connected | Initial tenant table verified, live API database health passed; migration ledger reconciliation pending; production unchanged |
+| Application code, tests and deployment | Phase 00 live | Type check, lint, 3 contrast tests, both builds passed. Stable Vercel previews deployed and verified; live health and mobile API connection passed. Prisma migration ledger reconciliation pending. |
+
+### Live development previews
+
+- Mobile Expo web preview: https://tiwanaconnect-mobile.vercel.app
+- Admin: https://connect-two-chi.vercel.app/admin
+- President: https://connect-two-chi.vercel.app/president
+- API/database health: https://connect-two-chi.vercel.app/api/v1/health — verified `{"status":"ok"}`; mobile connection check passed.
+- Vercel projects `tiwanaconnect-mobile` (`frontend/`) and `connect` (`backend/`) use the same repository and stable Vercel Production domains for **development previews only**. The backend uses a secret `DATABASE_URL` for Neon development only. The mobile build has only the public API endpoint. Node 24 is saved for subsequent builds of both projects.
+- These are public foundation shells, not authenticated family deployments; no real family information, accounts or transactions are exposed. No production database connection or migration is authorized. Do not onboard real family data until access controls and privacy gates pass.
 
 ## 2. Architecture decisions
 
 **Confirmed requirements:** one repository, React Native mobile application, PostgreSQL on Neon, Prisma ORM; family-only launch and tenant-ready design; no public registration, no chat, no matrimonial module, no generic community/village scope. Mobile English/Roman Urdu; administration English only.
 
-**Technical choices and proposals:** Next.js App Router + TypeScript (interpreting “noxt js” as Next.js); Expo + Expo Router, React Native + TypeScript; npm workspaces with one lockfile; versioned REST API; Zod input validation; TanStack Query for remote state; native gestures/animation and custom tree layout with a vector rendering layer, evaluated on target devices. Next.js serves admin and restricted president web dashboards and all server APIs. No third application or microservices. Pin mutually compatible stable versions after repository inspection. Hosting recommendation is Vercel or another compatible Node host for Next.js, Expo EAS development builds and mobile releases; not yet a hosting decision or deployment authorization.
+**Technical choices and proposals:** Next.js App Router + TypeScript (interpreting “noxt js” as Next.js); Expo + Expo Router, React Native + TypeScript; npm workspaces with one lockfile; versioned REST API; Zod input validation; TanStack Query for remote state; native gestures/animation and custom tree layout with a vector rendering layer, evaluated on target devices. Next.js serves admin and restricted president web dashboards and all server APIs. No third application or microservices. Pin mutually compatible stable versions after repository inspection. Vercel hosts the Next.js backend/dashboard and Expo web development previews with stable domains, as owner approved. Native Expo EAS development builds and mobile releases remain for a later phase.
 
 ```mermaid
 flowchart TD
@@ -99,7 +108,7 @@ Use vertical slices: schema + migration -> guarded API/services -> admin action 
 
 | Phase | Scope | Demonstration / exit gate | Status |
 |---|---|---|---|
-| 0 | Connect repo and Neon; establish workspace, tokens, UI kit, API contract, baseline migrations/config, local run scripts, CI | Run mobile and web dev apps; API health returns success; test database migration on dedicated dev branch; no secrets committed | Starter ready; laptop baseline and live API verification pending |
+| 0 | Connect repo and Neon; establish workspace, tokens, UI kit, API contract, baseline migrations/config, local run scripts, CI | Run mobile and web dev apps; API health returns success; test database migration on dedicated dev branch; no secrets committed | Live previews and API health verified; Prisma migration ledger reconciliation pending |
 | 1 | Accounts, roles, tenant membership, member records, basic admin; manual account issuance and member home | Admin adds person with no account, links parents, later creates login; member signs in; suspended member denied, record retained | Not started |
 | 2 | Family registry/shajra/relationship finder (priority) | Admin adds and edits people and linked relationships; member explores both tree modes, expands/collapses immediate connections, zooms/pans, centers, quick profile, primary and alternate paths; female masking verified; arrangement toggle starts off | Not started |
 | 3 | Governance and presidential elections | Prepare eligible list, approve candidate eligibility, confidential single vote, turnout, close/certify result, restricted president dashboard and confidential early election workflow | Not started |
@@ -121,13 +130,13 @@ Quality gates for every slice: lint/typecheck/build; unit + database integration
 
 ## 5. First setup checklist
 
-- [ ] Next.js + Expo, owner explicitly chose public visibility. Keep all private data and secrets outside Git. ChatGPT-first; owner authorized initial commit and Vercel previews; local Codex handoff optional.
+- [x] Next.js + Expo, owner explicitly chose public visibility. Keep all private data and secrets outside Git. ChatGPT-first; owner authorized initial commit and Vercel previews; local Codex handoff optional.
 - [ ] Neon connected, dedicated development branch created. Configure local ignored environment; only development. Initial SQL applied via connector because direct DNS was unavailable. Verify schema and record migration history via Prisma migrate resolve (see README); production unchanged.
-- [ ] Create repo root files, frontend/ and backend/ workspace, stable version lock, lint/typecheck, local run scripts, CI. Commit only example environment variable names.
+- [x] Create repo root files, frontend/ and backend/ workspace, stable version lock, lint/typecheck, local run scripts, CI. Commit only example environment variable names.
 - [ ] Set pooled `DATABASE_URL` for backend application traffic and direct `DIRECT_URL` for migration CLI in server-only environment; validate target and connection without printing secrets. Configure Prisma for pinned version. Separate production runtime/migration roles where practical.
 - [ ] Confirm object-storage and push provider later; use local/test implementations for initial slice without public data. Use only public API base URL in mobile env. No DB password, service keys or signing secret shipped to mobile.
 - [ ] Extract canonical tokens and establish UI primitives from updated Figma; verify light and dark appearance on both apps; establish mobile language dictionaries.
-- [ ] Initial tenant migration generated and SQL applied only on development. Resolve migration history and confirm API from laptop. No fictional or real persons/accounts seeded yet; those are Phase 01.
+- [ ] Initial tenant migration generated and SQL applied only on development. Resolve migration history using Prisma CLI from an authorized environment; deployed API health has passed. No fictional or real persons/accounts seeded yet; those are Phase 01.
 - [ ] First acceptance demo: admin creates real development records and issues login, mobile signs in and loads linked family data. Review, then proceed to full tree.
 
 ## 6. Deferred policy choices (do not invent silently)
@@ -138,7 +147,7 @@ Resolve before implementing the corresponding workflow; configurable values need
 - No-confidence threshold, approved voters' support calculation, zero-candidate/zero-vote handling, interim office transition, confidentiality threat model and certifier permissions.
 - Presidential approval threshold, how to aggregate installments and avoid splitting to bypass approval; fundraiser pending contribution/closure, payment evidence, proportional refund recording and rounding.
 - Per-function or per-event RSVP, edited-post reapproval, poll settings, opportunity moderation. Exact notifications by category.
-- Manual recovery/backup/restore procedures, operational access, password policy and MVP release devices. Hosting, object storage, push delivery and app distribution provider accounts.
+- Manual recovery/backup/restore procedures, operational access, password policy and MVP release devices. Object storage, push delivery and native app distribution provider accounts.
 
 ## 7. Technical references
 
@@ -156,3 +165,5 @@ Resolve before implementing the corresponding workflow; configurable values need
 | 0.2 | 2026-12-28 | Phase 00 starter created, Neon development table verified; owner requested optional local VS Code Codex workflow. At that checkpoint: no GitHub writes or deployment. Prisma migrate resolve and live API test pending on laptop. |
 
 | 0.3 | 2026-12-28 | Owner chose ChatGPT-first, authorized initial push and Vercel development previews. Added deployment config; deployment confirmation and migration ledger pending. |
+
+| 0.4 | 2026-12-28 | Owner approved stable Vercel domains with Neon development only. Both projects deployed successfully; admin, president and mobile pages rendered, database health and mobile API connection passed. Production Neon unchanged. Migration ledger reconciliation still pending. |
