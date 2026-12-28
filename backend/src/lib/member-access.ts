@@ -8,6 +8,7 @@ export async function revokeMember(
   tx: Prisma.TransactionClient,
   personId: string,
 ) {
+  await tx.eventDevice.deleteMany({ where: { member: personId } });
   await tx.memberSession.deleteMany({ where: { personId } });
 }
 export async function issue(
@@ -44,6 +45,10 @@ export async function identify(
     return null;
   const where = { digest: key(token), portal, personId: uid };
   if (logout) {
+    if (!portal)
+      await tx.eventDevice.deleteMany({
+        where: { member: uid, session: hash(token) },
+      });
     await tx.memberSession.deleteMany({ where });
     return null;
   }

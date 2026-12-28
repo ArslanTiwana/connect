@@ -1,7 +1,7 @@
 # TiwanaConnect — Living implementation plan
 
-**Revision:** 1.1 · 29 December 2026  
-**Stage:** Whole PKR implemented across welfare and member-led fundraising. Owner activation and acceptance pending.
+**Revision:** 1.2 · 29 December 2026  
+**Stage:** Events and invitations implemented. Owner activation, live acceptance and physical push checks pending.
 **Source of truth:** This tracker lives at `IMPLEMENTATION_PLAN.md` in the single Git repository. Update it with each reviewed implementation checkpoint. Product rules remain in the agreed requirements; this document does not silently change them.
 
 ## 1. Baseline and current progress
@@ -14,7 +14,7 @@
 | Figma | Updated by owner | Owner-held Figma design (private link omitted); check each screen against implementation |
 | GitHub | Foundation pushed | `ArslanTiwana/connect`, `main`, foundation commit `248156860a7acbf38584286ef3f34728343118b4`; public by owner choice |
 | Neon PostgreSQL | Development connected | Initial tenant table verified, live API database health passed; migration ledger recorded on Neon via connector; production unchanged |
-| Application code, tests and deployment | Whole PKR checkpoint | See section 15 for scope and checks. |
+| Application code, tests and deployment | Events and invitations | See section 16 for scope and checks. |
 
 ### Live applications
 
@@ -114,7 +114,7 @@ Use vertical slices: schema + migration -> guarded API/services -> admin action 
 | 3 | Governance and presidential elections | Prepare eligible list, approve candidate eligibility, confidential single vote, turnout, close/certify result, restricted president dashboard and confidential early election workflow | Implemented, owner review pending |
 | 4 | Welfare, Zakat, Sadaqah | Submit and verify donation, view fund totals, request assistance, approve/disburse under threshold logic, installment, audit edit, balance safe; recipient privacy | Implemented, owner review pending |
 | 5 | Member-led fundraising | Campaign create/approve/publish to allowed audience, contribution submission/organizer acceptance, anonymity, closure and refunds workflow | Implemented, owner review pending |
-| 6 | Events and invitations | Multi-function weddings, admin vs personal events, audience selection, invited active accounts, RSVP, change/cancel, reminders and Janazah alerts | Not started |
+| 6 | Events and invitations | Multi-function weddings, admin vs personal events, audience selection, invited active accounts, RSVP, change/cancel, reminders and Janazah alerts | Implemented, owner and device checks pending |
 | 7 | Newsfeed and announcements | Moderation/publishing, image posts, anonymity, audience, reactions, comments, polls, reports and pinned announcements | Not started |
 | 8 | Professional network and member requests | Optional profile directory and business, jobs/help posts, private minimal request flow, corrections and complaints | Not started |
 | 9 | Notifications, complete administration, reporting | Category preferences, push deep links, 30-day history, exports, logs, module switches and manual backup/restore; notification capability integrated earlier for modules as needed | Not started |
@@ -146,7 +146,7 @@ Resolve before implementing the corresponding workflow; configurable values need
 - Exact permitted female identity relationship categories, close-relative/contact rules, predefined request categories, request history vs resolved queue retention, media policy and permission matrix.
 - Configure the support threshold per family. Review the ballot privacy boundary in section 12 before conducting a binding election.
 - Admin configures the family-wide welfare approval limit. Fundraising uses separate campaign records and external refunds as detailed in section 14.
-- Per-function or per-event RSVP, edited-post reapproval, poll settings, opportunity moderation. Exact notifications by category.
+- Edited-post reapproval, poll settings, opportunity moderation. Exact notifications by category.
 - Manual recovery/backup/restore procedures, operational access, password policy and MVP release devices. Object storage, push delivery and native app distribution provider accounts.
 
 ## 7. Technical references
@@ -224,3 +224,11 @@ Resolve before implementing the corresponding workflow; configurable values need
 - Migration 20261229000000_whole_rupees covers ten monetary columns. Tested fractional-value rejection, integer conversion, nulls, zeroes and repeated application on isolated PostgreSQL. Verified the migration checksum and the three existing zero balances on the designated Neon branch. No historical amounts required rounding.
 - Refunds use the largest remainder method in whole PKR. Total refunds equal the declared unused amount. Equal remainders are settled in receipt order. The application still records external payments only.
 - Verified Prisma, type checking, lint, 30 tests, Next.js build, Expo web and Android/iOS bundle exports. Chromium tests on isolated databases covered fractional input rejection, administrator totals, presidential approval, installments, corrections, contributions, refunds, Excel and print statements. Owner activation, live signed-in acceptance and physical phone checks remain pending. Events and Invitations is next.
+
+## 16. Events and invitations (1.2, 29 December 2026)
+
+- Implemented M091–M115, M200 and A079–A086. English and Roman Urdu member flows include personal publication, function schedules in PKT, directions, private cards, branch and individual selection, guest responses, edits and cancellation. The English administration dashboard includes official and priority invitations and permission-gated Excel and print-to-PDF attendance.
+- The current default is one response per guest across the event, with optional reminders for each upcoming function. Confirm this choice during owner review. The invitation moves to Past at the final start time. Notifications respect separate regular and priority settings. In-app alerts work independently of push.
+- Migration 20261229010000_events was applied only on the designated Neon branch. Checksum matched. No live invitations or test accounts were created. Whole PKR remains unchanged.
+- Verified Prisma validation, type checking, lint, 36 passing tests, Next.js build, Expo web export and Android and iOS JavaScript bundles. Isolated PostgreSQL and Chromium tests covered personal and official publication, restricted identities, editing and revoking access, private images, response changes, reminder removal, Janazah opt-out, cancellations, exports, permissions and module disable. Local worker tests with simulated delivery covered concurrent claims, scheduled retry limits, private payloads and de-duplication.
+- The owner must activate the first super admin in their own browser. Then verify with an invited test member and a separate organizer. Test web push subscription, background delivery and tap-through. Native notification delivery awaits signed builds and provider credentials. Next module is Newsfeed and Announcements.

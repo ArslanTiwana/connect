@@ -1,4 +1,5 @@
 "use client";
+import { EventDesk } from "./events";
 import { useEffect, useState } from "react";
 import {
   Users,
@@ -6,6 +7,7 @@ import {
   Vote,
   HeartHandshake,
   Megaphone,
+  CalendarDays,
   Settings,
   ScrollText,
   ShieldCheck,
@@ -313,6 +315,7 @@ export default function AdminPage() {
     ["tree", "Registry tree", Network, registry],
     ["welfare", "Welfare", HeartHandshake, can(data, "Welfare")],
     ["fundraising", "Fundraising", Megaphone, can(data, "Fundraising")],
+    ["events", "Events", CalendarDays, can(data, "Events")],
     ["elections", "Elections", Vote, registry && can(data, "Elections")],
     [
       "accounts",
@@ -353,6 +356,8 @@ export default function AdminPage() {
       <WelfareDesk />
     ) : tab === "fundraising" && can(data, "Fundraising") ? (
       <CampaignDesk />
+    ) : tab === "events" && can(data, "Events") ? (
+      <EventDesk exportAllowed={can(data, "Exports")} />
     ) : registry && tab === "elections" && can(data, "Elections") ? (
       <Elections {...c} />
     ) : registry && tab === "tree" ? (

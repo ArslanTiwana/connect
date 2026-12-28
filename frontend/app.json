@@ -9,12 +9,13 @@
     "plugins": [
       "expo-router",
       "expo-secure-store",
+      "expo-notifications",
       [
         "expo-image-picker",
         {
           "microphonePermission": false,
           "cameraPermission": false,
-          "photosPermission": "Choose a photo for your presidential nomination."
+          "photosPermission": "Choose a nomination photo or invitation image."
         }
       ]
     ],

@@ -1,3 +1,5 @@
+import { FamilyEvents, EventBanner } from "@/components/FamilyEvents";
+import { listen } from "@/lib/event-device";
 import Campaigns from "@/components/Campaigns";
 import WelfareFunds from "@/components/WelfareFunds";
 import { remember, restore } from "@/lib/credentials";
@@ -37,6 +39,7 @@ import {
 
 type Page =
   | "login"
+  | "events"
   | "fundraising"
   | "welfare"
   | "elections"
@@ -86,6 +89,9 @@ export default function Home() {
     { mode, colors, setMode } = useTheme();
   const ur = language === "romanUrdu",
     tr = (en: string, roman: string) => (ur ? roman : en);
+  const [invite, inviteSet] = useState(""),
+    [pendingInvite, queueInvite] = useState("");
+  useEffect(() => listen(queueInvite), []);
   const [user, U] = useState(""),
     [pass, P] = useState(""),
     [current, C] = useState(""),
@@ -149,6 +155,7 @@ export default function Home() {
     suspended: tr("Account suspended", "Account moattal hai"),
     home: t.welcome + ", " + (me?.name.split(" ")[0] || ""),
     profile: t.profile,
+    events: tr("Family events", "Khandani taqreebat"),
     fundraising: tr("Fundraising", "Chanda muhim"),
     welfare: tr("Welfare funds", "Falah ke funds"),
     elections: tr("Presidential elections", "Sadar ka intikhab"),
@@ -180,6 +187,19 @@ export default function Home() {
     show("");
     nav((v) => (reset ? [next] : [...v, next]));
   }
+  function openEvents(id = "") {
+    inviteSet(id);
+    if (page !== "events") go("events");
+  }
+  const follow = useEffectEvent((id: string) => {
+    openEvents(id);
+    queueInvite("");
+  });
+  useEffect(() => {
+    if (!home || !pendingInvite) return;
+    const task = setTimeout(() => follow(pendingInvite), 0);
+    return () => clearTimeout(task);
+  }, [home, pendingInvite]);
   function back() {
     E("");
     Q("");
@@ -519,6 +539,7 @@ export default function Home() {
     <>
       {menu(titles.welfare, "HeartHandshake", () => go("welfare"))}
       {menu(titles.fundraising, "Megaphone", () => go("fundraising"))}
+      {menu(titles.events, "CalendarDays", () => openEvents())}
       {menu(titles.elections, "ShieldCheck", () => go("elections"))}
       {menu(t.profile, "UserRound", () => go("profile"))}
       {menu(relatives, "UsersRound", () => go("family"))}
@@ -730,6 +751,7 @@ export default function Home() {
             )}
             {menu(titles.welfare, "HeartHandshake", () => go("welfare"))}
             {menu(titles.fundraising, "Megaphone", () => go("fundraising"))}
+            {menu(titles.events, "CalendarDays", () => openEvents())}
             {menu(titles.elections, "ShieldCheck", () => go("elections"))}
             {menu(
               preview,
@@ -743,6 +765,15 @@ export default function Home() {
           </>
         );
       }
+      case "events":
+        return (
+          <FamilyEvents
+            key={invite}
+            token={token}
+            initial={invite}
+            expired={clear}
+          />
+        );
       case "fundraising":
         return <Campaigns token={token} expired={clear} />;
       case "welfare":
@@ -1251,6 +1282,9 @@ export default function Home() {
           }}
         >
           <Copy kind="heading">{titles[page]}</Copy>
+          {page === "home" && home && (
+            <EventBanner token={token} open={openEvents} />
+          )}
           {!!notice && <Copy accent>{notice}</Copy>}
           <View pointerEvents={busy ? "none" : "auto"} style={{ gap: 12 }}>
             {content()}

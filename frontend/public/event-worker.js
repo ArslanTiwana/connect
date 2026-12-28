@@ -1,0 +1,19 @@
+// No invitation details, images or sessions are cached by this worker.
+self.addEventListener("push", (event) => {
+  const data = event.data?.json();
+  if (!data || !/^[a-f0-9-]{36}$/i.test(data.eventId)) return;
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      tag: "invitation-" + data.eventId,
+      data: { eventId: data.eventId },
+      requireInteraction: !!data.urgent,
+    }),
+  );
+});
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL("/", self.location.origin);
+  url.searchParams.set("invitation", event.notification.data.eventId);
+  event.waitUntil(self.clients.openWindow(url.href));
+});

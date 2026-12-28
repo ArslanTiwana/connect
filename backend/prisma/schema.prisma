@@ -8,6 +8,7 @@ datasource db {
 }
 
 model Biradari {
+  invitations    FamilyEvent[]
   campaigns      Campaign[]
   /// Whole PKR
   approvalLimit  BigInt?
@@ -119,13 +120,16 @@ model Connection {
 }
 
 model MemberAccount {
-  sessions MemberSession[]
-  tenant   String          @db.Uuid
-  personId String          @id @db.Uuid
-  person   Person          @relation(fields: [tenant, personId], references: [tenant, id], onDelete: Cascade)
-  username String
-  password String
-  active   Boolean         @default(true)
+  invitations     EventGuest[]
+  eventPreference EventPreference?
+  eventDevices    EventDevice[]
+  sessions        MemberSession[]
+  tenant          String           @db.Uuid
+  personId        String           @id @db.Uuid
+  person          Person           @relation(fields: [tenant, personId], references: [tenant, id], onDelete: Cascade)
+  username        String
+  password        String
+  active          Boolean          @default(true)
 
   @@unique([tenant, username])
   @@unique([tenant, personId])
@@ -401,4 +405,93 @@ model CampaignRefund {
 
   @@unique([tenant, campaignId, giftId])
   @@map("campaign_refunds")
+}
+
+model FamilyEvent {
+  id          String       @id @db.Uuid
+  tenant      String       @db.Uuid
+  family      Biradari     @relation(fields: [tenant], references: [id])
+  organizer   String       @db.Uuid
+  official    Boolean
+  title       String
+  category    String
+  description String
+  functions   Json
+  everyone    Boolean
+  individuals String[]     @db.Uuid
+  branches    String[]     @db.Uuid
+  hasImage    Boolean      @default(false)
+  image       Bytes?
+  version     Int          @default(1)
+  cancelled   Boolean      @default(false)
+  created     DateTime     @default(now()) @db.Timestamptz(3)
+  guests      EventGuest[]
+
+  @@unique([tenant, id])
+  @@map("family_events")
+}
+
+model EventGuest {
+  tenant     String        @db.Uuid
+  eventId    String        @db.Uuid
+  member     String        @db.Uuid
+  invitation FamilyEvent   @relation(fields: [tenant, eventId], references: [tenant, id], onDelete: Cascade)
+  account    MemberAccount @relation(fields: [tenant, member], references: [tenant, personId], onDelete: Cascade)
+  response   String?
+  reminder   Int           @default(0)
+  notices    EventNotice[]
+
+  @@id([tenant, eventId, member])
+  @@index([tenant, member])
+  @@map("event_guests")
+}
+
+model EventNotice {
+  id       String     @id @default(uuid()) @db.Uuid
+  tenant   String     @db.Uuid
+  eventId  String     @db.Uuid
+  member   String     @db.Uuid
+  guest    EventGuest @relation(fields: [tenant, eventId, member], references: [tenant, eventId, member], onDelete: Cascade)
+  kind     String
+  urgent   Boolean
+  due      DateTime   @db.Timestamptz(3)
+  until    DateTime   @db.Timestamptz(3)
+  read     Boolean    @default(false)
+  pushed   Boolean    @default(false)
+  attempts Int        @default(0)
+
+  @@index([tenant, member, due])
+  @@index([eventId, pushed, due])
+  @@map("event_notices")
+}
+
+model EventPreference {
+  tenant  String        @db.Uuid
+  member  String        @db.Uuid
+  account MemberAccount @relation(fields: [tenant, member], references: [tenant, personId], onDelete: Cascade)
+  regular Boolean       @default(true)
+  urgent  Boolean       @default(true)
+
+  @@id([tenant, member])
+  @@map("event_preferences")
+}
+
+model EventDevice {
+  id           String        @id
+  tenant       String        @db.Uuid
+  member       String        @db.Uuid
+  account      MemberAccount @relation(fields: [tenant, member], references: [tenant, personId], onDelete: Cascade)
+  session      String
+  subscription Json
+
+  @@index([tenant, member])
+  @@map("event_devices")
+}
+
+model WebPushKey {
+  id         String @id
+  publicKey  String
+  privateKey String
+
+  @@map("web_push_keys")
 }

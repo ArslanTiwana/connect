@@ -1,3 +1,6 @@
+import { events as eventDesk } from "@/lib/events";
+import { notifyAfter } from "@/lib/event-push";
+import { attendance } from "../../../../../../events";
 import { fundraising } from "@/lib/fundraising";
 import { welfare, welfareError } from "@/lib/welfare";
 import { statement } from "../../../../../../welfare";
@@ -146,7 +149,7 @@ export async function GET(req: NextRequest) {
       db.audit.findMany({
         where: {
           tenant,
-          NOT: ["Welfare", "Fundraising"]
+          NOT: ["Welfare", "Fundraising", "Events"]
             .filter((right) => !allowed(s, right))
             .map((right) => ({ event: { startsWith: right + " · " } })),
           ...(!allowed(s, "Activity log") ? { actorId: s.adminId } : {}),
@@ -285,6 +288,30 @@ async function change(tx: Prisma.TransactionClient, s: Session, b: Body) {
     });
   };
   const op = b.op;
+  if (op === "events") {
+    check("Events");
+    if (b.format) check("Exports");
+    const calendar = await eventDesk(
+      tx,
+      tenant,
+      {
+        admin: true,
+        name: actor,
+        id: actorId,
+        registry: allowed(s, "Registry"),
+      },
+      b.format ? { op: "read" } : b.change,
+    );
+    if (b.format) {
+      const e = calendar.events.find((e) => e.id === b.id);
+      ensure(e, "Event unavailable.");
+      await log("Events · attendance", e.id, [
+        b.format === "xlsx" ? "Excel" : "PDF",
+      ]);
+      return { rows: attendance(e) };
+    }
+    return { calendar };
+  }
   if (op === "fundraising") {
     check("Fundraising");
     return {
@@ -771,16 +798,19 @@ export async function POST(req: NextRequest) {
       },
       { timeout: 12000, isolationLevel: "Serializable" },
     );
+    if ("calendar" in result) notifyAfter(result.calendar?.dispatch);
     if ("rows" in result && result.rows && b.format === "xlsx")
       return new Response(
         new Uint8Array(
           exportSheet(
             result.rows,
-            b.op === "welfare"
-              ? "Welfare statement"
-              : b.result
-                ? "Election results"
-                : "Family registry",
+            b.op === "events"
+              ? "Event attendance"
+              : b.op === "welfare"
+                ? "Welfare statement"
+                : b.result
+                  ? "Election results"
+                  : "Family registry",
           ),
         ),
         {
@@ -788,11 +818,13 @@ export async function POST(req: NextRequest) {
             "Content-Type":
               "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             "Content-Disposition":
-              b.op === "welfare"
-                ? 'attachment; filename="welfare-statement.xlsx"'
-                : b.result
-                  ? 'attachment; filename="election-results.xlsx"'
-                  : 'attachment; filename="family-registry.xlsx"',
+              b.op === "events"
+                ? 'attachment; filename="event-attendance.xlsx"'
+                : b.op === "welfare"
+                  ? 'attachment; filename="welfare-statement.xlsx"'
+                  : b.result
+                    ? 'attachment; filename="election-results.xlsx"'
+                    : 'attachment; filename="family-registry.xlsx"',
             "Cache-Control": "private, no-store",
           },
         },

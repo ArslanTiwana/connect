@@ -1027,3 +1027,48 @@ dialog [role="alert"]:empty {
     flex-direction: row-reverse;
   }
 }
+
+.event-desk .wf-grid td:nth-child(3) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 200px;
+}
+.event-desk .wf-grid td:last-child .row {
+  justify-content: flex-end;
+}
+.event-desk .panel {
+  padding: var(--space-lg);
+}
+.event-desk dialog {
+  width: min(570px, 94%);
+  overflow-wrap: anywhere;
+}
+.event-desk dialog input {
+  min-width: 0;
+}
+.event-desk .event-options {
+  max-height: 24dvh;
+  overflow-y: auto;
+  display: grid;
+}
+.event-desk .event-card {
+  height: 58dvh;
+  background: no-repeat center/contain;
+}
+.event-desk a {
+  color: var(--coral);
+}
+@media (max-width: 640px) {
+  .event-desk .wf-grid td:nth-child(3) {
+    max-width: none;
+  }
+  .event-desk dialog .fields {
+    grid-template-columns: 1fr;
+  }
+  .event-desk .wf-grid td:last-child .row {
+    flex-direction: column;
+  }
+  .event-desk .heading .row {
+    flex-wrap: wrap;
+  }
+}

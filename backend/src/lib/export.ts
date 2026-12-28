@@ -4,6 +4,7 @@ export function exportSheet(
   title:
     | "Family registry"
     | "Election results"
+    | "Event attendance"
     | "Welfare statement" = "Family registry",
 ) {
   const xml = (s: string) =>

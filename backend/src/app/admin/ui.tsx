@@ -45,11 +45,13 @@ export async function api(b?: Record<string, unknown>) {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(await res.blob());
     a.download =
-      b.op === "welfare"
-        ? "welfare-statement.xlsx"
-        : b.result
-          ? "election-results.xlsx"
-          : "family-registry.xlsx";
+      b.op === "events"
+        ? "event-attendance.xlsx"
+        : b.op === "welfare"
+          ? "welfare-statement.xlsx"
+          : b.result
+            ? "election-results.xlsx"
+            : "family-registry.xlsx";
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 3000);
     return {};

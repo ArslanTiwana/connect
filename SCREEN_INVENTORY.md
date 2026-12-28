@@ -96,31 +96,31 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | M088 | Dialog • Cancel campaign? | Implemented | Member → Fundraising · English and Roman Urdu |
 | M089 | Proportional refunds | Implemented | Member → Fundraising · English and Roman Urdu · whole PKR |
 | M090 | Campaign closed | Implemented | Member → Fundraising · English and Roman Urdu |
-| M091 | Family events | Planned | — |
-| M092 | Family gathering | Planned | — |
-| M093 | Wedding invitation | Planned | — |
-| M094 | Invitation card | Planned | — |
-| M095 | Directions | Planned | — |
-| M096 | Dialog • Will you attend? | Planned | — |
-| M097 | Attending | Planned | — |
-| M098 | Maybe attending | Planned | — |
-| M099 | Unable to attend | Planned | — |
-| M100 | Dialog • Event reminder | Planned | — |
-| M101 | Past events | Planned | — |
-| M102 | Create event | Planned | — |
-| M103 | Add function | Planned | — |
-| M104 | Event functions | Planned | — |
-| M105 | Dialog • Invitation image | Planned | — |
-| M106 | Invite guests | Planned | — |
-| M107 | Branch invitations | Planned | — |
-| M108 | Individual invitations | Planned | — |
-| M109 | Publish invitation | Planned | — |
-| M110 | My events | Planned | — |
-| M111 | Guest responses | Planned | — |
-| M112 | Edit event | Planned | — |
-| M113 | Dialog • Cancel event? | Planned | — |
-| M114 | Event cancelled | Planned | — |
-| M115 | Janazah notification | Planned | — |
+| M091 | Family events | Implemented | Member → Family events · English and Roman Urdu |
+| M092 | Family gathering | Implemented | Member → Family events · English and Roman Urdu |
+| M093 | Wedding invitation | Implemented | Member → Family events · English and Roman Urdu |
+| M094 | Invitation card | Implemented | Member → Family events · English and Roman Urdu |
+| M095 | Directions | Implemented | Member → Family events · English and Roman Urdu |
+| M096 | Dialog • Will you attend? | Implemented | Member → Family events · English and Roman Urdu |
+| M097 | Attending | Implemented | Member → Family events · English and Roman Urdu |
+| M098 | Maybe attending | Implemented | Member → Family events · English and Roman Urdu |
+| M099 | Unable to attend | Implemented | Member → Family events · English and Roman Urdu |
+| M100 | Dialog • Event reminder | Implemented | Member → Family events · English and Roman Urdu |
+| M101 | Past events | Implemented | Member → Family events · English and Roman Urdu |
+| M102 | Create event | Implemented | Member → Family events · English and Roman Urdu |
+| M103 | Add function | Implemented | Member → Family events · English and Roman Urdu |
+| M104 | Event functions | Implemented | Member → Family events · English and Roman Urdu |
+| M105 | Dialog • Invitation image | Implemented | Member → Family events · English and Roman Urdu |
+| M106 | Invite guests | Implemented | Member → Family events · English and Roman Urdu |
+| M107 | Branch invitations | Implemented | Member → Family events · English and Roman Urdu |
+| M108 | Individual invitations | Implemented | Member → Family events · English and Roman Urdu |
+| M109 | Publish invitation | Implemented | Member → Family events · English and Roman Urdu |
+| M110 | My events | Implemented | Member → Family events · English and Roman Urdu |
+| M111 | Guest responses | Implemented | Member → Family events · English and Roman Urdu |
+| M112 | Edit event | Implemented | Member → Family events · English and Roman Urdu |
+| M113 | Dialog • Cancel event? | Implemented | Member → Family events · English and Roman Urdu |
+| M114 | Event cancelled | Implemented | Member → Family events · English and Roman Urdu |
+| M115 | Janazah notification | Implemented | Member → Family events · English and Roman Urdu · physical push pending |
 | M116 | Family updates | Planned | — |
 | M117 | Family announcement | Planned | — |
 | M118 | Graduation news | Planned | — |
@@ -205,7 +205,7 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | M197 | Dialog • Sign out? | Implemented | Member app → Settings (web verified, device review pending) |
 | M198 | Loading your family | Partial | Member app → Access (loading indicator) |
 | M199 | Connection lost | Partial | Member app → Access (inline retry) |
-| M200 | No invitations yet | Planned | — |
+| M200 | No invitations yet | Implemented | Member → Family events · English and Roman Urdu |
 | M201 | Access restricted | Planned | — |
 | M202 | Module unavailable | Planned | — |
 | M203 | Session expired | Partial | Member app → Access (sign-in notice) |
@@ -287,14 +287,14 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | A076 | Campaign review | Implemented | /admin#fundraising · Fundraising permission |
 | A077 | Published campaign | Implemented | /admin#fundraising · Fundraising permission |
 | A078 | Manual contribution | Implemented | /admin#fundraising · Fundraising permission · whole PKR |
-| A079 | Events | Planned | — |
-| A080 | Official invitation | Planned | — |
-| A081 | Additional function | Planned | — |
-| A082 | Event audience | Planned | — |
-| A083 | Official event | Planned | — |
-| A084 | Dialog • Cancel invitation? | Planned | — |
-| A085 | Priority invitation | Planned | — |
-| A086 | Guest responses | Planned | — |
+| A079 | Events | Implemented | /admin#events · Events permission |
+| A080 | Official invitation | Implemented | /admin#events · Events permission |
+| A081 | Additional function | Implemented | /admin#events · Events permission |
+| A082 | Event audience | Implemented | /admin#events · Events permission |
+| A083 | Official event | Implemented | /admin#events · Events permission |
+| A084 | Dialog • Cancel invitation? | Implemented | /admin#events · Events permission |
+| A085 | Priority invitation | Implemented | /admin#events · Events permission |
+| A086 | Guest responses | Implemented | /admin#events · Events permission · Exports for Excel and PDF |
 | A087 | Newsfeed moderation | Planned | — |
 | A088 | Review post | Planned | — |
 | A089 | Review poll | Planned | — |
@@ -316,9 +316,9 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | A105 | Choose branches | Planned | — |
 | A106 | Choose recipients | Planned | — |
 | A107 | Dialog • Send notification? | Planned | — |
-| A108 | Reports and exports | Planned | — |
+| A108 | Reports and exports | Partial | /admin#events · attendance export and print preview. Central reports pending |
 | A109 | Financial statements | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
-| A110 | Export preview | Planned | — |
+| A110 | Export preview | Partial | /admin#events · attendance export and print preview. Central reports pending |
 | A111 | Activity log | Implemented | /admin#activity (owner review pending) |
 | A112 | Change details | Implemented | /admin#activity (owner review pending) |
 | A113 | Super admin | Partial | /admin#admins (owner review pending) |

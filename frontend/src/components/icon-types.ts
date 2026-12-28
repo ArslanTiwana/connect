@@ -24,6 +24,8 @@ export type IconName =
   | "RefreshCw"
   | "UsersRound"
   | "BookOpen"
+  | "CalendarDays"
+  | "Bell"
   | "Megaphone"
   | "HeartHandshake"
   | "Wallet"
