@@ -1,3 +1,5 @@
+import { newsfeed } from "@/lib/newsfeed";
+import { announceAfter } from "@/lib/announcement-push";
 import { welfare, welfareError } from "@/lib/welfare";
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
@@ -8,6 +10,7 @@ import { username, ensure } from "@/lib/registry";
 import { z } from "zod";
 const key = "tc_president";
 const action = z.discriminatedUnion("op", [
+  z.object({ op: z.literal("feed"), change: z.unknown() }),
   z.object({
     op: z.literal("welfare"),
     change: z.unknown(),
@@ -28,7 +31,7 @@ export async function POST(req: NextRequest) {
         (process.env.VERCEL ? "https://" : new URL(req.url).protocol + "//") +
           req.headers.get("host") &&
         req.headers.get("content-type") === "application/json" &&
-        Number(req.headers.get("content-length")) < 2048,
+        Number(req.headers.get("content-length")) < 3000000,
       "Invalid request",
     );
     const a = action.parse(await req.json());
@@ -78,6 +81,22 @@ export async function POST(req: NextRequest) {
           { role: "president", id: record.personId, name: record.person.name },
           { op: "read" },
         );
+        if (a.op === "feed")
+          return {
+            payload: {
+              feed: await newsfeed(
+                tx,
+                record.tenant,
+                {
+                  role: "president",
+                  id: record.personId,
+                  name: record.person.name,
+                },
+                a.change,
+              ),
+            },
+            session: undefined,
+          };
         if (a.op === "welfare") {
           const w = await welfare(
             tx,
@@ -95,6 +114,7 @@ export async function POST(req: NextRequest) {
         return {
           payload: {
             ...payload,
+            feedEnabled: !record.person.family.disabled.includes("Newsfeed"),
             welfareEnabled: !record.person.family.disabled.includes("Welfare"),
           },
           session:
@@ -103,8 +123,9 @@ export async function POST(req: NextRequest) {
               : undefined,
         };
       },
-      { isolationLevel: "RepeatableRead" },
+      { isolationLevel: "RepeatableRead", timeout: 12000 },
     );
+    if ("feed" in data.payload) announceAfter(data.payload.feed?.dispatch);
     const res = NextResponse.json(data.payload, {
       headers: { "Cache-Control": "private, no-store" },
     });
@@ -116,7 +137,8 @@ export async function POST(req: NextRequest) {
       });
     return res;
   } catch (e) {
-    const message = welfareError(e);
+    const message =
+      e instanceof z.ZodError ? "Check the required fields." : welfareError(e);
     if (
       ![
         "Invalid",

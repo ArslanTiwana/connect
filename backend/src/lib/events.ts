@@ -1,10 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import sharp from "sharp";
+import { directory, photo, registerDevice } from "./family-content";
 import type { Prisma } from "@/generated/prisma/client";
-import { id, ensure, InputError } from "./registry";
-import { hash } from "./security";
-import { branch, memberView } from "../../../family-graph";
+import { id, ensure } from "./registry";
+
 import {
   categories,
   responses,
@@ -17,9 +16,8 @@ import {
   type Invitation,
   type FunctionSlot,
   type RSVP,
-  type PersonOption,
 } from "../../../events";
-import { deviceSchema, keys } from "./event-push";
+import { deviceSchema } from "./event-push";
 
 type Tx = Prisma.TransactionClient;
 type Actor = {
@@ -82,32 +80,6 @@ const changes = z.discriminatedUnion("op", [
     })
     .strict(),
 ]);
-async function photo(value: string) {
-  try {
-    const match = /^data:image\/(jpeg|png);base64,([a-zA-Z0-9+/]+={0,2})$/.exec(
-      value,
-    );
-    if (!match) throw Error();
-    const bytes = Buffer.from(match[2], "base64");
-    if (bytes.length > 2 * 1024 * 1024) throw Error();
-    const source = sharp(bytes, { limitInputPixels: 25000000 });
-    if ((await source.metadata()).format !== match[1]) throw Error();
-    return new Uint8Array(
-      await source
-        .rotate()
-        .resize({
-          width: 1800,
-          height: 2000,
-          fit: "inside",
-          withoutEnlargement: true,
-        })
-        .jpeg({ quality: 86 })
-        .toBuffer(),
-    );
-  } catch {
-    throw new InputError("Choose a valid JPEG or PNG up to 2 MB.");
-  }
-}
 const day = 86400000;
 const select = {
   id: true,
@@ -160,27 +132,8 @@ export async function events(
       select: { personId: true },
     });
     ensure(account, "Member unavailable.");
-    if (a.op === "webKey") {
-      result.webKey = (await keys(tx)).publicKey;
-      return result;
-    }
-    if (a.op === "register" || a.op === "unregister") {
-      const device = a.device,
-        deviceId = hash("expo" in device ? device.expo : device.endpoint);
-      if (a.op === "unregister")
-        await tx.eventDevice.deleteMany({ where: { ...person, id: deviceId } });
-      else {
-        const data = {
-          ...person,
-          session: actor.session!,
-          subscription: device,
-        };
-        await tx.eventDevice.upsert({
-          where: { id: deviceId },
-          create: { ...data, id: deviceId },
-          update: data,
-        });
-      }
+    if (a.op === "register" || a.op === "unregister" || a.op === "webKey") {
+      result.webKey = await registerDevice(tx, person, actor.session!, a);
       return result;
     }
     if (a.op === "preferences") {
@@ -280,62 +233,14 @@ export async function events(
       "data:image/jpeg;base64," + Buffer.from(row.image).toString("base64");
     return result;
   }
-  const raw = await tx.person.findMany({
-    where: { tenant, archived: false },
-    orderBy: { name: "asc" },
-    select: {
-      id: true,
-      name: true,
-      gender: true,
-      born: true,
-      died: true,
-      deceased: true,
-      founder: true,
-      visible: true,
-      extra: true,
-      archived: true,
-      account: { select: { active: true } },
-    },
-  });
-  const ids = new Set(raw.map((p) => p.id));
-  const links = (await tx.connection.findMany({ where: { tenant } })).filter(
-    (l) => ids.has(l.source) && ids.has(l.target),
+  const { name, active, people } = await directory(
+    tx,
+    tenant,
+    actor,
+    family.policy,
+    true,
   );
-  const labels = new Map<string, string>();
-  if (admin)
-    for (const p of raw)
-      labels.set(
-        p.id,
-        actor.registry || p.gender === "Male" || p.visible
-          ? p.name
-          : "Private member",
-      );
-  else
-    for (const p of memberView(raw, links, me, family.policy).people)
-      labels.set(p.id, p.name);
-  const name = (key: string) => labels.get(key) || "Family member";
-  const active = new Set(
-    raw
-      .filter((p) => p.account?.active && !p.deceased && (admin || p.id !== me))
-      .map((p) => p.id),
-  );
-  const parents = new Set(
-    links.filter((l) => l.kind !== "Marriage").map((l) => l.source),
-  );
-  result.people = raw
-    .map((p): PersonOption => {
-      const root = p.founder || parents.has(p.id);
-      return {
-        id: p.id,
-        name: name(p.id),
-        branch: root,
-        eligible: active.has(p.id),
-        members: root
-          ? [...branch(links, p.id)].filter((k) => active.has(k))
-          : [],
-      };
-    })
-    .filter((p) => p.eligible || p.branch);
+  result.people = people;
   const owner = (r: { official: boolean; organizer: string }) =>
     r.official ? admin : !admin && me === r.organizer;
   const audit = async (subject: string, fields: string[]) =>

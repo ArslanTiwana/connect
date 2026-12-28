@@ -1,4 +1,5 @@
 "use client";
+import { FeedDesk } from "./feed";
 import { EventDesk } from "./events";
 import { useEffect, useState } from "react";
 import {
@@ -8,6 +9,7 @@ import {
   HeartHandshake,
   Megaphone,
   CalendarDays,
+  Newspaper,
   Settings,
   ScrollText,
   ShieldCheck,
@@ -316,6 +318,7 @@ export default function AdminPage() {
     ["welfare", "Welfare", HeartHandshake, can(data, "Welfare")],
     ["fundraising", "Fundraising", Megaphone, can(data, "Fundraising")],
     ["events", "Events", CalendarDays, can(data, "Events")],
+    ["newsfeed", "Newsfeed", Newspaper, can(data, "Newsfeed")],
     ["elections", "Elections", Vote, registry && can(data, "Elections")],
     [
       "accounts",
@@ -356,6 +359,8 @@ export default function AdminPage() {
       <WelfareDesk />
     ) : tab === "fundraising" && can(data, "Fundraising") ? (
       <CampaignDesk />
+    ) : tab === "newsfeed" && can(data, "Newsfeed") ? (
+      <FeedDesk />
     ) : tab === "events" && can(data, "Events") ? (
       <EventDesk exportAllowed={can(data, "Exports")} />
     ) : registry && tab === "elections" && can(data, "Elections") ? (

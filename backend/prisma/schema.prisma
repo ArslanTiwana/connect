@@ -8,6 +8,8 @@ datasource db {
 }
 
 model Biradari {
+  posts          FeedPost[]
+  postCategories FeedCategory[]
   invitations    FamilyEvent[]
   campaigns      Campaign[]
   /// Whole PKR
@@ -120,16 +122,22 @@ model Connection {
 }
 
 model MemberAccount {
-  invitations     EventGuest[]
-  eventPreference EventPreference?
-  eventDevices    EventDevice[]
-  sessions        MemberSession[]
-  tenant          String           @db.Uuid
-  personId        String           @id @db.Uuid
-  person          Person           @relation(fields: [tenant, personId], references: [tenant, id], onDelete: Cascade)
-  username        String
-  password        String
-  active          Boolean          @default(true)
+  announcementAlerts Boolean          @default(true)
+  newsNotices        FeedNotice[]
+  pollChoices        FeedVote[]
+  newsReactions      FeedReaction[]
+  newsComments       FeedComment[]
+  newsReports        FeedReport[]
+  invitations        EventGuest[]
+  eventPreference    EventPreference?
+  eventDevices       EventDevice[]
+  sessions           MemberSession[]
+  tenant             String           @db.Uuid
+  personId           String           @id @db.Uuid
+  person             Person           @relation(fields: [tenant, personId], references: [tenant, id], onDelete: Cascade)
+  username           String
+  password           String
+  active             Boolean          @default(true)
 
   @@unique([tenant, username])
   @@unique([tenant, personId])
@@ -494,4 +502,123 @@ model WebPushKey {
   privateKey String
 
   @@map("web_push_keys")
+}
+
+model FeedCategory {
+  id     String   @id @default(uuid()) @db.Uuid
+  tenant String   @db.Uuid
+  family Biradari @relation(fields: [tenant], references: [id])
+  name   String
+  active Boolean  @default(true)
+
+  @@unique([tenant, name])
+  @@map("feed_categories")
+}
+
+model FeedPost {
+  id        String         @id @db.Uuid
+  tenant    String         @db.Uuid
+  family    Biradari       @relation(fields: [tenant], references: [id])
+  author    String         @db.Uuid
+  role      String
+  version   Int            @default(1)
+  created   DateTime       @default(now()) @db.Timestamptz(3)
+  published DateTime?      @db.Timestamptz(3)
+  pinned    Boolean        @default(false)
+  closed    Boolean        @default(false)
+  review    String         @default("Pending")
+  draft     Json?
+  live      Json?
+  everyone  Boolean        @default(false)
+  audience  String[]       @db.Uuid
+  comments  FeedComment[]
+  votes     FeedVote[]
+  reactions FeedReaction[]
+  images    FeedImage[]
+  reports   FeedReport[]
+  notices   FeedNotice[]
+
+  @@unique([tenant, id])
+  @@index([tenant, published])
+  @@map("feed_posts")
+}
+
+model FeedImage {
+  id     String   @id @default(uuid()) @db.Uuid
+  tenant String   @db.Uuid
+  postId String   @db.Uuid
+  post   FeedPost @relation(fields: [tenant, postId], references: [tenant, id], onDelete: Cascade)
+  data   Bytes
+
+  @@index([tenant, postId])
+  @@map("feed_images")
+}
+
+model FeedComment {
+  id      String        @id @default(uuid()) @db.Uuid
+  tenant  String        @db.Uuid
+  postId  String        @db.Uuid
+  member  String        @db.Uuid
+  account MemberAccount @relation(fields: [tenant, member], references: [tenant, personId], onDelete: Cascade)
+  post    FeedPost      @relation(fields: [tenant, postId], references: [tenant, id], onDelete: Cascade)
+  body    String
+  created DateTime      @default(now()) @db.Timestamptz(3)
+  version Int           @default(1)
+
+  @@index([tenant, postId])
+  @@map("feed_comments")
+}
+
+model FeedReaction {
+  tenant   String        @db.Uuid
+  postId   String        @db.Uuid
+  member   String        @db.Uuid
+  account  MemberAccount @relation(fields: [tenant, member], references: [tenant, personId], onDelete: Cascade)
+  post     FeedPost      @relation(fields: [tenant, postId], references: [tenant, id], onDelete: Cascade)
+  reaction String
+
+  @@id([tenant, postId, member])
+  @@map("feed_reactions")
+}
+
+model FeedVote {
+  tenant  String        @db.Uuid
+  postId  String        @db.Uuid
+  member  String        @db.Uuid
+  account MemberAccount @relation(fields: [tenant, member], references: [tenant, personId], onDelete: Cascade)
+  post    FeedPost      @relation(fields: [tenant, postId], references: [tenant, id], onDelete: Cascade)
+  choice  Int
+
+  @@id([tenant, postId, member])
+  @@map("feed_votes")
+}
+
+model FeedReport {
+  id      String        @id @default(uuid()) @db.Uuid
+  tenant  String        @db.Uuid
+  postId  String        @db.Uuid
+  member  String        @db.Uuid
+  account MemberAccount @relation(fields: [tenant, member], references: [tenant, personId], onDelete: Cascade)
+  post    FeedPost      @relation(fields: [tenant, postId], references: [tenant, id], onDelete: Cascade)
+  target  String        @db.Uuid
+  created DateTime      @default(now()) @db.Timestamptz(3)
+
+  @@unique([tenant, postId, member, target])
+  @@map("feed_reports")
+}
+
+model FeedNotice {
+  tenant   String        @db.Uuid
+  postId   String        @db.Uuid
+  member   String        @db.Uuid
+  account  MemberAccount @relation(fields: [tenant, member], references: [tenant, personId], onDelete: Cascade)
+  post     FeedPost      @relation(fields: [tenant, postId], references: [tenant, id], onDelete: Cascade)
+  read     Boolean       @default(false)
+  pushed   Boolean       @default(false)
+  attempts Int           @default(0)
+  created  DateTime      @default(now()) @db.Timestamptz(3)
+
+  @@id([tenant, postId, member])
+  @@index([tenant, member, created])
+  @@map("feed_notices")
 }

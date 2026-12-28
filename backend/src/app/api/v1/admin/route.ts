@@ -1,3 +1,5 @@
+import { newsfeed } from "@/lib/newsfeed";
+import { announceAfter } from "@/lib/announcement-push";
 import { events as eventDesk } from "@/lib/events";
 import { notifyAfter } from "@/lib/event-push";
 import { attendance } from "../../../../../../events";
@@ -149,7 +151,7 @@ export async function GET(req: NextRequest) {
       db.audit.findMany({
         where: {
           tenant,
-          NOT: ["Welfare", "Fundraising", "Events"]
+          NOT: ["Welfare", "Fundraising", "Events", "Newsfeed"]
             .filter((right) => !allowed(s, right))
             .map((right) => ({ event: { startsWith: right + " · " } })),
           ...(!allowed(s, "Activity log") ? { actorId: s.adminId } : {}),
@@ -288,6 +290,23 @@ async function change(tx: Prisma.TransactionClient, s: Session, b: Body) {
     });
   };
   const op = b.op;
+  if (op === "feed") {
+    check("Newsfeed");
+    return {
+      feed: await newsfeed(
+        tx,
+        tenant,
+        {
+          id: actorId,
+          name: actor,
+          role: "admin",
+          registry: allowed(s, "Registry"),
+          events: allowed(s, "Events"),
+        },
+        b.change,
+      ),
+    };
+  }
   if (op === "events") {
     check("Events");
     if (b.format) check("Exports");
@@ -798,6 +817,7 @@ export async function POST(req: NextRequest) {
       },
       { timeout: 12000, isolationLevel: "Serializable" },
     );
+    if ("feed" in result) announceAfter(result.feed?.dispatch);
     if ("calendar" in result) notifyAfter(result.calendar?.dispatch);
     if ("rows" in result && result.rows && b.format === "xlsx")
       return new Response(

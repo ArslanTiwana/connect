@@ -1,3 +1,4 @@
+import type { Feed } from "../../../feed";
 import type { CalendarData } from "../../../events";
 import type { Fundraising } from "../../../fundraising";
 import type { Welfare } from "../../../welfare";
@@ -11,6 +12,7 @@ export function browserSession() {
 }
 export class MemberError extends Error {}
 export type Reply = MemberHome & {
+  feed?: Feed;
   calendar?: CalendarData;
   fundraising?: Fundraising;
   governance?: Governance;

@@ -77,7 +77,7 @@ export function notifyAfter(eventId?: string) {
       }
     });
 }
-async function deliver(
+export async function deliver(
   id: string,
   subscription: unknown,
   eventId: string,
@@ -86,7 +86,9 @@ async function deliver(
 ) {
   const device = deviceSchema.parse(subscription);
   const title = urgent ? "TiwanaConnect · Priority" : "TiwanaConnect";
-  const body = "Open the app to view your event update.";
+  const body = eventId.startsWith("post:")
+    ? "Open TiwanaConnect to read a family announcement."
+    : "Open the app to view your event update.";
   if ("expo" in device) {
     const response = await fetch("https://exp.host/--/api/v2/push/send", {
       method: "POST",

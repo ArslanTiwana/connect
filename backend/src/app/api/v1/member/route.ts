@@ -1,3 +1,4 @@
+import { newsfeed } from "@/lib/newsfeed";
 import { events } from "@/lib/events";
 import { notifyAfter } from "@/lib/event-push";
 import { hash } from "@/lib/security";
@@ -41,6 +42,7 @@ const preferences = person
   .strict();
 const editVersion = z.iso.datetime();
 const action = z.discriminatedUnion("op", [
+  z.object({ op: z.literal("feed"), change: z.unknown() }),
   z.object({ op: z.literal("events"), change: z.unknown() }),
   z.object({ op: z.literal("fundraising"), change: z.unknown() }),
   z.object({
@@ -92,6 +94,7 @@ export async function POST(req: NextRequest) {
     if (
       body?.op !== "welfare" &&
       body?.op !== "events" &&
+      body?.op !== "feed" &&
       Number(req.headers.get("content-length")) > 250000
     )
       throw new Problem("invalid");
@@ -149,6 +152,31 @@ export async function POST(req: NextRequest) {
         )
           throw new Problem(login ? "unavailable" : "expired", 401);
         const me = p.id;
+        if (a.op === "feed") {
+          try {
+            return {
+              data: {
+                feed: await newsfeed(
+                  tx,
+                  tenant,
+                  {
+                    role: "member",
+                    id: me,
+                    name: p.name,
+                    session: hash(token),
+                  },
+                  a.change,
+                ),
+              },
+            };
+          } catch (err) {
+            if (err instanceof InputError)
+              throw err.message.startsWith("Records")
+                ? new Problem("conflict", 409)
+                : new Problem("unavailable", 403);
+            throw err;
+          }
+        }
         if (a.op === "events") {
           try {
             return {

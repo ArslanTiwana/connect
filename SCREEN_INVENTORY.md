@@ -121,33 +121,33 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | M113 | Dialog • Cancel event? | Implemented | Member → Family events · English and Roman Urdu |
 | M114 | Event cancelled | Implemented | Member → Family events · English and Roman Urdu |
 | M115 | Janazah notification | Implemented | Member → Family events · English and Roman Urdu · physical push pending |
-| M116 | Family updates | Planned | — |
-| M117 | Family announcement | Planned | — |
-| M118 | Graduation news | Planned | — |
-| M119 | Dialog • React to this post | Planned | — |
-| M120 | Reaction added | Planned | — |
-| M121 | Comments | Planned | — |
-| M122 | Comments | Planned | — |
-| M123 | Edit comment | Planned | — |
-| M124 | Dialog • Delete comment? | Planned | — |
-| M125 | Dialog • Report content? | Planned | — |
-| M126 | Report received | Planned | — |
-| M127 | Family poll | Planned | — |
-| M128 | Poll results | Planned | — |
-| M129 | Create a post | Planned | — |
-| M130 | Dialog • Add images | Planned | — |
-| M131 | Create poll | Planned | — |
-| M132 | Post settings | Planned | — |
-| M133 | Comments disabled | Planned | — |
-| M134 | Dialog • Author identity | Planned | — |
-| M135 | Dialog • Reveal your name? | Planned | — |
-| M136 | Dialog • Who can see this? | Planned | — |
-| M137 | Select branches | Planned | — |
-| M138 | Select people | Planned | — |
-| M139 | Pending approval | Planned | — |
-| M140 | My posts | Planned | — |
-| M141 | Edit post | Planned | — |
-| M142 | Dialog • Delete post? | Planned | — |
+| M116 | Family updates | Implemented | Member → Family updates · English and Roman Urdu |
+| M117 | Family announcement | Implemented | Member → Family updates · English and Roman Urdu |
+| M118 | Graduation news | Implemented | Member → Family updates · English and Roman Urdu |
+| M119 | Dialog • React to this post | Implemented | Member → Family updates · English and Roman Urdu |
+| M120 | Reaction added | Implemented | Member → Family updates · English and Roman Urdu |
+| M121 | Comments | Implemented | Member → Family updates · English and Roman Urdu |
+| M122 | Comments | Implemented | Member → Family updates · English and Roman Urdu |
+| M123 | Edit comment | Implemented | Member → Family updates · English and Roman Urdu |
+| M124 | Dialog • Delete comment? | Implemented | Member → Family updates · English and Roman Urdu |
+| M125 | Dialog • Report content? | Implemented | Member → Family updates · English and Roman Urdu |
+| M126 | Report received | Implemented | Member → Family updates · English and Roman Urdu |
+| M127 | Family poll | Implemented | Member → Family updates · English and Roman Urdu |
+| M128 | Poll results | Implemented | Member → Family updates · English and Roman Urdu |
+| M129 | Create a post | Implemented | Member → Family updates · English and Roman Urdu |
+| M130 | Dialog • Add images | Implemented | Member → Family updates · English and Roman Urdu |
+| M131 | Create poll | Implemented | Member → Family updates · English and Roman Urdu |
+| M132 | Post settings | Implemented | Member → Family updates · English and Roman Urdu |
+| M133 | Comments disabled | Implemented | Member → Family updates · English and Roman Urdu |
+| M134 | Dialog • Author identity | Implemented | Member → Family updates · English and Roman Urdu |
+| M135 | Dialog • Reveal your name? | Implemented | Member → Family updates · English and Roman Urdu |
+| M136 | Dialog • Who can see this? | Implemented | Member → Family updates · English and Roman Urdu |
+| M137 | Select branches | Implemented | Member → Family updates · English and Roman Urdu |
+| M138 | Select people | Implemented | Member → Family updates · English and Roman Urdu |
+| M139 | Pending approval | Implemented | Member → Family updates · English and Roman Urdu |
+| M140 | My posts | Implemented | Member → Family updates · English and Roman Urdu |
+| M141 | Edit post | Implemented | Member → Family updates · English and Roman Urdu |
+| M142 | Dialog • Delete post? | Implemented | Member → Family updates · English and Roman Urdu |
 | M143 | Professional network | Planned | — |
 | M144 | Find professionals | Planned | — |
 | M145 | Khalid Tiwana | Planned | — |
@@ -179,11 +179,11 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | M171 | Private complaint | Planned | — |
 | M172 | Dialog • Complaint identity | Planned | — |
 | M173 | Complaint submitted | Planned | — |
-| M174 | Notifications | Planned | — |
-| M175 | All caught up | Planned | — |
-| M176 | Manage notifications | Planned | — |
+| M174 | Notifications | Partial | Event and announcement inboxes. Unified notifications pending |
+| M175 | All caught up | Partial | Event and announcement inboxes. Unified notifications pending |
+| M176 | Manage notifications | Partial | Event and announcement inboxes. Unified notifications pending |
 | M177 | Dialog • Delete notification? | Planned | — |
-| M178 | Notification preferences | Planned | — |
+| M178 | Notification preferences | Partial | Event and announcement inboxes. Unified notifications pending |
 | M179 | Other alerts | Planned | — |
 | M180 | Priority alerts off | Planned | — |
 | M181 | My profile | Partial | Member app → Profile (professional network pending) |
@@ -295,15 +295,15 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | A084 | Dialog • Cancel invitation? | Implemented | /admin#events · Events permission |
 | A085 | Priority invitation | Implemented | /admin#events · Events permission |
 | A086 | Guest responses | Implemented | /admin#events · Events permission · Exports for Excel and PDF |
-| A087 | Newsfeed moderation | Planned | — |
-| A088 | Review post | Planned | — |
-| A089 | Review poll | Planned | — |
-| A090 | Member reports | Planned | — |
-| A091 | Dialog • Remove content? | Planned | — |
-| A092 | Official announcement | Planned | — |
-| A093 | Create poll | Planned | — |
-| A094 | Categories | Planned | — |
-| A095 | Edit category | Planned | — |
+| A087 | Newsfeed moderation | Implemented | /admin#newsfeed · Newsfeed permission |
+| A088 | Review post | Implemented | /admin#newsfeed · Newsfeed permission |
+| A089 | Review poll | Implemented | /admin#newsfeed · Newsfeed permission |
+| A090 | Member reports | Implemented | /admin#newsfeed · Newsfeed permission |
+| A091 | Dialog • Remove content? | Implemented | /admin#newsfeed · Newsfeed permission |
+| A092 | Official announcement | Implemented | /admin#newsfeed · Newsfeed permission |
+| A093 | Create poll | Implemented | /admin#newsfeed · Newsfeed permission |
+| A094 | Categories | Implemented | /admin#newsfeed · Newsfeed permission · newsfeed categories, profession and business categories follow separately |
+| A095 | Edit category | Implemented | /admin#newsfeed · Newsfeed permission |
 | A096 | Professional records | Planned | — |
 | A097 | Professional profile | Planned | — |
 | A098 | Add profession | Planned | — |
@@ -337,7 +337,7 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | A126 | Dialog • Permanently delete? | Implemented | /admin#archives (owner review pending) |
 | A127 | Complaint identity | Planned | — |
 | P001 | President sign-in | Implemented | /president · restricted sign-in, term and private inbox |
-| P002 | President dashboard | Partial | /president · restricted sign-in, term, private inbox and welfare approvals. Announcements pending |
+| P002 | President dashboard | Implemented | /president · restricted sign-in, term, private inbox, welfare approvals and official announcements |
 | P003 | Disbursement approvals | Implemented | /president · Welfare approvals and confidential cases |
 | P004 | Review payment | Implemented | /president · Welfare approvals and confidential cases · whole PKR |
 | P005 | Supporting document | Implemented | /president · Welfare approvals and confidential cases |
@@ -347,7 +347,7 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | P009 | Confidential assistance | Implemented | /president · Welfare approvals and confidential cases |
 | P010 | Private complaints | Partial | /president · restricted sign-in, term and private inbox |
 | P011 | Complaint to president | Partial | /president · restricted sign-in, term and private inbox |
-| P012 | Official announcements | Planned | — |
-| P013 | New announcement | Planned | — |
-| P014 | Pinned announcement | Planned | — |
-| P015 | Announcement published | Planned | — |
+| P012 | Official announcements | Implemented | /president · official announcements during an active term |
+| P013 | New announcement | Implemented | /president · official announcements during an active term |
+| P014 | Pinned announcement | Implemented | /president · official announcements during an active term |
+| P015 | Announcement published | Implemented | /president · official announcements during an active term |

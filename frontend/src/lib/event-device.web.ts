@@ -1,9 +1,11 @@
 import type { Device } from "../../../events";
 export function listen(open: (key: string) => void) {
-  const id = new URL(window.location.href).searchParams.get("invitation");
+  const params = new URL(window.location.href).searchParams;
+  const post = params.get("post");
+  const id = post || params.get("invitation");
   if (id && /^[\da-f-]{36}$/.test(id)) {
     window.history.replaceState(null, "", window.location.pathname);
-    open(id);
+    open(post ? "post:" + id : id);
   }
   return () => {};
 }

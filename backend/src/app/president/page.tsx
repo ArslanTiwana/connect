@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import { FeedDesk } from "../admin/feed";
 import { WelfareDesk } from "../admin/welfare";
 import { Brand, Password, Username } from "../admin/ui";
 import type { Governance } from "../../../../governance";
@@ -14,7 +15,9 @@ async function request(payload: Record<string, string>) {
   return res.json() as Promise<Governance>;
 }
 export default function President() {
-  const [data, set] = useState<Governance & { welfareEnabled?: boolean }>(),
+  const [data, set] = useState<
+      Governance & { feedEnabled?: boolean; welfareEnabled?: boolean }
+    >(),
     [busy, B] = useState(true),
     [error, E] = useState("");
   useEffect(() => {
@@ -83,6 +86,7 @@ export default function President() {
           {new Date(office.end).toLocaleDateString("en-GB")}
         </p>
       </section>
+      {data.feedEnabled && <FeedDesk president />}
       {data.welfareEnabled && <WelfareDesk president />}
       <section className="panel stack">
         <h2>Private concerns</h2>

@@ -1,3 +1,4 @@
+import { Newsfeed, NewsBanner } from "@/components/Newsfeed";
 import { FamilyEvents, EventBanner } from "@/components/FamilyEvents";
 import { listen } from "@/lib/event-device";
 import Campaigns from "@/components/Campaigns";
@@ -39,6 +40,7 @@ import {
 
 type Page =
   | "login"
+  | "feed"
   | "events"
   | "fundraising"
   | "welfare"
@@ -89,6 +91,7 @@ export default function Home() {
     { mode, colors, setMode } = useTheme();
   const ur = language === "romanUrdu",
     tr = (en: string, roman: string) => (ur ? roman : en);
+  const [postId, postSet] = useState("");
   const [invite, inviteSet] = useState(""),
     [pendingInvite, queueInvite] = useState("");
   useEffect(() => listen(queueInvite), []);
@@ -155,6 +158,7 @@ export default function Home() {
     suspended: tr("Account suspended", "Account moattal hai"),
     home: t.welcome + ", " + (me?.name.split(" ")[0] || ""),
     profile: t.profile,
+    feed: tr("Family updates", "Khandani khabrein"),
     events: tr("Family events", "Khandani taqreebat"),
     fundraising: tr("Fundraising", "Chanda muhim"),
     welfare: tr("Welfare funds", "Falah ke funds"),
@@ -187,12 +191,17 @@ export default function Home() {
     show("");
     nav((v) => (reset ? [next] : [...v, next]));
   }
+  function openFeed(id = "") {
+    postSet(id);
+    if (page !== "feed") go("feed");
+  }
   function openEvents(id = "") {
     inviteSet(id);
     if (page !== "events") go("events");
   }
   const follow = useEffectEvent((id: string) => {
-    openEvents(id);
+    if (id.startsWith("post:")) openFeed(id.slice(5));
+    else openEvents(id);
     queueInvite("");
   });
   useEffect(() => {
@@ -539,6 +548,7 @@ export default function Home() {
     <>
       {menu(titles.welfare, "HeartHandshake", () => go("welfare"))}
       {menu(titles.fundraising, "Megaphone", () => go("fundraising"))}
+      {menu(titles.feed, "BookOpen", () => openFeed())}
       {menu(titles.events, "CalendarDays", () => openEvents())}
       {menu(titles.elections, "ShieldCheck", () => go("elections"))}
       {menu(t.profile, "UserRound", () => go("profile"))}
@@ -751,6 +761,7 @@ export default function Home() {
             )}
             {menu(titles.welfare, "HeartHandshake", () => go("welfare"))}
             {menu(titles.fundraising, "Megaphone", () => go("fundraising"))}
+            {menu(titles.feed, "BookOpen", () => openFeed())}
             {menu(titles.events, "CalendarDays", () => openEvents())}
             {menu(titles.elections, "ShieldCheck", () => go("elections"))}
             {menu(
@@ -765,6 +776,16 @@ export default function Home() {
           </>
         );
       }
+      case "feed":
+        return (
+          <Newsfeed
+            key={postId}
+            token={token}
+            initial={postId}
+            expired={clear}
+            invitation={openEvents}
+          />
+        );
       case "events":
         return (
           <FamilyEvents
@@ -1283,7 +1304,10 @@ export default function Home() {
         >
           <Copy kind="heading">{titles[page]}</Copy>
           {page === "home" && home && (
-            <EventBanner token={token} open={openEvents} />
+            <>
+              <EventBanner token={token} open={openEvents} />
+              <NewsBanner token={token} open={openFeed} />
+            </>
           )}
           {!!notice && <Copy accent>{notice}</Copy>}
           <View pointerEvents={busy ? "none" : "auto"} style={{ gap: 12 }}>

@@ -1,7 +1,7 @@
 // No invitation details, images or sessions are cached by this worker.
 self.addEventListener("push", (event) => {
   const data = event.data?.json();
-  if (!data || !/^[a-f0-9-]{36}$/i.test(data.eventId)) return;
+  if (!data || !/^(?:post:)?[a-f0-9-]{36}$/i.test(data.eventId)) return;
   event.waitUntil(
     self.registration.showNotification(data.title, {
       body: data.body,
@@ -14,6 +14,8 @@ self.addEventListener("push", (event) => {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const url = new URL("/", self.location.origin);
-  url.searchParams.set("invitation", event.notification.data.eventId);
+  const id = event.notification.data.eventId;
+  if (id.startsWith("post:")) url.searchParams.set("post", id.slice(5));
+  else url.searchParams.set("invitation", id);
   event.waitUntil(self.clients.openWindow(url.href));
 });

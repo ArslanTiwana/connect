@@ -1072,3 +1072,54 @@ dialog [role="alert"]:empty {
     flex-wrap: wrap;
   }
 }
+
+.feed-desk .news-copy {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.feed-desk .wf-grid td:first-child {
+  max-width: 23rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.feed-desk dialog :is(textarea, select, input) {
+  max-width: 100%;
+}
+.feed-desk dialog .bar label {
+  flex: 1;
+  min-width: 0;
+}
+.feed-desk .wf-grid td:nth-child(2) {
+  max-width: 12rem;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .feed-desk .wf-grid td:first-child {
+    max-width: none;
+  }
+  .feed-desk .wf-grid td:nth-child(2) {
+    max-width: none;
+  }
+}
+
+.feed-desk [role="status"] {
+  padding-block: var(--space-sm);
+}
+@media (max-width: 760px) {
+  .feed-desk .heading .row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .feed-desk .heading .primary {
+    grid-column: 1/-1;
+  }
+  .feed-desk .heading button {
+    padding-inline: var(--space-sm);
+  }
+  .feed-desk .wf-grid .row button {
+    white-space: normal;
+  }
+  .feed-desk .wf-grid td:nth-child(2) small {
+    white-space: normal;
+  }
+}
