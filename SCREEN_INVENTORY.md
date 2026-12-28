@@ -10,47 +10,47 @@ Design reference: owner-held Figma. IDs match the agreed 345 destination invento
 | M004 | Account suspended | Implemented | Member app → Sign in (web verified, device review pending) |
 | M005 | Member home | Partial | Member app → Home (active modules only) |
 | M006 | More | Partial | Member app → Home (active modules only) |
-| M007 | Shajra-e-Nasab | Partial | Member web → Explore family tree (web implemented, native parity pending) |
-| M008 | Shajra-e-Nasab | Partial | Member web → Explore family tree (web implemented, native parity pending) |
-| M009 | Shajra-e-Nasab | Partial | Member web → Explore family tree (web implemented, native parity pending) |
-| M010 | Paternal lineage | Partial | Member web → Explore family tree (web implemented, native parity pending) |
-| M011 | Arrange layout | Partial | Member web → Explore family tree (web implemented, native parity pending) |
-| M012 | Arrange layout | Partial | Member web → Explore family tree (web implemented, native parity pending) |
-| M013 | Dialog • Reset arrangement? | Partial | Member web → Explore family tree (web implemented, native parity pending) |
-| M014 | Dialog • Tree options | Partial | Member web → Explore family tree (web implemented, native parity pending) |
-| M015 | Export tree | Partial | Member web → Explore family tree (web implemented, native parity pending) |
-| M016 | Print preview | Partial | Member web → Explore family tree (web implemented, native parity pending) |
-| M017 | Find a member | Partial | Member web → Explore family tree (web implemented, native parity pending) |
-| M018 | No relatives found | Partial | Member web → Explore family tree (web implemented, native parity pending) |
-| M019 | Family branches | Partial | Member web → Explore family tree (web implemented, native parity pending) |
+| M007 | Shajra-e-Nasab | Implemented | Explore family tree (web tested, native bundles exported, device check pending) |
+| M008 | Shajra-e-Nasab | Implemented | Explore family tree (web tested, native bundles exported, device check pending) |
+| M009 | Shajra-e-Nasab | Implemented | Explore family tree (web tested, native bundles exported, device check pending) |
+| M010 | Paternal lineage | Implemented | Explore family tree (web tested, native bundles exported, device check pending) |
+| M011 | Arrange layout | Implemented | Explore family tree (web tested, native bundles exported, device check pending) |
+| M012 | Arrange layout | Implemented | Explore family tree (web tested, native bundles exported, device check pending) |
+| M013 | Dialog • Reset arrangement? | Implemented | Explore family tree (web tested, native bundles exported, device check pending) |
+| M014 | Dialog • Tree options | Implemented | Explore family tree (web tested, native bundles exported, device check pending) |
+| M015 | Export tree | Implemented | Explore family tree (web tested, native bundles exported, device check pending) |
+| M016 | Print preview | Implemented | Explore family tree (web tested, native bundles exported, device check pending) |
+| M017 | Find a member | Implemented | Explore family tree (web tested, native bundles exported, device check pending) |
+| M018 | No relatives found | Implemented | Explore family tree (web tested, native bundles exported, device check pending) |
+| M019 | Family branches | Implemented | Explore family tree (web tested, native bundles exported, device check pending) |
 | M020 | Dialog • Khalid Tiwana | Partial | Member web → Explore family tree (quick profile only) |
 | M021 | Khalid Tiwana | Implemented | Member app → Tree → View profile (web verified, device review pending) |
 | M022 | Life timeline | Implemented | Member app → Tree → View profile (web verified, device review pending) |
 | M023 | Nadia Begum | Implemented | Member app → Tree → View profile (web verified, device review pending) |
 | M024 | Hassan Tiwana | Implemented | Member app → Tree → View profile (web verified, device review pending) |
 | M025 | Daughter of Rashid Tiwana | Partial | Member web → Explore family tree (quick profile only) |
-| M026 | Find a relationship | Partial | Member web → Explore family tree (web implemented, native parity pending) |
+| M026 | Find a relationship | Implemented | Explore family tree (web tested, native bundles exported, device check pending) |
 | M027 | Dialog • Choose a member | Partial | Member web → Explore family tree (member selects, dedicated picker pending) |
-| M028 | First cousins | Partial | Member web → Explore family tree (web implemented, native parity pending) |
-| M029 | Another connection | Partial | Member web → Explore family tree (web implemented, native parity pending) |
-| M030 | Presidential election | Planned | — |
-| M031 | Self-nomination | Planned | — |
-| M032 | Nomination submitted | Planned | — |
-| M033 | Candidates | Planned | — |
-| M034 | Ahmed Tiwana | Planned | — |
-| M035 | Khalid Tiwana | Planned | — |
-| M036 | Secret ballot | Planned | — |
-| M037 | Dialog • Vote for Ahmed Tiwana? | Planned | — |
-| M038 | Dialog • Vote for Khalid Tiwana? | Planned | — |
-| M039 | Vote recorded | Planned | — |
-| M040 | Election turnout | Planned | — |
-| M041 | Voting unavailable | Planned | — |
-| M042 | Voting has closed | Planned | — |
-| M043 | Certified results | Planned | — |
-| M044 | Elected unopposed | Planned | — |
-| M045 | No confidence | Planned | — |
-| M046 | Dialog • Support this motion? | Planned | — |
-| M047 | Early election initiated | Planned | — |
+| M028 | First cousins | Implemented | Explore family tree (web tested, native bundles exported, device check pending) |
+| M029 | Another connection | Implemented | Explore family tree (web tested, native bundles exported, device check pending) |
+| M030 | Presidential election | Implemented | Member → Presidential elections (English and Roman Urdu) |
+| M031 | Self-nomination | Implemented | Member → Presidential elections (English and Roman Urdu) |
+| M032 | Nomination submitted | Implemented | Member → Presidential elections (English and Roman Urdu) |
+| M033 | Candidates | Implemented | Member → Presidential elections (English and Roman Urdu) |
+| M034 | Ahmed Tiwana | Implemented | Member → Presidential elections (English and Roman Urdu) |
+| M035 | Khalid Tiwana | Implemented | Member → Presidential elections (English and Roman Urdu) |
+| M036 | Secret ballot | Implemented | Member → Presidential elections (English and Roman Urdu) |
+| M037 | Dialog • Vote for Ahmed Tiwana? | Implemented | Member → Presidential elections (English and Roman Urdu) |
+| M038 | Dialog • Vote for Khalid Tiwana? | Implemented | Member → Presidential elections (English and Roman Urdu) |
+| M039 | Vote recorded | Implemented | Member → Presidential elections (English and Roman Urdu) |
+| M040 | Election turnout | Implemented | Member → Presidential elections (English and Roman Urdu) |
+| M041 | Voting unavailable | Implemented | Member → Presidential elections (English and Roman Urdu) |
+| M042 | Voting has closed | Implemented | Member → Presidential elections (English and Roman Urdu) |
+| M043 | Certified results | Implemented | Member → Presidential elections (English and Roman Urdu) |
+| M044 | Elected unopposed | Implemented | Member → Presidential elections (English and Roman Urdu) |
+| M045 | No confidence | Implemented | Member → Presidential elections (English and Roman Urdu) |
+| M046 | Dialog • Support this motion? | Implemented | Member → Presidential elections (English and Roman Urdu) |
+| M047 | Early election initiated | Implemented | Member → Presidential elections (English and Roman Urdu) |
 | M048 | Welfare funds | Planned | — |
 | M049 | Zakat fund | Planned | — |
 | M050 | Sadaqah fund | Planned | — |
@@ -246,23 +246,23 @@ Design reference: owner-held Figma. IDs match the agreed 345 destination invento
 | A037 | Dialog • Reactivate account? | Implemented | /admin#accounts (owner review pending) |
 | A038 | Administrator security | Implemented | /admin#security (owner review pending) |
 | A039 | Verification setup | Implemented | /admin#security (owner review pending) |
-| A040 | Presidential elections | Planned | — |
-| A041 | Schedule election | Planned | — |
-| A042 | Early election | Planned | — |
-| A043 | Voter eligibility | Planned | — |
-| A044 | Select eligible voters | Planned | — |
-| A045 | Dialog • Approve voter list? | Planned | — |
-| A046 | Self-nominations | Planned | — |
-| A047 | Candidate eligibility | Planned | — |
-| A048 | Turnout | Planned | — |
-| A049 | Certify results | Planned | — |
-| A050 | Dialog • Unopposed candidate | Planned | — |
-| A051 | Elders’ decision | Planned | — |
-| A052 | Outcome pending | Planned | — |
-| A053 | Certified election | Planned | — |
-| A054 | Dialog • Aggregate results only | Planned | — |
-| A055 | Confidential support | Planned | — |
-| A056 | Early election started | Planned | — |
+| A040 | Presidential elections | Implemented | /admin#elections · schedule, voting, certification or history |
+| A041 | Schedule election | Implemented | /admin#elections · schedule, voting, certification or history |
+| A042 | Early election | Implemented | /admin#elections · schedule, voting, certification or history |
+| A043 | Voter eligibility | Implemented | /admin#elections · schedule, voting, certification or history |
+| A044 | Select eligible voters | Implemented | /admin#elections · schedule, voting, certification or history |
+| A045 | Dialog • Approve voter list? | Implemented | /admin#elections · schedule, voting, certification or history |
+| A046 | Self-nominations | Implemented | /admin#elections · schedule, voting, certification or history |
+| A047 | Candidate eligibility | Implemented | /admin#elections · schedule, voting, certification or history |
+| A048 | Turnout | Implemented | /admin#elections · schedule, voting, certification or history |
+| A049 | Certify results | Implemented | /admin#elections · schedule, voting, certification or history |
+| A050 | Dialog • Unopposed candidate | Implemented | /admin#elections · schedule, voting, certification or history |
+| A051 | Elders’ decision | Implemented | /admin#elections · schedule, voting, certification or history |
+| A052 | Outcome pending | Implemented | /admin#elections · schedule, voting, certification or history |
+| A053 | Certified election | Implemented | /admin#elections · schedule, voting, certification or history |
+| A054 | Dialog • Aggregate results only | Implemented | /admin#elections · schedule, voting, certification or history |
+| A055 | Confidential support | Implemented | /admin#elections · schedule, voting, certification or history |
+| A056 | Early election started | Implemented | /admin#elections · schedule, voting, certification or history |
 | A057 | Welfare ledger | Planned | — |
 | A058 | Fund categories | Planned | — |
 | A059 | Fund category | Planned | — |
@@ -334,8 +334,8 @@ Design reference: owner-held Figma. IDs match the agreed 345 destination invento
 | A125 | Restricted actions | Partial | /admin#archives (owner review pending) |
 | A126 | Dialog • Permanently delete? | Implemented | /admin#archives (owner review pending) |
 | A127 | Complaint identity | Planned | — |
-| P001 | President sign-in | Planned | — |
-| P002 | President dashboard | Planned | — |
+| P001 | President sign-in | Implemented | /president · restricted sign-in, term and private inbox |
+| P002 | President dashboard | Partial | /president · restricted sign-in, term and private inbox |
 | P003 | Disbursement approvals | Planned | — |
 | P004 | Review payment | Planned | — |
 | P005 | Supporting document | Planned | — |
@@ -343,8 +343,8 @@ Design reference: owner-held Figma. IDs match the agreed 345 destination invento
 | P007 | Dialog • Decline payment? | Planned | — |
 | P008 | Decision recorded | Planned | — |
 | P009 | Confidential assistance | Planned | — |
-| P010 | Private complaints | Planned | — |
-| P011 | Complaint to president | Planned | — |
+| P010 | Private complaints | Partial | /president · restricted sign-in, term and private inbox |
+| P011 | Complaint to president | Partial | /president · restricted sign-in, term and private inbox |
 | P012 | Official announcements | Planned | — |
 | P013 | New announcement | Planned | — |
 | P014 | Pinned announcement | Planned | — |

@@ -1,3 +1,5 @@
+import { governance } from "@/lib/governance";
+import { sheet } from "../../../../../../governance";
 import { revokeMember } from "@/lib/member-access";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -277,6 +279,29 @@ async function change(tx: Prisma.TransactionClient, s: Session, b: Body) {
     });
   };
   const op = b.op;
+  if (op === "governance") {
+    check("Registry");
+    check("Elections");
+    const info = await governance(
+      tx,
+      tenant,
+      {
+        role: "admin",
+        id: actorId,
+        name: actor,
+        export: allowed(s, "Exports"),
+      },
+      b.change,
+    );
+    if (b.result) {
+      check("Exports");
+      const found = info.history.find((r) => r.id === b.result);
+      ensure(found, "Choose a certified election.");
+      await log("Exported aggregate election results", found.id);
+      return { rows: sheet(found) };
+    }
+    return { governance: info };
+  }
   if (
     op === "security" ||
     op === "enroll" ||
@@ -347,9 +372,9 @@ async function change(tx: Prisma.TransactionClient, s: Session, b: Body) {
       .parse(b);
     ensure(
       !a.rights.some((r) =>
-        ["Member accounts", "Documents", "Exports"].includes(r),
+        ["Member accounts", "Documents", "Exports", "Elections"].includes(r),
       ) || a.rights.includes("Registry"),
-      "Registry permission is required for accounts, exports and documents.",
+      "Registry permission is required for accounts, elections, exports and documents.",
     );
     const data = {
       tenant,
@@ -704,7 +729,9 @@ export async function POST(req: NextRequest) {
         headers: {
           "Content-Type":
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-          "Content-Disposition": 'attachment; filename="family-registry.xlsx"',
+          "Content-Disposition": b.result
+            ? 'attachment; filename="election-results.xlsx"'
+            : 'attachment; filename="family-registry.xlsx"',
           "Cache-Control": "private, no-store",
         },
       });

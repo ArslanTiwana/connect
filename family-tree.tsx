@@ -120,6 +120,7 @@ type Props = {
   account: string;
   onRecord?: (id: string) => void;
   canPrint: boolean;
+  onPrint?: (html: string) => void;
   ur?: boolean;
   mode?: "light" | "dark";
   back?: () => void;
@@ -129,6 +130,7 @@ export function Explorer({
   account,
   onRecord,
   canPrint,
+  onPrint,
   ur = false,
   mode,
   back,
@@ -1017,7 +1019,20 @@ export function Explorer({
               })}
             </svg>
           </div>
-          <button className="tc-primary" onClick={() => window.print()}>
+          <button
+            className="tc-primary"
+            onClick={(event) => {
+              if (!onPrint) return window.print();
+              const sheet =
+                event.currentTarget.parentElement?.querySelector(".tc-sheet");
+              if (sheet) {
+                const c = tokens.colors.light;
+                onPrint(
+                  `<html><head><meta charset="utf-8"><style>body{font-family:sans-serif;color:${c.ink};--surface:${c.surface};--coral:${c.coral}}svg{max-height:80vh}</style></head><body>${sheet.outerHTML}</body></html>`,
+                );
+              }
+            }}
+          >
             <Printer />
             {t("Print or save PDF", "Print ya PDF save karein")}
           </button>

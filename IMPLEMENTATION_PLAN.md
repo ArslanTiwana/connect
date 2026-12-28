@@ -1,7 +1,7 @@
 # TiwanaConnect — Living implementation plan
 
-**Revision:** 0.5 · 28 December 2026  
-**Stage:** Admin foundation and family registry, deployment and owner acceptance.
+**Revision:** 0.8 · 28 December 2026  
+**Stage:** Presidential governance implemented. Owner activation and acceptance pending.
 **Source of truth:** This tracker lives at `IMPLEMENTATION_PLAN.md` in the single Git repository. Update it with each reviewed implementation checkpoint. Product rules remain in the agreed requirements; this document does not silently change them.
 
 ## 1. Baseline and current progress
@@ -14,16 +14,16 @@
 | Figma | Updated by owner | Owner-held Figma design (private link omitted); check each screen against implementation |
 | GitHub | Foundation pushed | `ArslanTiwana/connect`, `main`, foundation commit `248156860a7acbf38584286ef3f34728343118b4`; public by owner choice |
 | Neon PostgreSQL | Development connected | Initial tenant table verified, live API database health passed; migration ledger recorded on Neon via connector; production unchanged |
-| Application code, tests and deployment | First dashboard implemented | Type check, lint, 3 contrast tests, both builds passed. Stable Vercel previews deployed and verified; live health and mobile API connection passed. migration ledger recorded on Neon via connector. |
+| Application code, tests and deployment | Governance checkpoint | See section 12 for scope and checks. |
 
-### Live development previews
+### Live applications
 
-- Mobile Expo web preview: https://tiwanaconnect-mobile.vercel.app
+- Member web app: https://tiwanaconnect-mobile.vercel.app
 - Admin: https://connect-two-chi.vercel.app/admin
 - President: https://connect-two-chi.vercel.app/president
 - API/database health: https://connect-two-chi.vercel.app/api/v1/health — verified `{"status":"ok"}`; mobile connection check passed.
-- Vercel projects `tiwanaconnect-mobile` (`frontend/`) and `connect` (`backend/`) use the same repository and stable Vercel Production domains for **development previews only**. The backend uses a secret `DATABASE_URL` for Neon development only. The mobile build has only the public API endpoint. Node 24 is saved for subsequent builds of both projects.
-- Administrator access is gated by first-owner device approval and sign-in. Use fictional data during acceptance. The member app can authenticate to read its own basic profile. The full member portal and presidential functions are separate work.
+- Vercel projects `tiwanaconnect-mobile` (`frontend/`) and `connect` (`backend/`) use the same repository and stable Vercel Production domains. The backend uses a secret `DATABASE_URL` for Neon development only. The mobile build has only the public API endpoint. Node 24 is saved for subsequent builds of both projects.
+- Administrator access is gated by first-owner device approval and sign-in. Use fictional data during acceptance. The member app supports sign-in, privacy controls, family exploration and elections. The elected president has a separate portal.
 
 ## 2. Architecture decisions
 
@@ -110,8 +110,8 @@ Use vertical slices: schema + migration -> guarded API/services -> admin action 
 |---|---|---|---|
 | 0 | Connect repo and Neon; establish workspace, tokens, UI kit, API contract, baseline migrations/config, local run scripts, CI | Run mobile and web dev apps; API health returns success; test database migration on dedicated dev branch; no secrets committed | Live previews and API health verified; migration ledger recorded on Neon via connector |
 | 1 | Accounts, roles, tenant membership, member records, basic admin; manual account issuance and member home | Admin adds person with no account, links parents, later creates login; member signs in; suspended member denied, record retained | Implemented in part, owner acceptance pending |
-| 2 | Family registry/shajra/relationship finder (priority) | Admin adds and edits people and linked relationships; member explores both tree modes, expands/collapses immediate connections, zooms/pans, centers, quick profile, primary and alternate paths; female masking verified; arrangement toggle starts off | Not started |
-| 3 | Governance and presidential elections | Prepare eligible list, approve candidate eligibility, confidential single vote, turnout, close/certify result, restricted president dashboard and confidential early election workflow | Not started |
+| 2 | Family registry/shajra/relationship finder (priority) | Admin adds and edits people and linked relationships; member explores both tree modes, expands/collapses immediate connections, zooms/pans, centers, quick profile, primary and alternate paths; female masking verified; arrangement toggle starts off | Web verified, native device tests pending |
+| 3 | Governance and presidential elections | Prepare eligible list, approve candidate eligibility, confidential single vote, turnout, close/certify result, restricted president dashboard and confidential early election workflow | Implemented, owner review pending |
 | 4 | Welfare, Zakat, Sadaqah | Submit and verify donation, view fund totals, request assistance, approve/disburse under threshold logic, installment, audit edit, balance safe; recipient privacy | Not started |
 | 5 | Member-led fundraising | Campaign create/approve/publish to allowed audience, contribution submission/organizer acceptance, anonymity, closure and refunds workflow | Not started |
 | 6 | Events and invitations | Multi-function weddings, admin vs personal events, audience selection, invited active accounts, RSVP, change/cancel, reminders and Janazah alerts | Not started |
@@ -144,7 +144,7 @@ Quality gates for every slice: lint/typecheck/build; unit + database integration
 Resolve before implementing the corresponding workflow; configurable values need explicit owner-approved production defaults:
 
 - Exact permitted female identity relationship categories, close-relative/contact rules, predefined request categories, request history vs resolved queue retention, media policy and permission matrix.
-- No-confidence threshold, approved voters' support calculation, zero-candidate/zero-vote handling, interim office transition, confidentiality threat model and certifier permissions.
+- Configure the support threshold per family. Review the ballot privacy boundary in section 12 before conducting a binding election.
 - Presidential approval threshold, how to aggregate installments and avoid splitting to bypass approval; fundraiser pending contribution/closure, payment evidence, proportional refund recording and rounding.
 - Per-function or per-event RSVP, edited-post reapproval, poll settings, opportunity moderation. Exact notifications by category.
 - Manual recovery/backup/restore procedures, operational access, password policy and MVP release devices. Object storage, push delivery and native app distribution provider accounts.
@@ -192,3 +192,12 @@ Resolve before implementing the corresponding workflow; configurable values need
 - Eight-hour sessions use separately prefixed, hashed credentials in existing expiring login storage, with no new migration. Browser sign-in uses a same-origin Vercel rewrite and an HTTP-only cookie on the stable mobile domain. Native sessions use in-memory bearer credentials. Archive, suspension, username or password changes invalidate access. Web preferences persist locally.
 - Verified local Prisma validation, workspace type checking and lint, 15 tests, Next build, Expo export, Chromium browser and PostgreSQL checks with synthetic identities. Covered denied cross-family selection, tampered profile changes, account suspension, profile edits, actual viewer versus preview, stale changes, password rotation, sign-out and existing tree controls.
 - Remaining work includes real-device testing, native secure persistence, professional-network details, requests for deactivation, notification controls and adding later modules to navigation. Full mobile canvas remains web-only. Live acceptance requires an activated owner and issued member credentials. Next feature area is governance and elections.
+
+## 12. Presidential governance checkpoint (0.8, 28 December 2026)
+
+- Admin workflow covers Pakistan-time schedules, voter rolls, eligibility review, aggregate turnout, deferred publication, elders’ tie decisions, unopposed winners, certification, history, Excel and print/PDF. The president has an isolated sign-in and private inbox. Welfare approvals and announcements belong to later phases.
+- No qualified candidate reopens nominations with a new schedule. Zero turnout repeats voting with the same candidates. Every active member may endorse once per term, including members outside the voter roll. Reaching the configured count triggers an early election. Temporary administration takes over on vacancy. A scheduled contest already in progress continues without discarding votes.
+- Voting keeps participation flags separate from candidate totals. The app exposes no individual choice or list of endorsers. Privileged database observers could correlate writes. Independent review remains pending. No numeric threshold has been assumed.
+- Native app now uses secure session storage, persisted theme and language, outline icons, and the shared interactive tree with masked printing. Real-device verification remains open.
+- Checks passed for Prisma validation, type checking, lint, 19 tests, Next build and Expo web/Android/iOS exports. Synthetic local PostgreSQL and Chromium exercises covered duplicate simultaneous votes, eligibility, no turnout, no candidates, a tied ballot, delayed publication, non-voter endorsement, confidential inbox, unopposed handover, vacancy during a contest and portal revocation. Migration 20261228020000_governance applied to the authorized Neon branch only.
+- Owner acceptance starts with browser approval and activation of the first administrator. Configure the supporter count before opening motions. Next milestone is welfare, including the single presidential approval limit and safeguards for installments. Push notifications are tracked separately.

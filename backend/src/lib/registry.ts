@@ -5,6 +5,7 @@ export const rights = [
   "Documents",
   "Exports",
   "Activity log",
+  "Elections",
 ] as const;
 export const relations = [
   "Father",

@@ -1,3 +1,4 @@
+import { governance } from "@/lib/governance";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
@@ -41,6 +42,7 @@ const action = z.discriminatedUnion("op", [
     password: z.string().min(1).max(128),
   }),
   z.object({ op: z.literal("home") }),
+  z.object({ op: z.literal("governance"), change: z.unknown() }),
   z.object({ op: z.literal("logout") }),
   z.object({ op: z.literal("edit"), updated: editVersion, details }),
   z.object({ op: z.literal("privacy"), updated: editVersion, preferences }),
@@ -71,7 +73,7 @@ export async function POST(req: NextRequest) {
   try {
     if (
       req.headers.get("content-type") !== "application/json" ||
-      Number(req.headers.get("content-length")) > 110000
+      Number(req.headers.get("content-length")) > 250000
     )
       throw new Problem("invalid");
     const body = await req.json();
@@ -127,6 +129,23 @@ export async function POST(req: NextRequest) {
         )
           throw new Problem(login ? "unavailable" : "expired", 401);
         const me = p.id;
+        if (a.op === "governance") {
+          try {
+            return {
+              data: {
+                governance: await governance(
+                  tx,
+                  tenant,
+                  { role: "member", id: me, name: p.name },
+                  a.change,
+                ),
+              },
+            };
+          } catch (e) {
+            if (e instanceof InputError) throw new Problem("unavailable", 403);
+            throw e;
+          }
+        }
         let session: string | undefined;
         if (login) session = await issue(tx, me);
         if (a.op === "password") {
@@ -297,7 +316,11 @@ export async function POST(req: NextRequest) {
           session,
         };
       },
-      { isolationLevel: "Serializable", timeout: 12000 },
+      {
+        isolationLevel:
+          a.op === "governance" ? "ReadCommitted" : "Serializable",
+        timeout: 12000,
+      },
     );
     const res = respond({
       ...result.data,
@@ -321,7 +344,7 @@ export async function POST(req: NextRequest) {
       e &&
       typeof e === "object" &&
       "code" in e &&
-      ["P2025", "P2034"].includes(String(e.code))
+      ["P2025", "P2034", "P2002"].includes(String(e.code))
     )
       return respond({ error: "conflict" }, 409);
     return respond({ error: "offline" }, 503);

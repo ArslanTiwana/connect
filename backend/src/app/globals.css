@@ -851,3 +851,24 @@ dialog [role="alert"]:empty {
     border-top: 1px solid var(--rule);
   }
 }
+
+.gov-portal {
+  max-width: 900px;
+  margin: auto;
+  padding: var(--space-lg);
+}
+.gov-dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+  gap: var(--space-md);
+}
+.gov-dates strong {
+  display: block;
+  color: var(--heading);
+}
+.gov-help {
+  padding: var(--space-md) var(--space-lg);
+}
+.gov-portal article p {
+  white-space: pre-wrap;
+}

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import {
   Users,
   LayoutDashboard,
+  Vote,
   Settings,
   ScrollText,
   ShieldCheck,
@@ -34,6 +35,7 @@ import {
   type Controls,
   type Result,
 } from "./ui";
+import { Elections } from "./elections";
 import { Directory, Editor, Details, Tree } from "./registry";
 import { Manage, Events, Security, SettingsForm } from "./management";
 type Start = { setup?: boolean; reference?: string; me?: undefined };
@@ -301,6 +303,7 @@ export default function AdminPage() {
     ["overview", "Overview", LayoutDashboard, true],
     ["registry", "Family registry", Users, registry],
     ["tree", "Registry tree", Network, registry],
+    ["elections", "Elections", Vote, registry && can(data, "Elections")],
     [
       "accounts",
       "Member accounts",
@@ -336,6 +339,8 @@ export default function AdminPage() {
       (["registry", "archives"].includes(tab) ||
         (tab === "accounts" && can(data, "Member accounts"))) ? (
       <Directory {...c} tab={tab} />
+    ) : registry && tab === "elections" && can(data, "Elections") ? (
+      <Elections {...c} />
     ) : registry && tab === "tree" ? (
       <Tree {...c} focus={id} />
     ) : registry &&

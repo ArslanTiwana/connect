@@ -1,3 +1,4 @@
+import type { Governance } from "../../../governance";
 import type { MemberHome, PublicProfile } from "../../../member-profile";
 export function browserSession() {
   return (
@@ -6,7 +7,11 @@ export function browserSession() {
   );
 }
 export class MemberError extends Error {}
-export type Reply = MemberHome & { token?: string; profile?: PublicProfile };
+export type Reply = MemberHome & {
+  governance?: Governance;
+  token?: string;
+  profile?: PublicProfile;
+};
 export async function request(
   body: Record<string, unknown>,
   token = "",

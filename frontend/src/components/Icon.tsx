@@ -1,25 +1,69 @@
-import { Text } from "react-native";
+import {
+  House,
+  Network,
+  ContactRound,
+  Ellipsis,
+  ChevronRight,
+  ChevronLeft,
+  Check,
+  LockKeyhole,
+  Eye,
+  Globe,
+  SunMoon,
+  LogOut,
+  KeyRound,
+  Settings,
+  UserRound,
+  Phone,
+  MapPin,
+  Mail,
+  History,
+  Search,
+  Pencil,
+  ShieldCheck,
+  RefreshCw,
+  UsersRound,
+  BookOpen,
+  AtSign,
+} from "lucide-react-native";
 import type { IconProps } from "./icon-types";
-const marks: Partial<Record<IconProps["name"], string>> = {
-  ChevronLeft: "‹",
-  ChevronRight: "›",
-  Check: "✓",
-  AtSign: "@",
-  Ellipsis: "•••",
-  Settings: "⚙",
-  Network: "⑂",
-  RefreshCw: "↻",
-  House: "⌂",
-  Search: "⌕",
-  Mail: "✉",
-  Pencil: "✎",
-  Phone: "☏",
+const icons = {
+  House,
+  Network,
+  ContactRound,
+  Ellipsis,
+  ChevronRight,
+  ChevronLeft,
+  Check,
+  LockKeyhole,
+  Eye,
+  Globe,
+  SunMoon,
+  LogOut,
+  KeyRound,
+  Settings,
+  UserRound,
+  Phone,
+  MapPin,
+  Mail,
+  History,
+  Search,
+  Pencil,
+  ShieldCheck,
+  RefreshCw,
+  UsersRound,
+  BookOpen,
+  AtSign,
 };
 export default function Icon({ name, color, size = 21 }: IconProps) {
-  const mark = marks[name];
-  return mark ? (
-    <Text accessible={false} style={{ fontSize: size, color }}>
-      {mark}
-    </Text>
-  ) : null;
+  const Glyph = icons[name];
+  return (
+    <Glyph
+      accessible={false}
+      color={color}
+      size={size}
+      strokeWidth={1.85}
+      style={{ flexShrink: 0 }}
+    />
+  );
 }

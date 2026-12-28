@@ -1,25 +1,29 @@
 import type { Prisma } from "@/generated/prisma/client";
 import { hash, random } from "./security";
 import { id } from "./registry";
-// Existing login_windows storage has a primary key and an expiry. Rate-limit
-// keys are hex only. Session keys have a separate prefix and never hold a raw token.
-const prefix = (personId: string) => "member/" + personId + "/";
-const key = (token: string) => prefix(token.split(".")[0]) + hash(token);
+const key = (token: string) =>
+  "member/" + token.split(".")[0] + "/" + hash(token);
 export const duration = 8 * 60 * 60;
 export async function revokeMember(
   tx: Prisma.TransactionClient,
   personId: string,
 ) {
-  await tx.throttle.deleteMany({
-    where: { key: { startsWith: prefix(personId) } },
-  });
+  await tx.memberSession.deleteMany({ where: { personId } });
 }
-export async function issue(tx: Prisma.TransactionClient, personId: string) {
+export async function issue(
+  tx: Prisma.TransactionClient,
+  personId: string,
+  portal = false,
+) {
   const token = personId + "." + random();
-  await tx.throttle.create({
+  await tx.memberSession.deleteMany({
+    where: { expires: { lte: new Date() } },
+  });
+  await tx.memberSession.create({
     data: {
-      key: key(token),
-      count: 1,
+      digest: key(token),
+      personId,
+      portal,
       expires: new Date(Date.now() + duration * 1000),
     },
   });
@@ -29,6 +33,7 @@ export async function identify(
   tx: Prisma.TransactionClient,
   token: string,
   logout: boolean,
+  portal = false,
 ) {
   const [uid, nonce, extra] = token.split(".");
   if (
@@ -37,12 +42,12 @@ export async function identify(
     !/^[a-f0-9]{64}$/.test(nonce)
   )
     return null;
-  const where = { key: key(token) };
+  const where = { digest: key(token), portal, personId: uid };
   if (logout) {
-    await tx.throttle.deleteMany({ where });
+    await tx.memberSession.deleteMany({ where });
     return null;
   }
-  const entry = await tx.throttle.findUnique({ where });
+  const entry = await tx.memberSession.findFirst({ where });
   return entry && entry.expires > new Date()
     ? { uid, expires: entry.expires.getTime() }
     : null;

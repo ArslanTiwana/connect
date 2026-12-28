@@ -8,6 +8,9 @@ datasource db {
 }
 
 model Biradari {
+  threshold  Int             @default(0)
+  elections  Election[]
+  concerns   Concern[]
   people     Person[]
   admins     Administrator[]
   events     Audit[]
@@ -110,12 +113,13 @@ model Connection {
 }
 
 model MemberAccount {
-  tenant   String  @db.Uuid
-  personId String  @id @db.Uuid
-  person   Person  @relation(fields: [tenant, personId], references: [tenant, id], onDelete: Cascade)
+  sessions MemberSession[]
+  tenant   String          @db.Uuid
+  personId String          @id @db.Uuid
+  person   Person          @relation(fields: [tenant, personId], references: [tenant, id], onDelete: Cascade)
   username String
   password String
-  active   Boolean @default(true)
+  active   Boolean         @default(true)
 
   @@unique([tenant, username])
   @@unique([tenant, personId])
@@ -150,4 +154,88 @@ model Audit {
 
   @@index([tenant, at])
   @@map("admin_activity")
+}
+
+model MemberSession {
+  digest   String        @id
+  personId String        @db.Uuid
+  account  MemberAccount @relation(fields: [personId], references: [personId], onDelete: Cascade)
+  expires  DateTime      
+  portal   Boolean       @default(false)
+
+  @@index([personId])
+  @@index([expires])
+  @@map("member_sessions")
+}
+
+model Election {
+  id           String        @id @default(uuid()) @db.Uuid
+  tenant       String        @db.Uuid
+  family       Biradari      @relation(fields: [tenant], references: [id])
+  reason       String
+  created      DateTime      @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)")) 
+  nominate     DateTime?     
+  review       DateTime?     
+  opens        DateTime?     
+  closes       DateTime?     
+  sealed       Boolean       @default(false)
+  winner       String?       @db.Uuid
+  certified    DateTime?     
+  until        DateTime?     
+  decision     String        @default("")
+  cancelled    Boolean       @default(false)
+  candidates   Nomination[]
+  electors     Elector[]
+  endorsements Endorsement[]
+
+  @@index([tenant, created])
+  @@map("elections")
+}
+
+model Nomination {
+  electionId String   @db.Uuid
+  election   Election @relation(fields: [electionId], references: [id], onDelete: Cascade)
+  candidate  String   @db.Uuid
+  name       String
+  intro      String
+  manifesto  String
+  photo      String?
+  status     String   @default("Pending")
+  votes      Int      @default(0)
+
+  @@id([electionId, candidate])
+  @@map("nominations")
+}
+
+model Elector {
+  electionId String   @db.Uuid
+  election   Election @relation(fields: [electionId], references: [id], onDelete: Cascade)
+  personId   String   @db.Uuid
+  voted      Boolean  @default(false)
+
+  @@id([electionId, personId])
+  @@map("electors")
+}
+
+model Endorsement {
+  electionId String   @db.Uuid
+  election   Election @relation(fields: [electionId], references: [id], onDelete: Cascade)
+  personId   String   @db.Uuid
+
+  @@id([electionId, personId])
+  @@map("endorsements")
+}
+
+model Concern {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenant    String   @db.Uuid
+  family    Biradari @relation(fields: [tenant], references: [id])
+  recipient String   @db.Uuid
+  author    String   @db.Uuid
+  anonymous Boolean
+  message   String
+  created   DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)")) 
+
+  @@index([tenant, recipient])
+  @@map("presidential_concerns")
 }

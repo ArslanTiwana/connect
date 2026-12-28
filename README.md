@@ -64,4 +64,12 @@ Link this repository to two separate Vercel projects from the owner-approved acc
 
 The checked-in Vercel config sets install and build commands; keep one repo and lockfile. Configure `DATABASE_URL` as a Vercel Secret on the backend *development preview project only* using the pooled Neon development-branch URL. Prisma's direct URL is only needed for separately authorized migration operations, not this deployment. Set `EXPO_PUBLIC_API_URL` on the mobile preview to the deployed backend HTTPS base URL. Never put credentials in frontend environment variables. Redeploy after changing environment variables. Configure the projects to use the development branch database even if Vercel labels an automatic deployment from main “production”; these are only development preview projects, not a release to family members.
 
-The mobile app still needs native Android and iOS builds and device testing. The president route currently redirects to admin sign-in until governance is available.
+The Expo app includes secure native session storage, preferences and the shared family tree. Test the native binaries on Android and iOS before distribution.
+
+## Elections
+
+Open /admin#elections with Registry and Elections access. Set the required supporters under No confidence. No threshold is assumed. Create an election, set Pakistan times, save and approve the voter list, then verify self-nominations. Administrators decide adulthood. Members use Presidential elections from Home or More. Refresh to see the latest stage. Only turnout is available during voting. Certification publishes aggregate results. Exporting requires Exports access.
+
+The current president uses an active member account at /president, with an isolated session. Access ends when the term does. A vacancy during a scheduled contest preserves its voter list and confirmed ballots.
+
+Ballot choices are never persisted alongside member identities. The app stores participation flags and aggregate candidate counts, which are updated together. This provides application-level confidentiality. A privileged infrastructure operator observing writes could infer choices. Review that risk before a binding vote. Keep HTTP bodies, database statement parameters and personal data out of logs.

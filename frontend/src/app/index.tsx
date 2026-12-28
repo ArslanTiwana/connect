@@ -1,3 +1,5 @@
+import { remember, restore } from "@/lib/credentials";
+import Elections from "@/components/Elections";
 import { useState, useEffectEvent, useEffect, type ReactNode } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
@@ -33,6 +35,7 @@ import {
 
 type Page =
   | "login"
+  | "elections"
   | "help"
   | "failed"
   | "suspended"
@@ -142,6 +145,7 @@ export default function Home() {
     suspended: tr("Account suspended", "Account moattal hai"),
     home: t.welcome + ", " + (me?.name.split(" ")[0] || ""),
     profile: t.profile,
+    elections: tr("Presidential elections", "Sadar ka intikhab"),
     more,
     tree: "Shajra-e-Nasab",
     edit: tr("Edit profile", "Profile badlein"),
@@ -185,6 +189,7 @@ export default function Home() {
     else back();
   }
   function clear() {
+    void remember("");
     setToken("");
     H(undefined);
     setPhoto(undefined);
@@ -209,7 +214,10 @@ export default function Home() {
       family: r.family,
       expires: r.expires,
     });
-    if (r.token) setToken(r.token);
+    if (r.token) {
+      setToken(r.token);
+      void remember(r.token);
+    }
   }
   async function run(body: Record<string, unknown>, done: (r: Reply) => void) {
     if (busy) return;
@@ -283,18 +291,18 @@ export default function Home() {
 
   useEffect(() => {
     let live = true;
-    if (!browserSession()) {
-      const frame = requestAnimationFrame(() => setLoading(false));
-      return () => cancelAnimationFrame(frame);
-    }
-    request({ op: "home" })
-      .then((r) => {
+    restore()
+      .then(async (saved) => {
+        if (!live || (!saved && !browserSession())) return;
+        const r = await request({ op: "home" }, saved || "");
         if (live) {
           update(r);
+          if (saved) setToken(saved);
           go("home", true);
         }
       })
       .catch((e) => {
+        if (live && e.message === "expired") void remember("");
         if (live && e.message !== "expired") E(fallback());
       })
       .finally(() => {
@@ -496,6 +504,7 @@ export default function Home() {
   }
   const profileMenu = (
     <>
+      {menu(titles.elections, "ShieldCheck", () => go("elections"))}
       {menu(t.profile, "UserRound", () => go("profile"))}
       {menu(relatives, "UsersRound", () => go("family"))}
       {menu(privacy, "ShieldCheck", privacyPage)}
@@ -704,6 +713,7 @@ export default function Home() {
                 )}
               </Copy>
             )}
+            {menu(titles.elections, "ShieldCheck", () => go("elections"))}
             {menu(
               preview,
               "Eye",
@@ -716,6 +726,8 @@ export default function Home() {
           </>
         );
       }
+      case "elections":
+        return <Elections token={token} expired={clear} />;
       case "more":
         return profileMenu;
       case "family":

@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   createContext,
   useContext,
@@ -19,20 +20,20 @@ const ThemeContext = createContext<{
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<Mode>("light");
   useEffect(() => {
-    const restore = () => {
-      try {
-        const saved = localStorage.getItem("tc.mode");
+    let active = true;
+    AsyncStorage.getItem("tc.mode")
+      .then((saved) => {
+        if (!active) return;
         if (saved === "light" || saved === "dark") setMode(saved);
-      } catch {}
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
     };
-    const frame = requestAnimationFrame(restore);
-    return () => cancelAnimationFrame(frame);
   }, []);
   function change(value: Mode) {
     setMode(value);
-    try {
-      localStorage.setItem("tc.mode", value);
-    } catch {}
+    void AsyncStorage.setItem("tc.mode", value).catch(() => {});
   }
   return (
     <ThemeContext.Provider

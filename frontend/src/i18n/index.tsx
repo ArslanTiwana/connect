@@ -1,3 +1,4 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   createContext,
   useContext,
@@ -55,20 +56,20 @@ const LanguageContext = createContext<{
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<Language>("en");
   useEffect(() => {
-    const restore = () => {
-      try {
-        const saved = localStorage.getItem("tc.language");
+    let active = true;
+    AsyncStorage.getItem("tc.language")
+      .then((saved) => {
+        if (!active) return;
         if (saved === "en" || saved === "romanUrdu") setLanguage(saved);
-      } catch {}
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
     };
-    const frame = requestAnimationFrame(restore);
-    return () => cancelAnimationFrame(frame);
   }, []);
   function change(value: Language) {
     setLanguage(value);
-    try {
-      localStorage.setItem("tc.language", value);
-    } catch {}
+    void AsyncStorage.setItem("tc.language", value).catch(() => {});
   }
   return (
     <LanguageContext.Provider
