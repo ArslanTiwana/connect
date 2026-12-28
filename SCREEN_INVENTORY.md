@@ -1,6 +1,6 @@
 # Master screen implementation tracker
 
-Design reference: owner-held Figma. IDs match the agreed 345 destination inventory (203 member, 127 admin, 15 president). This public-safe index omits private Figma URLs and sample record values. All are planned: Phase 00 previews are not full production screens. Update route, status and test evidence for each feature.
+Design reference: owner-held Figma. IDs match the agreed 345 destination inventory (203 member, 127 admin, 15 president). This public-safe index omits private Figma URLs and sample record values. See individual implementation states. Owner acceptance is pending. Update route, status and test evidence for each feature.
 
 | ID | Screen / state | Status | Route / tests |
 |---|---|---|---|
@@ -207,45 +207,45 @@ Design reference: owner-held Figma. IDs match the agreed 345 destination invento
 | M201 | Access restricted | Planned | — |
 | M202 | Module unavailable | Planned | — |
 | M203 | Session expired | Planned | — |
-| A001 | Administration | Planned | — |
-| A002 | Verification code | Planned | — |
-| A003 | Overview | Planned | — |
+| A001 | Administration | Implemented | /admin#overview (owner review pending) |
+| A002 | Verification code | Implemented | /admin#overview (owner review pending) |
+| A003 | Overview | Partial | /admin#overview (owner review pending) |
 | A004 | Administration modules | Planned | — |
-| A005 | Family registry | Planned | — |
-| A006 | Khalid Tiwana | Planned | — |
-| A007 | New family member | Planned | — |
-| A008 | Date precision | Planned | — |
-| A009 | Exact date | Planned | — |
-| A010 | Approximate year | Planned | — |
-| A011 | Relationships | Planned | — |
-| A012 | Choose parents | Planned | — |
-| A013 | Search registry | Planned | — |
-| A014 | Marriage history | Planned | — |
-| A015 | Additional marriage | Planned | — |
-| A016 | Child relationship | Planned | — |
-| A017 | Relationship type | Planned | — |
-| A018 | Account optional | Planned | — |
-| A019 | Edit member | Planned | — |
-| A020 | Dialog • Name and photograph | Planned | — |
-| A021 | Life events | Planned | — |
-| A022 | Record death | Planned | — |
-| A023 | Restricted documents | Planned | — |
-| A024 | Add document | Planned | — |
-| A025 | Document preview | Planned | — |
-| A026 | Dialog • Archive this person? | Planned | — |
-| A027 | Archived records | Planned | — |
-| A028 | Registry tree | Planned | — |
-| A029 | Founding ancestors | Planned | — |
-| A030 | Dialog • Export family records | Planned | — |
-| A031 | Member accounts | Planned | — |
-| A032 | Create account | Planned | — |
-| A033 | Member access | Planned | — |
-| A034 | Dialog • Reset password? | Planned | — |
-| A035 | Edit username | Planned | — |
-| A036 | Dialog • Suspend access? | Planned | — |
-| A037 | Dialog • Reactivate account? | Planned | — |
-| A038 | Administrator security | Planned | — |
-| A039 | Verification setup | Planned | — |
+| A005 | Family registry | Implemented | /admin#registry (owner review pending) |
+| A006 | Khalid Tiwana | Implemented | /admin#registry (owner review pending) |
+| A007 | New family member | Implemented | /admin#registry (owner review pending) |
+| A008 | Date precision | Implemented | /admin#registry (owner review pending) |
+| A009 | Exact date | Implemented | /admin#registry (owner review pending) |
+| A010 | Approximate year | Implemented | /admin#registry (owner review pending) |
+| A011 | Relationships | Implemented | /admin#registry (owner review pending) |
+| A012 | Choose parents | Partial | /admin#registry (owner review pending) |
+| A013 | Search registry | Partial | /admin#registry (owner review pending) |
+| A014 | Marriage history | Implemented | /admin#registry (owner review pending) |
+| A015 | Additional marriage | Implemented | /admin#registry (owner review pending) |
+| A016 | Child relationship | Implemented | /admin#registry (owner review pending) |
+| A017 | Relationship type | Implemented | /admin#registry (owner review pending) |
+| A018 | Account optional | Implemented | /admin#registry (owner review pending) |
+| A019 | Edit member | Implemented | /admin#registry (owner review pending) |
+| A020 | Dialog • Name and photograph | Implemented | /admin#registry (owner review pending) |
+| A021 | Life events | Partial | /admin#registry (owner review pending) |
+| A022 | Record death | Implemented | /admin#registry (owner review pending) |
+| A023 | Restricted documents | Implemented | /admin#registry (owner review pending) |
+| A024 | Add document | Implemented | /admin#registry (owner review pending) |
+| A025 | Document preview | Implemented | /admin#registry (owner review pending) |
+| A026 | Dialog • Archive this person? | Implemented | /admin#registry (owner review pending) |
+| A027 | Archived records | Implemented | /admin#registry (owner review pending) |
+| A028 | Registry tree | Partial | /admin#registry (owner review pending) |
+| A029 | Founding ancestors | Implemented | /admin#registry (owner review pending) |
+| A030 | Dialog • Export family records | Implemented | /admin#registry (owner review pending) |
+| A031 | Member accounts | Implemented | /admin#accounts (owner review pending) |
+| A032 | Create account | Implemented | /admin#accounts (owner review pending) |
+| A033 | Member access | Implemented | /admin#accounts (owner review pending) |
+| A034 | Dialog • Reset password? | Implemented | /admin#accounts (owner review pending) |
+| A035 | Edit username | Implemented | /admin#accounts (owner review pending) |
+| A036 | Dialog • Suspend access? | Implemented | /admin#accounts (owner review pending) |
+| A037 | Dialog • Reactivate account? | Implemented | /admin#accounts (owner review pending) |
+| A038 | Administrator security | Implemented | /admin#security (owner review pending) |
+| A039 | Verification setup | Implemented | /admin#security (owner review pending) |
 | A040 | Presidential elections | Planned | — |
 | A041 | Schedule election | Planned | — |
 | A042 | Early election | Planned | — |
@@ -317,22 +317,22 @@ Design reference: owner-held Figma. IDs match the agreed 345 destination invento
 | A108 | Reports and exports | Planned | — |
 | A109 | Financial statements | Planned | — |
 | A110 | Export preview | Planned | — |
-| A111 | Activity log | Planned | — |
-| A112 | Change details | Planned | — |
-| A113 | Super admin | Planned | — |
-| A114 | Administrators | Planned | — |
-| A115 | New administrator | Planned | — |
-| A116 | Module permissions | Planned | — |
-| A117 | Other permissions | Planned | — |
-| A118 | Dialog • Remove administrator? | Planned | — |
-| A119 | Family branding | Planned | — |
-| A120 | Module availability | Planned | — |
-| A121 | Dialog • Disable selected module? | Planned | — |
-| A122 | Default identity policy | Planned | — |
+| A111 | Activity log | Implemented | /admin#activity (owner review pending) |
+| A112 | Change details | Implemented | /admin#activity (owner review pending) |
+| A113 | Super admin | Partial | /admin#admins (owner review pending) |
+| A114 | Administrators | Implemented | /admin#admins (owner review pending) |
+| A115 | New administrator | Implemented | /admin#admins (owner review pending) |
+| A116 | Module permissions | Implemented | /admin#admins (owner review pending) |
+| A117 | Other permissions | Partial | /admin#admins (owner review pending) |
+| A118 | Dialog • Remove administrator? | Partial | /admin#admins (owner review pending) |
+| A119 | Family branding | Implemented | /admin#settings (owner review pending) |
+| A120 | Module availability | Partial | /admin#settings (owner review pending) |
+| A121 | Dialog • Disable selected module? | Implemented | /admin#settings (owner review pending) |
+| A122 | Default identity policy | Implemented | /admin#settings (owner review pending) |
 | A123 | Manual backup | Planned | — |
 | A124 | Backup created | Planned | — |
-| A125 | Restricted actions | Planned | — |
-| A126 | Dialog • Permanently delete? | Planned | — |
+| A125 | Restricted actions | Partial | /admin#archives (owner review pending) |
+| A126 | Dialog • Permanently delete? | Implemented | /admin#archives (owner review pending) |
 | A127 | Complaint identity | Planned | — |
 | P001 | President sign-in | Planned | — |
 | P002 | President dashboard | Planned | — |

@@ -1,0 +1,710 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { Secret } from "otpauth";
+import { getDb } from "@/lib/db";
+import {
+  allowed,
+  code,
+  cookie,
+  cookieOpts,
+  encode,
+  hash,
+  limit,
+  matches,
+  random,
+  session,
+  type Session,
+} from "@/lib/security";
+import {
+  ensure,
+  InputError,
+  username,
+  password,
+  rights,
+  relations,
+  name,
+  person,
+  id,
+  link,
+  validateGraph,
+} from "@/lib/registry";
+import type { Prisma } from "@/generated/prisma/client";
+import { exportSheet } from "@/lib/export";
+export const dynamic = "force-dynamic";
+const json = (body: unknown, status = 200) =>
+  NextResponse.json(body, {
+    status,
+    headers: { "Cache-Control": "private, no-store" },
+  });
+const deny = () => json({ error: "Please sign in again." }, 401);
+const adminFields = {
+  id: true,
+  name: true,
+  username: true,
+  owner: true,
+  rights: true,
+  active: true,
+};
+const fileFields = { id: true, name: true, photo: true, type: true };
+const self = (s: Session) => ({
+  id: s.admin.id,
+  name: s.admin.name,
+  username: s.admin.username,
+  rights: s.admin.rights,
+  owner: s.admin.owner,
+  active: true,
+  mfa: !!s.admin.otp,
+});
+const expires = (minutes: number) => new Date(Date.now() + 60000 * minutes);
+const account = z.object({ username, password });
+function error(e: unknown) {
+  if (e instanceof InputError) return json({ error: e.message }, 400);
+  if (e instanceof z.ZodError)
+    return json(
+      { error: e.issues[0].path.join(" ") + " — " + e.issues[0].message },
+      400,
+    );
+  const k = (e as { code?: string })?.code;
+  if (k === "P2002")
+    return json({ error: "This username is already in use." }, 409);
+  if (k === "P2034" || k === "P2025")
+    return json({ error: "This record has changed. Refresh and retry." }, 409);
+  return json(
+    { error: "Unable to complete this request. Please try again." },
+    503,
+  );
+}
+export async function GET(req: NextRequest) {
+  try {
+    const db = getDb(),
+      s = await session(req);
+    if (!s) {
+      const setup = !(await db.administrator.count({
+        where: { family: { slug: "tiwana" }, owner: true },
+      }));
+      const setupId = req.cookies.get("tc_pair")?.value;
+      return json({
+        setup,
+        reference: setup && setupId ? hash(setupId) : null,
+      });
+    }
+    const { tenant, owner, family } = s.admin,
+      registry = allowed(s, "Registry"),
+      accounts = allowed(s, "Member accounts");
+    const file = req.nextUrl.searchParams.get("file");
+    if (file) {
+      ensure(registry, "Registry permission required.");
+      const item = await db.attachment.findFirst({
+        where: {
+          tenant,
+          id: id.parse(file),
+          ...(!allowed(s, "Documents") ? { photo: true } : {}),
+        },
+      });
+      ensure(item, "File unavailable.");
+      return new Response(new Uint8Array(item.data), {
+        headers: {
+          "Content-Type": item.type,
+          "Content-Disposition":
+            'inline; filename="record.' + item.type.split("/")[1] + '"',
+          "Cache-Control": "private, no-store",
+          "X-Content-Type-Options": "nosniff",
+          "Content-Security-Policy": "default-src 'none'; sandbox",
+        },
+      });
+    }
+    const [people, links, admins, events] = await db.$transaction([
+      db.person.findMany({
+        where: { tenant, ...(!registry ? { id: { in: [] } } : {}) },
+        omit: { tenant: true },
+        orderBy: [{ name: "asc" }, { id: "asc" }],
+        include: {
+          account: accounts
+            ? { select: { username: true, active: true } }
+            : false,
+          files: {
+            where: allowed(s, "Documents") ? {} : { photo: true },
+            select: fileFields,
+          },
+        },
+      }),
+      db.connection.findMany({
+        where: { tenant, ...(!registry ? { id: { in: [] } } : {}) },
+        omit: { tenant: true, id: true },
+      }),
+      db.administrator.findMany({
+        where: { tenant, ...(!owner ? { id: s.adminId } : {}) },
+        select: adminFields,
+        orderBy: { name: "asc" },
+      }),
+      db.audit.findMany({
+        where: {
+          tenant,
+          ...(!allowed(s, "Activity log") ? { actorId: s.adminId } : {}),
+        },
+        orderBy: { at: "desc" },
+        take: 300,
+        omit: { tenant: true, actorId: true },
+      }),
+    ]);
+    return json({
+      me: self(s),
+      family: {
+        name: family.name,
+        logo: family.logo,
+        policy: owner ? family.policy : [],
+        disabled: family.disabled,
+      },
+      people,
+      links,
+      admins,
+      events,
+    });
+  } catch (e) {
+    return error(e);
+  }
+}
+type Body = Record<string, unknown>;
+async function auth(req: NextRequest, b: Body) {
+  const db = getDb(),
+    f = await db.biradari.findUniqueOrThrow({ where: { slug: "tiwana" } }),
+    tenant = f.id;
+  await limit(req, "admin", 24);
+  if (b.op === "pair") {
+    ensure(
+      !(await db.administrator.count({ where: { tenant, owner: true } })),
+      "Setup has already been completed.",
+    );
+    const nonce = random(),
+      res = json({ reference: hash(nonce) });
+    res.cookies.set("tc_pair", nonce, { ...cookieOpts, maxAge: 86400 });
+    return res;
+  }
+  const login = username.parse(b.username),
+    pass = z.string().min(1).max(128).parse(b.password);
+  let admin = await db.administrator.findUnique({
+    where: { tenant_username: { tenant, username: login } },
+  });
+  if (b.op === "setup") {
+    const nonce = req.cookies.get("tc_pair")?.value;
+    ensure(
+      nonce &&
+        f.setupHash === hash(nonce) &&
+        f.setupUntil &&
+        f.setupUntil > new Date(),
+      "This browser has not been approved yet. Check the setup reference.",
+    );
+    const digest = await encode(password.parse(pass));
+    admin = await db.$transaction(async (tx) => {
+      await tx.biradari.update({
+        where: {
+          id: tenant,
+          setupHash: hash(nonce),
+          setupUntil: { gt: new Date() },
+        },
+        data: { setupHash: null, setupUntil: null },
+      });
+      ensure(
+        !(await tx.administrator.count({ where: { tenant, owner: true } })),
+        "Setup complete.",
+      );
+      return tx.administrator.create({
+        data: {
+          tenant,
+          name: name.parse(b.name),
+          username: login,
+          password: digest,
+          owner: true,
+          rights: [...rights],
+        },
+      });
+    });
+  } else {
+    const valid = await matches(pass, admin?.password);
+    ensure(
+      valid && admin?.active,
+      "Check your username and password or contact the super admin.",
+    );
+    if (admin.otp && !b.code) return json({ challenge: true });
+  }
+  const token = random(),
+    digest = hash(token);
+  await db.$transaction(async (tx) => {
+    const step = admin.otp
+      ? code(admin.otp, z.string().parse(b.code), admin.lastStep)
+      : null;
+    await tx.administrator.update({
+      where: {
+        id: admin.id,
+        active: true,
+        password: admin.password,
+        otp: admin.otp,
+        lastStep: admin.lastStep,
+      },
+      data: { lastStep: step },
+    });
+    await tx.adminSession.deleteMany({
+      where: { expires: { lt: new Date() } },
+    });
+    await tx.adminSession.create({
+      data: { digest, adminId: admin.id, expires: expires(480) },
+    });
+    await tx.audit.create({
+      data: {
+        tenant,
+        actor: admin.username,
+        actorId: admin.id,
+        event: b.op === "setup" ? "Super admin activated" : "Signed in",
+        subject: admin.username,
+        fields: [],
+      },
+    });
+  });
+  const res = json({ ok: true });
+  res.cookies.set(cookie, token, { ...cookieOpts, maxAge: 28800 });
+  res.cookies.delete("tc_pair");
+  return res;
+}
+async function change(tx: Prisma.TransactionClient, s: Session, b: Body) {
+  const { tenant, owner, username: actor } = s.admin,
+    actorId = s.adminId;
+  const check = (r: string) =>
+    ensure(allowed(s, r), "This action requires " + r + " permission.");
+  const log = async (event: string, subject: string, fields: string[] = []) => {
+    await tx.audit.create({
+      data: { tenant, actor, actorId, event, subject, fields },
+    });
+  };
+  const op = b.op;
+  if (
+    op === "security" ||
+    op === "enroll" ||
+    op === "verify" ||
+    op === "disableOtp"
+  ) {
+    if (op !== "verify")
+      ensure(
+        await matches(z.string().max(128).parse(b.current), s.admin.password),
+        "Check your current password.",
+      );
+    if (op === "enroll") {
+      ensure(!s.admin.otp, "Two-factor authentication is already enabled.");
+      const secret = new Secret({ size: 20 }).base32;
+      await tx.adminSession.update({
+        where: { digest: s.digest },
+        data: { pendingOtp: secret },
+      });
+      return { secret };
+    }
+    if (op === "verify") {
+      ensure(s.pendingOtp && !s.admin.otp, "Start setup again.");
+      const lastStep = code(s.pendingOtp, z.string().parse(b.code), null);
+      await tx.administrator.update({
+        where: { id: actorId, otp: null },
+        data: { otp: s.pendingOtp, lastStep },
+      });
+      await tx.adminSession.update({
+        where: { digest: s.digest },
+        data: { pendingOtp: null },
+      });
+    } else if (op === "disableOtp") {
+      ensure(s.admin.otp, "Two-factor authentication is already off.");
+      code(s.admin.otp, z.string().parse(b.code), s.admin.lastStep);
+      await tx.administrator.update({
+        where: { id: actorId },
+        data: { otp: null, lastStep: null },
+      });
+    } else
+      await tx.administrator.update({
+        where: { id: actorId },
+        data: { password: await encode(password.parse(b.password)) },
+      });
+    await tx.adminSession.deleteMany({
+      where: { adminId: actorId, digest: { not: s.digest } },
+    });
+    await log(
+      op === "security"
+        ? "Changed password"
+        : op === "verify"
+          ? "Enabled two-factor authentication"
+          : "Disabled two-factor authentication",
+      actor,
+    );
+    return {};
+  }
+  if (op === "admin") {
+    ensure(owner, "Only the super admin can manage administrators.");
+    const a = z
+      .object({
+        id: id.optional(),
+        name,
+        username,
+        active: z.boolean(),
+        rights: z.array(z.enum(rights)),
+        password: z.string().max(128),
+      })
+      .parse(b);
+    ensure(
+      !a.rights.some((r) =>
+        ["Member accounts", "Documents", "Exports"].includes(r),
+      ) || a.rights.includes("Registry"),
+      "Registry permission is required for accounts, exports and documents.",
+    );
+    const data = {
+      tenant,
+      name: a.name,
+      username: a.username,
+      rights: a.rights,
+      active: a.active,
+    };
+    if (a.id) {
+      await tx.administrator.update({
+        where: { id: a.id, tenant, owner: false },
+        data: {
+          ...data,
+          ...(a.password
+            ? { password: await encode(password.parse(a.password)) }
+            : {}),
+        },
+      });
+      await tx.adminSession.deleteMany({ where: { adminId: a.id } });
+    } else
+      await tx.administrator.create({
+        data: { ...data, password: await encode(password.parse(a.password)) },
+      });
+    await log(
+      a.id ? "Updated administrator" : "Created administrator",
+      a.username,
+      [a.active ? "Active" : "Disabled", ...a.rights],
+    );
+    return {};
+  }
+  if (op === "settings") {
+    ensure(owner, "Only the super admin can change settings.");
+    const data = z
+      .object({
+        name,
+        policy: z.array(z.enum(relations)),
+        disabled: z.array(z.enum(rights)),
+        logo: z
+          .string()
+          .max(200000)
+          .regex(/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/)
+          .nullable(),
+      })
+      .parse(b);
+    await tx.biradari.update({ where: { id: tenant }, data });
+    await log("Updated family settings", data.name, [
+      "Branding",
+      "Privacy",
+      "Modules",
+    ]);
+    return {};
+  }
+  check("Registry");
+  if (op === "export") {
+    check("Exports");
+    const ids = z.array(id).max(5000).parse(b.ids);
+    const rows = await tx.person.findMany({
+      where: { tenant, id: { in: ids } },
+      orderBy: { name: "asc" },
+      select: {
+        id: true,
+        name: true,
+        gender: true,
+        visible: true,
+        deceased: true,
+        born: true,
+        died: true,
+        founder: true,
+        archived: true,
+      },
+    });
+    const safe = rows.map((p, i) =>
+      p.gender === "Female" && !p.visible
+        ? [String(i + 1), "Restricted member", "", "", "", "", ""]
+        : [
+            String(i + 1),
+            p.name,
+            p.gender,
+            p.born,
+            p.died,
+            p.deceased ? "Deceased" : "Living",
+            p.archived ? "Archived" : p.founder ? "Founder" : "Member",
+          ],
+    );
+    await log("Exported registry", String(safe.length) + " records", [
+      b.format === "xlsx" ? "Excel" : "Print / PDF",
+    ]);
+    return {
+      rows: [
+        ["No.", "Member", "Gender", "Birth", "Death", "Status", "Record"],
+        ...safe,
+      ],
+    };
+  }
+  if (op === "save") {
+    const p = person.parse(b.profile),
+      personId = b.id ? id.parse(b.id) : crypto.randomUUID();
+    if (!p.deceased) p.died = "";
+    if (p.gender === "Male") {
+      p.visible = false;
+      p.extra = [];
+    }
+    const rows = await tx.person.findMany({
+      where: { tenant },
+      select: {
+        id: true,
+        gender: true,
+        born: true,
+        died: true,
+        archived: true,
+        updated: true,
+      },
+    });
+    const old = rows.find((r) => r.id === personId);
+    if (b.id)
+      ensure(
+        old && !old.archived && old.updated.toISOString() === b.updated,
+        "This record changed. Reload before saving.",
+      );
+    const incoming = z
+      .array(link)
+      .max(1000)
+      .parse(b.links)
+      .map((l) => ({
+        ...l,
+        source: l.source === "self" ? personId : l.source,
+        target: l.target === "self" ? personId : l.target,
+      }));
+    const original = await tx.connection.findMany({ where: { tenant } });
+    const involved = (l: { source: string; target: string }) =>
+      l.source === personId || l.target === personId;
+    const frozen = original.filter(
+      (l) =>
+        involved(l) &&
+        rows.find((r) => r.id === (l.source === personId ? l.target : l.source))
+          ?.archived,
+    );
+    const active = new Set(rows.filter((r) => !r.archived).map((r) => r.id));
+    for (const l of incoming)
+      ensure(
+        involved(l) && active.has(l.source === personId ? l.target : l.source),
+        "Choose an active relative.",
+      );
+    for (const v of [
+      ...p.extra,
+      ...Object.values(p.contact).flatMap((c) => c.selected),
+    ])
+      ensure(
+        rows.some((r) => r.id === v) && v !== personId,
+        "Check selected relatives.",
+      );
+    const graph = [
+      ...original.filter((l) => !involved(l)),
+      ...frozen,
+      ...incoming,
+    ];
+    validateGraph(
+      [...rows.filter((r) => r.id !== personId), { ...p, id: personId }],
+      graph.map((l) => link.parse(l)),
+    );
+    const accountData = b.account ? account.parse(b.account) : null;
+    if (accountData) check("Member accounts");
+    if (old)
+      await tx.person.update({ where: { id: personId, tenant }, data: p });
+    else await tx.person.create({ data: { id: personId, tenant, ...p } });
+    const changed = original.filter((l) => involved(l) && !frozen.includes(l));
+    await tx.connection.deleteMany({
+      where: { tenant, id: { in: changed.map((l) => l.id) } },
+    });
+    if (incoming.length)
+      await tx.connection.createMany({
+        data: incoming.map((l) => ({ ...l, tenant })),
+      });
+    const related = [...changed, ...incoming]
+      .flatMap((l) => [l.source, l.target])
+      .filter((x) => x !== personId);
+    if (related.length)
+      await tx.person.updateMany({
+        where: { tenant, id: { in: related } },
+        data: { updated: new Date() },
+      });
+    if (accountData)
+      await tx.memberAccount.create({
+        data: {
+          tenant,
+          personId,
+          username: accountData.username,
+          password: await encode(accountData.password),
+        },
+      });
+    await log(old ? "Edited member" : "Added member", personId, [
+      String(incoming.length) + " links",
+      ...(accountData ? ["Account created"] : []),
+    ]);
+    return { id: personId };
+  }
+  const personId = id.parse(b.id);
+  const p = await tx.person.findFirstOrThrow({
+    where: { tenant, id: personId },
+  });
+  if (op === "archive" || op === "restore") {
+    await tx.person.update({
+      where: { tenant, id: personId },
+      data: { archived: op === "archive" },
+    });
+    await log(
+      op === "archive" ? "Archived member" : "Restored member",
+      personId,
+    );
+  } else if (op === "delete") {
+    ensure(
+      owner && p.archived && b.confirm === p.name,
+      "Only the super admin may delete a confirmed archived record.",
+    );
+    const refs = await tx.person.findMany({ where: { tenant } });
+    for (const r of refs) {
+      const c = person.shape.contact.parse(r.contact);
+      if (
+        r.extra.includes(personId) ||
+        Object.values(c).some((x) => x.selected.includes(personId))
+      ) {
+        for (const value of Object.values(c))
+          value.selected = value.selected.filter((x) => x !== personId);
+        await tx.person.update({
+          where: { id: r.id, tenant },
+          data: { extra: r.extra.filter((x) => x !== personId), contact: c },
+        });
+      }
+    }
+    await tx.person.delete({ where: { tenant, id: personId, archived: true } });
+    await log("Permanently deleted member", personId);
+  } else if (op === "account") {
+    check("Member accounts");
+    ensure(!p.archived, "Restore this record first.");
+    const u = username.parse(b.username),
+      active = z.boolean().parse(b.active);
+    const existing = await tx.memberAccount.findUnique({ where: { personId } });
+    if (!existing)
+      await tx.memberAccount.create({
+        data: {
+          tenant,
+          personId,
+          username: u,
+          active,
+          password: await encode(password.parse(b.password)),
+        },
+      });
+    else
+      await tx.memberAccount.update({
+        where: { tenant, personId },
+        data: {
+          username: u,
+          active,
+          ...(b.password
+            ? { password: await encode(password.parse(b.password)) }
+            : {}),
+        },
+      });
+    await log(
+      !existing ? "Created member account" : "Updated member account",
+      personId,
+      [
+        active ? "Active" : "Suspended",
+        ...(b.password ? ["Password set"] : []),
+      ],
+    );
+  } else if (op === "file") {
+    ensure(!p.archived, "Restore this record first.");
+    const photo = z.boolean().parse(b.photo);
+    if (!photo) check("Documents");
+    const data = Buffer.from(z.string().max(3000000).parse(b.data), "base64");
+    const type = data
+      .subarray(0, 8)
+      .toString("hex")
+      .startsWith("89504e470d0a1a0a")
+      ? "image/png"
+      : data[0] === 255 && data[1] === 216 && data[2] === 255
+        ? "image/jpeg"
+        : data.subarray(0, 5).toString() === "%PDF-"
+          ? "application/pdf"
+          : "";
+    ensure(
+      data.length <= 2097152 && type && (!photo || type !== "application/pdf"),
+      "Choose a valid JPEG, PNG or permitted PDF up to 2 MB.",
+    );
+    if (photo)
+      await tx.attachment.deleteMany({
+        where: { tenant, personId, photo: true },
+      });
+    await tx.attachment.create({
+      data: { tenant, personId, name: name.parse(b.name), data, photo, type },
+    });
+    await log(photo ? "Updated photograph" : "Attached document", personId);
+  } else if (op === "removeFile") {
+    const file = await tx.attachment.findFirstOrThrow({
+      where: { tenant, personId, id: id.parse(b.file) },
+    });
+    if (!file.photo) check("Documents");
+    await tx.attachment.delete({ where: { id: file.id, tenant } });
+    await log("Removed attachment", personId);
+  } else throw new InputError("Unknown action.");
+  return {};
+}
+export async function POST(req: NextRequest) {
+  try {
+    ensure(
+      req.headers.get("origin") ===
+        (process.env.VERCEL ? "https://" : new URL(req.url).protocol + "//") +
+          req.headers.get("host"),
+      "Invalid request origin.",
+    );
+    ensure(
+      req.headers.get("content-type") === "application/json" &&
+        Number(req.headers.get("content-length")) < 3600000,
+      "Invalid request format or size.",
+    );
+    const b: Body = await req.json();
+    if (["login", "setup", "pair"].includes(String(b.op)))
+      return await auth(req, b);
+    const s = await session(req);
+    if (!s) return deny();
+    const db = getDb();
+    if (b.op === "logout") {
+      await db.adminSession.deleteMany({ where: { digest: s.digest } });
+      const res = json({ ok: true });
+      res.cookies.delete(cookie);
+      return res;
+    }
+    if (["security", "enroll", "verify", "disableOtp"].includes(String(b.op)))
+      await limit(req, "security", 15);
+    const result = await db.$transaction(
+      async (tx) => {
+        await tx.$queryRaw`SELECT id FROM biradaris WHERE id=${s.admin.tenant}::uuid FOR UPDATE`;
+        const live = await tx.adminSession.findUnique({
+          where: { digest: s.digest },
+          include: { admin: { include: { family: true } } },
+        });
+        ensure(
+          live && live.admin.active && live.expires > new Date(),
+          "Sign in again.",
+        );
+        return change(tx, live, b);
+      },
+      { timeout: 12000, isolationLevel: "Serializable" },
+    );
+    if ("rows" in result && result.rows && b.format === "xlsx")
+      return new Response(new Uint8Array(exportSheet(result.rows)), {
+        headers: {
+          "Content-Type":
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "Content-Disposition": 'attachment; filename="family-registry.xlsx"',
+          "Cache-Control": "private, no-store",
+        },
+      });
+    return json(result);
+  } catch (e) {
+    return error(e);
+  }
+}

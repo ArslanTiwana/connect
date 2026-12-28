@@ -1,10 +1,17 @@
 # TiwanaConnect
 
-Private-access family management software. The source repository is public by owner choice; the application and member data are not public. Phase 00 is a development foundation; sign-in, authenticated administration, genealogy and all other modules are still to be implemented.
+Private-access family management software. The source repository is public by owner choice; the application and member data are not public. The web application serves administrator sign-in and the family registry at /admin. Member sign-in provides read-only access to the account holder’s basic profile. See IMPLEMENTATION_PLAN.md for coverage.
 
-## Development workflow
+## First super administrator
 
-ChatGPT-first development with GitHub-hosted source and Vercel development previews, with optional local Codex handoff. Commit or deploy only with owner approval. No production data or deployment authorized yet. The local setup below is optional.
+Choose Request device approval at /admin. The displayed reference is the digest of a random, HTTP-only browser cookie. Verify the request through the family owner, then use the authorized database console on the correct branch to set the single-use reference. Never accept an unverified reference or share a password. Substitute the 64-character lowercase hex digest for REFERENCE.
+
+```sql
+UPDATE biradaris SET "setupHash"='REFERENCE', "setupUntil"=now()+interval '1 hour'
+WHERE slug='tiwana' AND NOT EXISTS (SELECT 1 FROM administrators WHERE tenant=biradaris.id AND owner);
+```
+
+The owner completes setup in the same browser. The first account consumes the grant. Grant Registry access only to trusted record keepers. It includes private source names, photographs and contact information. Use synthetic records for owner acceptance. The signed-in admin session expires in eight hours. Configure MFA from My security.
 
 ## Local setup with Codex in VS Code
 
@@ -12,14 +19,7 @@ ChatGPT-first development with GitHub-hosted source and Vercel development previ
 2. Clone your repository locally and extract the contents of the starter ZIP into the repository root (the folder containing .git). Do not extract into an additional nested folder. Open that root in VS Code. Keep Codex in the local workspace. Review all diffs and push manually unless explicitly authorizing Codex to push.
 3. In the VS Code terminal at the root, run `npm ci`. The single lockfile and npm workspaces install both apps. Run the project checks listed below.
 4. Create `backend/.env` from `backend/.env.example` on your laptop. In the Neon Console choose the existing **Connect project**, **development** branch and **neondb** database, and copy the pooled URL as DATABASE_URL and direct URL as DIRECT_URL. Never place the actual values in a prompt or Git. Do not use production credentials.
-5. IMPORTANT: The initial SQL migration (20261228000000_foundation) was applied to the development branch through the authorized Neon connector because the initial cloud execution environment could not resolve Neon's direct hostname. The biradaris table was verified on development; production was verified empty. The Prisma migration ledger has NOT been initialized. Confirm both URLs point to development. Have Codex inspect the branch schema via read-only Prisma commands and compare with the SQL; do not print URLs or row contents. Once the schema is confirmed and only on this existing development branch, record the already-applied migration using:
-
-   ```sh
-   npm exec --workspace backend -- prisma migrate resolve --applied 20261228000000_foundation
-   npm exec --workspace backend -- prisma migrate status
-   ```
-
-   Do not run resolve on an empty database. For a new empty development database, use `npm run db:migrate:deploy` instead. Never reset production or perform a destructive migration to clear drift. See https://www.prisma.io/docs/orm/v7/prisma-migrate/workflows/baselining
+5. The existing Neon development branch has both migrations and matching ledger entries. Check Prisma migration status before changes. On a fresh isolated database use `npm run db:migrate:deploy`. Never reset a database to clear drift.
 6. Set `frontend/.env` using its .env.example. For Android/iOS on a physical phone, use your laptop's LAN address (for example http://192.168.1.100:3000) and a trusted network; for web preview, use http://localhost:3000.
 7. Start separate VS Code terminal tabs:
    ```sh
@@ -41,7 +41,6 @@ npm run build
 npm run build:mobile:web
 ```
 
-The code contains no real genealogy data or authentication yet. The portal previews disclose that limitation. Never make sensitive data accessible through unprotected preview routes. UI language and appearance switches are in-memory during Phase 00; persisted preferences and real login belong to Phase 01.
 
 ## Project references
 
@@ -65,4 +64,4 @@ Link this repository to two separate Vercel projects from the owner-approved acc
 
 The checked-in Vercel config sets install and build commands; keep one repo and lockfile. Configure `DATABASE_URL` as a Vercel Secret on the backend *development preview project only* using the pooled Neon development-branch URL. Prisma's direct URL is only needed for separately authorized migration operations, not this deployment. Set `EXPO_PUBLIC_API_URL` on the mobile preview to the deployed backend HTTPS base URL. Never put credentials in frontend environment variables. Redeploy after changing environment variables. Configure the projects to use the development branch database even if Vercel labels an automatic deployment from main “production”; these are only development preview projects, not a release to family members.
 
-The two initial web previews show a development shell and actual API health status only. No real sign-in, private family records, uploads or governance actions are present. The native app still needs Android/iOS builds and device testing.
+The mobile app still needs native Android and iOS builds and device testing. The president route currently redirects to admin sign-in until governance is available.

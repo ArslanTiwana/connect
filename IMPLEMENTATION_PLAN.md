@@ -1,7 +1,7 @@
 # TiwanaConnect — Living implementation plan
 
-**Revision:** 0.4 · 28 December 2026  
-**Stage:** Phase 00 live development previews; Prisma migration ledger reconciliation pending  
+**Revision:** 0.5 · 28 December 2026  
+**Stage:** Admin foundation and family registry, deployment and owner acceptance.
 **Source of truth:** This tracker lives at `IMPLEMENTATION_PLAN.md` in the single Git repository. Update it with each reviewed implementation checkpoint. Product rules remain in the agreed requirements; this document does not silently change them.
 
 ## 1. Baseline and current progress
@@ -13,8 +13,8 @@
 | Screen inventory | Draft complete | TiwanaConnect-Master-Inventory.md: 203 member, 127 admin, 15 president destinations, including states |
 | Figma | Updated by owner | Owner-held Figma design (private link omitted); check each screen against implementation |
 | GitHub | Foundation pushed | `ArslanTiwana/connect`, `main`, foundation commit `248156860a7acbf38584286ef3f34728343118b4`; public by owner choice |
-| Neon PostgreSQL | Development connected | Initial tenant table verified, live API database health passed; migration ledger reconciliation pending; production unchanged |
-| Application code, tests and deployment | Phase 00 live | Type check, lint, 3 contrast tests, both builds passed. Stable Vercel previews deployed and verified; live health and mobile API connection passed. Prisma migration ledger reconciliation pending. |
+| Neon PostgreSQL | Development connected | Initial tenant table verified, live API database health passed; migration ledger recorded on Neon via connector; production unchanged |
+| Application code, tests and deployment | First dashboard implemented | Type check, lint, 3 contrast tests, both builds passed. Stable Vercel previews deployed and verified; live health and mobile API connection passed. migration ledger recorded on Neon via connector. |
 
 ### Live development previews
 
@@ -23,7 +23,7 @@
 - President: https://connect-two-chi.vercel.app/president
 - API/database health: https://connect-two-chi.vercel.app/api/v1/health — verified `{"status":"ok"}`; mobile connection check passed.
 - Vercel projects `tiwanaconnect-mobile` (`frontend/`) and `connect` (`backend/`) use the same repository and stable Vercel Production domains for **development previews only**. The backend uses a secret `DATABASE_URL` for Neon development only. The mobile build has only the public API endpoint. Node 24 is saved for subsequent builds of both projects.
-- These are public foundation shells, not authenticated family deployments; no real family information, accounts or transactions are exposed. No production database connection or migration is authorized. Do not onboard real family data until access controls and privacy gates pass.
+- Administrator access is gated by first-owner device approval and sign-in. Use fictional data during acceptance. The member app can authenticate to read its own basic profile. The full member portal and presidential functions are separate work.
 
 ## 2. Architecture decisions
 
@@ -108,8 +108,8 @@ Use vertical slices: schema + migration -> guarded API/services -> admin action 
 
 | Phase | Scope | Demonstration / exit gate | Status |
 |---|---|---|---|
-| 0 | Connect repo and Neon; establish workspace, tokens, UI kit, API contract, baseline migrations/config, local run scripts, CI | Run mobile and web dev apps; API health returns success; test database migration on dedicated dev branch; no secrets committed | Live previews and API health verified; Prisma migration ledger reconciliation pending |
-| 1 | Accounts, roles, tenant membership, member records, basic admin; manual account issuance and member home | Admin adds person with no account, links parents, later creates login; member signs in; suspended member denied, record retained | Not started |
+| 0 | Connect repo and Neon; establish workspace, tokens, UI kit, API contract, baseline migrations/config, local run scripts, CI | Run mobile and web dev apps; API health returns success; test database migration on dedicated dev branch; no secrets committed | Live previews and API health verified; migration ledger recorded on Neon via connector |
+| 1 | Accounts, roles, tenant membership, member records, basic admin; manual account issuance and member home | Admin adds person with no account, links parents, later creates login; member signs in; suspended member denied, record retained | Implemented in part, owner acceptance pending |
 | 2 | Family registry/shajra/relationship finder (priority) | Admin adds and edits people and linked relationships; member explores both tree modes, expands/collapses immediate connections, zooms/pans, centers, quick profile, primary and alternate paths; female masking verified; arrangement toggle starts off | Not started |
 | 3 | Governance and presidential elections | Prepare eligible list, approve candidate eligibility, confidential single vote, turnout, close/certify result, restricted president dashboard and confidential early election workflow | Not started |
 | 4 | Welfare, Zakat, Sadaqah | Submit and verify donation, view fund totals, request assistance, approve/disburse under threshold logic, installment, audit edit, balance safe; recipient privacy | Not started |
@@ -131,12 +131,12 @@ Quality gates for every slice: lint/typecheck/build; unit + database integration
 ## 5. First setup checklist
 
 - [x] Next.js + Expo, owner explicitly chose public visibility. Keep all private data and secrets outside Git. ChatGPT-first; owner authorized initial commit and Vercel previews; local Codex handoff optional.
-- [ ] Neon connected, dedicated development branch created. Configure local ignored environment; only development. Initial SQL applied via connector because direct DNS was unavailable. Verify schema and record migration history via Prisma migrate resolve (see README); production unchanged.
+- [x] Dedicated branch verified. Baseline checked against SQL. Registry DDL and migration history applied transactionally to that branch.
 - [x] Create repo root files, frontend/ and backend/ workspace, stable version lock, lint/typecheck, local run scripts, CI. Commit only example environment variable names.
 - [ ] Set pooled `DATABASE_URL` for backend application traffic and direct `DIRECT_URL` for migration CLI in server-only environment; validate target and connection without printing secrets. Configure Prisma for pinned version. Separate production runtime/migration roles where practical.
 - [ ] Confirm object-storage and push provider later; use local/test implementations for initial slice without public data. Use only public API base URL in mobile env. No DB password, service keys or signing secret shipped to mobile.
 - [ ] Extract canonical tokens and establish UI primitives from updated Figma; verify light and dark appearance on both apps; establish mobile language dictionaries.
-- [ ] Initial tenant migration generated and SQL applied only on development. Resolve migration history using Prisma CLI from an authorized environment; deployed API health has passed. No fictional or real persons/accounts seeded yet; those are Phase 01.
+- [x] Two matching migration checksums recorded. No live accounts or family records seeded.
 - [ ] First acceptance demo: admin creates real development records and issues login, mobile signs in and loads linked family data. Review, then proceed to full tree.
 
 ## 6. Deferred policy choices (do not invent silently)
@@ -167,3 +167,11 @@ Resolve before implementing the corresponding workflow; configurable values need
 | 0.3 | 2026-12-28 | Owner chose ChatGPT-first, authorized initial push and Vercel development previews. Added deployment config; deployment confirmation and migration ledger pending. |
 
 | 0.4 | 2026-12-28 | Owner approved stable Vercel domains with Neon development only. Both projects deployed successfully; admin, president and mobile pages rendered, database health and mobile API connection passed. Production Neon unchanged. Migration ledger reconciliation still pending. |
+
+## 9. Admin and registry checkpoint (0.5)
+
+- Next.js dashboard, one-time first owner pairing, session cookies, optional authenticator, administrator permissions, module controls, branding, default identity settings and activity log.
+- A005 registry redesigned as a searchable paginated table with branch and status filters, dedicated creation and editing forms, dates, family links, historical marriages, restricted documents, archive and restore, account management, privacy-filtered Excel and print-to-PDF. Admin tree includes center, local expand, zoom and optional horizontal arrangement.
+- Registry permission grants access to source records. Documents and exports require additional permission. Default permitted female identity relationships are empty until configured. Restricted identities are masked in exports. Member login only returns the member's own basic profile. No general member directory access yet.
+- Passed local Prisma validation, lint, typecheck, seven tests, Next.js build, Expo export and local PostgreSQL browser/API checks for owner pairing, sign-in, links, permission denials, files, MFA, accounts, export and archive. Recheck after deployment.
+- Remaining: full member tree and relationship paths, member-side privacy previews, broader module controls, backup and recovery UI, president access and remaining feature modules. Owner review required for identity policy. Review uploads, sessions, authorization and recovery before using sensitive family information.

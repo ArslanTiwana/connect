@@ -1,17 +1,153 @@
-// Phase 00: isolated tenant root. Person, account and relationship models
-// will be reviewed and migrated in the next vertical slices.
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
 }
+
 datasource db {
   provider = "postgresql"
 }
+
 model Biradari {
-  id        String   @id @default(uuid()) @db.Uuid
-  slug      String   @unique @db.VarChar(80)
-  name      String   @db.VarChar(160)
-  createdAt DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  people     Person[]
+  admins     Administrator[]
+  events     Audit[]
+  policy     String[]        @default([])
+  disabled   String[]        @default([])
+  logo       String?
+  setupHash  String?
+  setupUntil DateTime?
+  id         String          @id @default(uuid()) @db.Uuid
+  slug       String          @unique @db.VarChar(80)
+  name       String          @db.VarChar(160)
+  createdAt  DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime        @updatedAt @db.Timestamptz(3)
+
   @@map("biradaris")
+}
+
+model Administrator {
+  id       String         @id @default(uuid()) @db.Uuid
+  tenant   String         @db.Uuid
+  family   Biradari       @relation(fields: [tenant], references: [id])
+  username String
+  password String
+  name     String
+  owner    Boolean        @default(false)
+  active   Boolean        @default(true)
+  rights   String[]
+  otp      String?
+  lastStep BigInt?
+  sessions AdminSession[]
+
+  @@unique([tenant, username])
+  @@map("administrators")
+}
+
+model AdminSession {
+  digest     String        @id
+  adminId    String        @db.Uuid
+  admin      Administrator @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  expires    DateTime
+  pendingOtp String?
+
+  @@map("admin_sessions")
+}
+
+model Throttle {
+  key     String   @id
+  count   Int      @default(1)
+  expires DateTime
+
+  @@map("login_windows")
+}
+
+model Person {
+  id         String         @id @default(uuid()) @db.Uuid
+  tenant     String         @db.Uuid
+  family     Biradari       @relation(fields: [tenant], references: [id])
+  name       String
+  gender     String
+  born       String
+  deceased   Boolean
+  died       String
+  bio        String
+  phone      String
+  email      String
+  address    String
+  education  String
+  occupation String
+  founder    Boolean
+  visible    Boolean
+  extra      String[]
+  contact    Json
+  archived   Boolean        @default(false)
+  updated    DateTime       @updatedAt
+  created    DateTime       @default(now())
+  account    MemberAccount?
+  files      Attachment[]
+  outgoing   Connection[]   @relation("source")
+  incoming   Connection[]   @relation("target")
+
+  @@unique([tenant, id])
+  @@map("people")
+}
+
+model Connection {
+  id     String @id @default(uuid()) @db.Uuid
+  tenant String @db.Uuid
+  source String @db.Uuid
+  target String @db.Uuid
+  kind   String
+  state  String
+  start  String
+  end    String
+  from   Person @relation("source", fields: [tenant, source], references: [tenant, id], onDelete: Cascade)
+  to     Person @relation("target", fields: [tenant, target], references: [tenant, id], onDelete: Cascade)
+
+  @@index([tenant, source])
+  @@index([tenant, target])
+  @@map("connections")
+}
+
+model MemberAccount {
+  tenant   String  @db.Uuid
+  personId String  @id @db.Uuid
+  person   Person  @relation(fields: [tenant, personId], references: [tenant, id], onDelete: Cascade)
+  username String
+  password String
+  active   Boolean @default(true)
+
+  @@unique([tenant, username])
+  @@unique([tenant, personId])
+  @@map("member_accounts")
+}
+
+model Attachment {
+  id       String   @id @default(uuid()) @db.Uuid
+  tenant   String   @db.Uuid
+  personId String   @db.Uuid
+  person   Person   @relation(fields: [tenant, personId], references: [tenant, id], onDelete: Cascade)
+  name     String
+  type     String
+  photo    Boolean
+  data     Bytes
+  created  DateTime @default(now())
+
+  @@index([tenant, personId])
+  @@map("attachments")
+}
+
+model Audit {
+  id      String   @id @default(uuid()) @db.Uuid
+  tenant  String   @db.Uuid
+  family  Biradari @relation(fields: [tenant], references: [id])
+  actor   String
+  actorId String   @db.Uuid
+  event   String
+  subject String
+  fields  String[]
+  at      DateTime @default(now())
+
+  @@index([tenant, at])
+  @@map("admin_activity")
 }
