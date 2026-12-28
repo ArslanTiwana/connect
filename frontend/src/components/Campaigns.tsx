@@ -22,7 +22,7 @@ import {
   type Refund,
   type Contribution,
 } from "../../../fundraising";
-import { pkr, paisa } from "../../../welfare";
+import { pkr, positiveRupees, wholeRupees } from "../../../welfare";
 import { useLanguage } from "@/i18n";
 import { useTheme, tokens } from "@/theme";
 import { request } from "@/lib/member";
@@ -76,13 +76,7 @@ const row = {
   justifyContent: "space-between" as const,
   gap: tokens.space.sm,
 };
-const valid = (s: string, zero = false) => {
-  try {
-    return paisa(s.trim()) >= (zero ? 0n : 1n);
-  } catch {
-    return false;
-  }
-};
+
 async function load(token: string, change: Command) {
   const r = await request({ op: "fundraising", change }, token);
   if (!r.fundraising) throw Error("offline");
@@ -329,8 +323,8 @@ export default function Campaigns({
     </>
   ) : null;
   const badMoney = t(
-    "Enter a valid PKR amount with up to two decimal places.",
-    "Durust raqam likhein, zyada se zyada do ashariya tak.",
+    "Enter whole rupees, at least PKR 1.",
+    "Sirf pooray rupay likhein. Kam az kam 1 rupya.",
   );
   const audience = (d: Draft) =>
     d.everyone
@@ -496,10 +490,10 @@ export default function Campaigns({
     <Field
       label={label}
       value={value}
-      keyboardType="decimal-pad"
+      keyboardType="number-pad"
+      inputMode="numeric"
       onChangeText={V}
-      placeholder="0.00"
-      maxLength={15}
+      placeholder="0"
     />
   );
   function render(p: Page): ReactNode {
@@ -537,10 +531,11 @@ export default function Campaigns({
           />
           <Field
             label={t("Target in PKR (optional)", "Hadaf PKR mein (ikhtiyari)")}
-            keyboardType="decimal-pad"
-            placeholder="0.00"
+            keyboardType="number-pad"
+            inputMode="numeric"
+            placeholder="0"
             value={draft.target}
-            maxLength={15}
+
             onChangeText={(target) => change({ target })}
           />
           <Field
@@ -564,7 +559,8 @@ export default function Campaigns({
                   "Naam aur tafseel likhein.",
                 ),
               );
-            if (draft.target && !valid(draft.target)) return E(badMoney);
+            if (draft.target && !positiveRupees.test(draft.target.trim()))
+              return E(badMoney);
             const day = draft.deadline;
             if (
               day &&
@@ -864,7 +860,7 @@ export default function Campaigns({
                   : t("Submit with name", "Naam ke saath bhejein")
               }
               onPress={() =>
-                valid(value)
+                positiveRupees.test(value.trim())
                   ? submit({
                       op: "contribute",
                       ...scope,
@@ -977,13 +973,13 @@ export default function Campaigns({
           </Copy>
           {button(t("Review refunds", "Wapsi ka jaiza"), () => {
             if (
-              !valid(value, true) ||
-              paisa(value.trim()) > BigInt(c.raised.replace(".", ""))
+              !wholeRupees.test(value.trim()) ||
+              BigInt(value.trim()) > BigInt(c.raised)
             )
               return E(
                 t(
-                  "Enter an amount between zero and the accepted total.",
-                  "Zero se jama raqam tak koi raqam likhein.",
+                  "Enter whole rupees from zero up to the accepted total.",
+                  "Zero se jama raqam tak pooray rupay likhein.",
                 ),
               );
             submit({ op: "preview", ...scope, cancel, unused: value.trim() });

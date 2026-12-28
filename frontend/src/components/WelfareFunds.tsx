@@ -13,7 +13,7 @@ import * as Picker from "expo-document-picker";
 import {
   channels,
   pkr,
-  paisa,
+  positiveRupees,
   type Welfare,
   type Method,
   type WelfareAction,
@@ -221,13 +221,11 @@ export default function WelfareFunds({
     }
   }
   const valid = () => {
-    try {
-      if (paisa(amount.trim()) > 0n) return true;
-    } catch {}
+    if (positiveRupees.test(amount.trim())) return true;
     E(
       t(
-        "Enter a positive amount with up to two decimal places.",
-        "Durust raqam likhein, zyada se zyada do ashariya tak.",
+        "Enter whole rupees, at least PKR 1.",
+        "Sirf pooray rupay likhein. Kam az kam 1 rupya.",
       ),
     );
     return false;
@@ -290,9 +288,9 @@ export default function WelfareFunds({
       label={t("Amount (PKR)", "Raqam (PKR)")}
       value={amount}
       onChangeText={A}
-      keyboardType="decimal-pad"
-      placeholder="0.00"
-      maxLength={15}
+      keyboardType="number-pad"
+      inputMode="numeric"
+      placeholder="0"
     />
   );
   const privateNote = (

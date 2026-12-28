@@ -55,7 +55,7 @@ export function exportSheet(
                   title === "Welfare statement" &&
                   ((r.length === 4 && column > 0) ||
                     (r.length === 7 && [4, 5].includes(column))) &&
-                  /^\d{1,13}\.\d\d$/.test(v)
+                  /^\d{1,15}$/.test(v)
                     ? '<c t="n"><v>' + v + "</v></c>"
                     : '<c t="inlineStr"><is><t>' + esc(v) + "</t></is></c>",
                 )

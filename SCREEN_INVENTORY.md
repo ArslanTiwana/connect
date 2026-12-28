@@ -2,6 +2,8 @@
 
 Design reference: owner-held Figma. IDs match the agreed 345 destination inventory (203 member, 127 admin, 15 president). This public-safe index omits private Figma URLs and sample record values. See individual implementation states. Owner acceptance is pending. Update route, status and test evidence for each feature.
 
+All financial screens use whole PKR, including the approval limit, refund preview and statement exports. All amounts shown on the member, admin and president screens share this rule.
+
 | ID | Screen / state | Status | Route / tests |
 |---|---|---|---|
 | M001 | Sign in | Implemented | Member app → Sign in (web verified, device review pending) |
@@ -61,25 +63,25 @@ Design reference: owner-held Figma. IDs match the agreed 345 destination invento
 | M055 | JazzCash | Implemented | Member → Welfare funds · English and Roman Urdu |
 | M056 | Easypaisa | Implemented | Member → Welfare funds · English and Roman Urdu |
 | M057 | Cash contribution | Implemented | Member → Welfare funds · English and Roman Urdu |
-| M058 | Record contribution | Implemented | Member → Welfare funds · English and Roman Urdu |
-| M059 | Anonymous contribution | Implemented | Member → Welfare funds · English and Roman Urdu |
+| M058 | Record contribution | Implemented | Member → Welfare funds · English and Roman Urdu · whole PKR |
+| M059 | Anonymous contribution | Implemented | Member → Welfare funds · English and Roman Urdu · whole PKR |
 | M060 | Awaiting verification | Implemented | Member → Welfare funds · English and Roman Urdu |
 | M061 | My contributions | Implemented | Member → Welfare funds · English and Roman Urdu |
 | M062 | Request assistance | Implemented | Member → Welfare funds · English and Roman Urdu |
 | M063 | Dialog • Supporting document | Implemented | Member → Welfare funds · English and Roman Urdu |
-| M064 | Dialog • Submit private request? | Implemented | Member → Welfare funds · English and Roman Urdu |
+| M064 | Dialog • Submit private request? | Implemented | Member → Welfare funds · English and Roman Urdu · whole PKR |
 | M065 | My assistance requests | Implemented | Member → Welfare funds · English and Roman Urdu |
 | M066 | Assistance payments | Implemented | Member → Welfare funds · English and Roman Urdu |
 | M067 | Fundraising | Implemented | Member → Fundraising · English and Roman Urdu |
 | M068 | Education support | Implemented | Member → Fundraising · English and Roman Urdu |
-| M069 | New campaign | Implemented | Member → Fundraising · English and Roman Urdu |
+| M069 | New campaign | Implemented | Member → Fundraising · English and Roman Urdu · whole PKR |
 | M070 | Dialog • Contribution recipient | Implemented | Member → Fundraising · English and Roman Urdu |
 | M071 | Campaign audience | Implemented | Member → Fundraising · English and Roman Urdu |
 | M072 | Choose branches | Implemented | Member → Fundraising · English and Roman Urdu |
 | M073 | Choose members | Implemented | Member → Fundraising · English and Roman Urdu |
 | M074 | Review campaign | Implemented | Member → Fundraising · English and Roman Urdu |
 | M075 | Awaiting approval | Implemented | Member → Fundraising · English and Roman Urdu |
-| M076 | Record contribution | Implemented | Member → Fundraising · English and Roman Urdu |
+| M076 | Record contribution | Implemented | Member → Fundraising · English and Roman Urdu · whole PKR |
 | M077 | Pending acceptance | Implemented | Member → Fundraising · English and Roman Urdu |
 | M078 | Contributors | Implemented | Member → Fundraising · English and Roman Urdu |
 | M079 | Comments | Implemented | Member → Fundraising · English and Roman Urdu |
@@ -90,9 +92,9 @@ Design reference: owner-held Figma. IDs match the agreed 345 destination invento
 | M084 | Contribution recorded | Implemented | Member → Fundraising · English and Roman Urdu |
 | M085 | Edit campaign | Implemented | Member → Fundraising · English and Roman Urdu |
 | M086 | Dialog • Change audience | Implemented | Member → Fundraising · English and Roman Urdu |
-| M087 | Dialog • Close campaign? | Implemented | Member → Fundraising · English and Roman Urdu |
+| M087 | Dialog • Close campaign? | Implemented | Member → Fundraising · English and Roman Urdu · whole PKR |
 | M088 | Dialog • Cancel campaign? | Implemented | Member → Fundraising · English and Roman Urdu |
-| M089 | Proportional refunds | Implemented | Member → Fundraising · English and Roman Urdu |
+| M089 | Proportional refunds | Implemented | Member → Fundraising · English and Roman Urdu · whole PKR |
 | M090 | Campaign closed | Implemented | Member → Fundraising · English and Roman Urdu |
 | M091 | Family events | Planned | — |
 | M092 | Family gathering | Planned | — |
@@ -263,28 +265,28 @@ Design reference: owner-held Figma. IDs match the agreed 345 destination invento
 | A054 | Dialog • Aggregate results only | Implemented | /admin#elections · schedule, voting, certification or history |
 | A055 | Confidential support | Implemented | /admin#elections · schedule, voting, certification or history |
 | A056 | Early election started | Implemented | /admin#elections · schedule, voting, certification or history |
-| A057 | Welfare ledger | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
+| A057 | Welfare ledger | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements · whole PKR |
 | A058 | Fund categories | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
 | A059 | Fund category | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
 | A060 | Contributions | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
 | A061 | Payment review | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
-| A062 | Record contribution | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
+| A062 | Record contribution | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements · whole PKR |
 | A063 | Member donation | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
 | A064 | External donation | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
-| A065 | Correct transaction | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
+| A065 | Correct transaction | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements · whole PKR |
 | A066 | Confidential requests | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
 | A067 | Assistance review | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
 | A068 | Installments | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
 | A069 | Direct assistance | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
-| A070 | Record disbursement | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
+| A070 | Record disbursement | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements · whole PKR |
 | A071 | Payment recorded | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
 | A072 | Awaiting president | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
 | A073 | Insufficient funds | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
-| A074 | Approval limit | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
+| A074 | Approval limit | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements · whole PKR |
 | A075 | Campaign approvals | Implemented | /admin#fundraising · Fundraising permission |
 | A076 | Campaign review | Implemented | /admin#fundraising · Fundraising permission |
 | A077 | Published campaign | Implemented | /admin#fundraising · Fundraising permission |
-| A078 | Manual contribution | Implemented | /admin#fundraising · Fundraising permission |
+| A078 | Manual contribution | Implemented | /admin#fundraising · Fundraising permission · whole PKR |
 | A079 | Events | Planned | — |
 | A080 | Official invitation | Planned | — |
 | A081 | Additional function | Planned | — |
@@ -337,7 +339,7 @@ Design reference: owner-held Figma. IDs match the agreed 345 destination invento
 | P001 | President sign-in | Implemented | /president · restricted sign-in, term and private inbox |
 | P002 | President dashboard | Partial | /president · restricted sign-in, term, private inbox and welfare approvals. Announcements pending |
 | P003 | Disbursement approvals | Implemented | /president · Welfare approvals and confidential cases |
-| P004 | Review payment | Implemented | /president · Welfare approvals and confidential cases |
+| P004 | Review payment | Implemented | /president · Welfare approvals and confidential cases · whole PKR |
 | P005 | Supporting document | Implemented | /president · Welfare approvals and confidential cases |
 | P006 | Dialog • Approve payment? | Implemented | /president · Welfare approvals and confidential cases |
 | P007 | Dialog • Decline payment? | Implemented | /president · Welfare approvals and confidential cases |

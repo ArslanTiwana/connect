@@ -25,7 +25,7 @@ test("Only accepted gifts count and multiple receipts for a single member give o
   assert.throws(() => refundShares(gifts, -1n), RangeError);
   assert.deepEqual(refundShares([], 0n), []);
 });
-test("External donors remain separate and tied residual paisa go in receipt order", () => {
+test("External donors remain separate and leftover rupees with equal remainders go in receipt order", () => {
   const gifts = ["c", "a", "b"].map((id) => gift(id, null, 50n));
   assert.deepEqual(
     refundShares(gifts, 2n).map((x) => x.giftId),
@@ -36,7 +36,7 @@ test("External donors remain separate and tied residual paisa go in receipt orde
     [50n, 50n, 50n],
   );
 });
-test("Refund shares conserve funds down to the last paisa including large amounts", () => {
+test("Refund shares conserve funds down to the last rupee including large amounts", () => {
   for (const scale of [1n, 78901234567890123n]) {
     const gifts = [1n, 9n, 37n, 17n, 70n].map((n, i) =>
       gift(String(i), null, n * scale),
@@ -72,4 +72,15 @@ test("Only previously approved campaigns can be published to an audience", () =>
   for (const status of ["Pending", "Rejected"]) {
     assert.equal(isPublished({ status, reviewer: "reviewer" }), false);
   }
+});
+
+test("A refund of PKR 101 across three equal contributions returns 34, 34, 33", () => {
+  const rows = refundShares(
+    ["a", "b", "c"].map((id) => gift(id, id, 100n)),
+    101n,
+  );
+  assert.deepEqual(
+    rows.map((r) => r.amount),
+    [34n, 34n, 33n],
+  );
 });

@@ -1,11 +1,10 @@
+import { rupees as money, positiveAmount as positive } from "./money";
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { id, ensure, InputError } from "./registry";
 import { memberView } from "../../../family-graph";
 import {
   channels,
-  decimal,
-  paisa,
   paymentState,
   canPay,
   type Welfare,
@@ -21,15 +20,6 @@ type Actor = {
   registry?: boolean;
   export?: boolean;
 };
-const money = z
-  .string()
-  .trim()
-  .regex(
-    /^(0|[1-9]\d{0,11})(\.\d{1,2})?$/,
-    "Enter PKR with up to two decimal places.",
-  )
-  .transform(paisa);
-const positive = money.refine((v) => v > 0n, "Amount must be positive.");
 const transfer = {
   amount: positive,
   method: z.enum(channels),
@@ -110,7 +100,7 @@ function attachment(d: { name: string; data: string }) {
 }
 type LedgerItem = { amount: bigint; method: string; reference: string };
 const snapshot = (r: LedgerItem) =>
-  [decimal(r.amount), r.method, r.reference].join(" · ");
+  [String(r.amount), r.method, r.reference].join(" · ");
 export async function welfare(
   tx: Tx,
   tenant: string,
@@ -213,8 +203,8 @@ export async function welfare(
         data: { approvalLimit: a.limit, methods: a.methods },
       });
       await log("Payment settings", [
-        family.approvalLimit === null ? "Unset" : decimal(family.approvalLimit),
-        decimal(a.limit),
+        family.approvalLimit === null ? "Unset" : String(family.approvalLimit),
+        String(a.limit),
         JSON.stringify(family.methods),
         JSON.stringify(a.methods),
       ]);
@@ -294,7 +284,7 @@ export async function welfare(
         },
         select: { id: true },
       });
-      await log(saved.id, ["Direct assistance", decimal(a.amount)]);
+      await log(saved.id, ["Direct assistance", String(a.amount)]);
     } else if (a.op === "correct" && a.kind === "donation") {
       const d = await tx.donation.findFirst({
         where: { tenant, id: a.id, status: "Verified" },
@@ -354,7 +344,7 @@ export async function welfare(
             ...(isPresident && a.approve ? { approvedBy: me } : {}),
           },
         });
-        await log(c.id, [status, next, decimal(c.amount)]);
+        await log(c.id, [status, next, String(c.amount)]);
       } else {
         const delta = a.amount - (previous?.amount ?? 0n);
         ensure(
@@ -444,7 +434,7 @@ export async function welfare(
   });
   const transferView = (p: LedgerItem & { id: string; created: Date }) => ({
     id: p.id,
-    amount: decimal(p.amount),
+    amount: String(p.amount),
     method: p.method as Method,
     reference: p.reference,
     created: p.created.toISOString(),
@@ -455,7 +445,7 @@ export async function welfare(
     version: family.welfareVersion,
     methods: family.methods as Welfare["methods"],
     ...(!member && family.approvalLimit !== null
-      ? { limit: decimal(family.approvalLimit) }
+      ? { limit: String(family.approvalLimit) }
       : {}),
     ...(admin
       ? {
@@ -478,9 +468,9 @@ export async function welfare(
         id: f.id,
         name: f.name,
         description: f.description,
-        credit: decimal(credit),
-        balance: decimal(f.balance),
-        debit: decimal(credit - f.balance),
+        credit: String(credit),
+        balance: String(f.balance),
+        debit: String(credit - f.balance),
         contributors: [
           ...new Set(
             entries.map((g) =>
@@ -510,9 +500,9 @@ export async function welfare(
         created: c.created.toISOString(),
         reason: c.reason,
         filename: c.filename || undefined,
-        amount: decimal(c.amount),
-        paid: decimal(paid),
-        remaining: decimal(c.amount - paid),
+        amount: String(c.amount),
+        paid: String(paid),
+        remaining: String(c.amount - paid),
         payments: c.payments.map(transferView),
         status: paymentState(
           c.status,

@@ -18,7 +18,7 @@ import {
   type Campaign,
   type Refund,
 } from "../../../../fundraising";
-import { pkr } from "../../../../welfare";
+import { pkr, positiveRupees } from "../../../../welfare";
 const day = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", {
     day: "numeric",
@@ -413,13 +413,13 @@ export function CampaignDesk() {
                 <label>
                   Amount (PKR)
                   <input
-                    type="number"
+                    type="text"
+                    inputMode="numeric"
                     name="amount"
                     required
-                    min="0.01"
-                    step="0.01"
-                    max="999999999999.99"
-                    placeholder="0.00"
+                    pattern={positiveRupees.source}
+                    title="Enter whole rupees, at least PKR 1."
+                    placeholder="0"
                   />
                 </label>
                 <label className="check">

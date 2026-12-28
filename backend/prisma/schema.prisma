@@ -9,6 +9,7 @@ datasource db {
 
 model Biradari {
   campaigns      Campaign[]
+  /// Whole PKR
   approvalLimit  BigInt?
   methods        Json            @default("{}")
   welfareVersion Int             @default(0)
@@ -251,6 +252,7 @@ model Fund {
   family      Biradari     @relation(fields: [tenant], references: [id])
   name        String
   description String       @default("")
+  /// Whole PKR
   balance     BigInt       @default(0)
   donations   Donation[]
   cases       Assistance[]
@@ -268,6 +270,7 @@ model Donation {
   member    String?   @db.Uuid
   external  String    @default("")
   anonymous Boolean
+  /// Whole PKR
   amount    BigInt
   method    String
   reference String
@@ -286,6 +289,7 @@ model Assistance {
   fund       Fund      @relation(fields: [tenant, fundId], references: [tenant, id])
   member     String    @db.Uuid
   direct     Boolean
+  /// Whole PKR
   amount     BigInt
   reason     String
   status     String
@@ -306,6 +310,7 @@ model Payment {
   tenant     String     @db.Uuid
   caseId     String     @db.Uuid
   assistance Assistance @relation(fields: [tenant, caseId], references: [tenant, id])
+  /// Whole PKR
   amount     BigInt
   method     String
   reference  String
@@ -325,6 +330,7 @@ model Campaign {
   description  String
   recipient    String
   instructions String
+  /// Whole PKR
   target       BigInt?
   deadline     String
   everyone     Boolean
@@ -333,6 +339,7 @@ model Campaign {
   status       String            @default("Pending")
   version      Int               @default(0)
   reviewer     String?           @db.Uuid
+  /// Whole PKR
   unused       BigInt            @default(0)
   closed       DateTime?
   created      DateTime          @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
@@ -353,6 +360,7 @@ model CampaignGift {
   member     String?   @db.Uuid
   external   String    @default("")
   manual     Boolean
+  /// Whole PKR
   amount     BigInt
   anonymous  Boolean
   status     String    @default("Pending")
@@ -383,7 +391,9 @@ model CampaignRefund {
   campaignId  String    @db.Uuid
   campaign    Campaign  @relation(fields: [tenant, campaignId], references: [tenant, id])
   giftId      String    @db.Uuid
+  /// Whole PKR
   contributed BigInt
+  /// Whole PKR
   amount      BigInt
   paid        DateTime?
   recordedBy  String?   @db.Uuid

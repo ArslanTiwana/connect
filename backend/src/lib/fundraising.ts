@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { id, ensure } from "./registry";
-import { decimal, paisa } from "../../../welfare";
+import { rupees as amount, positiveAmount as positive } from "./money";
 import { memberView, branch } from "../../../family-graph";
 import {
   purposes,
@@ -17,13 +17,6 @@ import {
 } from "../../../fundraising";
 type Tx = Prisma.TransactionClient;
 type Actor = { id: string; admin: boolean; name: string; registry?: boolean };
-const amount = z
-  .string()
-  .trim()
-  .max(15)
-  .regex(/^(0|[1-9]\d{0,11})(\.\d{1,2})?$/)
-  .transform(paisa);
-const positive = amount.refine((v) => v > 0n);
 const text = (n: number) => z.string().trim().min(1).max(n);
 const fields = z
   .object({
@@ -192,8 +185,8 @@ export async function fundraising(
       id: v.id || v.giftId,
       donor: donor(g),
       mine: !admin && g.member === me,
-      contributed: decimal(v.contributed),
-      amount: decimal(v.amount),
+      contributed: String(v.contributed),
+      amount: String(v.amount),
       paid: v.paid?.toISOString(),
       ...(admin || own(r) ? { reference: v.reference } : {}),
     };
@@ -282,7 +275,7 @@ export async function fundraising(
         },
       });
       if (admin)
-        await log(r.id, [receipt.id, decimal(a.amount), "Pending acceptance"]);
+        await log(r.id, [receipt.id, String(a.amount), "Pending acceptance"]);
     } else if (a.op === "decide") {
       ensure(owner && open, "Only the organizer may review contributions.");
       const changed = await tx.campaignGift.updateMany({
@@ -311,11 +304,7 @@ export async function fundraising(
         data: { paid: now, recordedBy: me, reference: a.reference },
       });
       ensure(recorded.count === 1, "Refund already recorded.");
-      await log(r.id, [
-        due.id,
-        decimal(due.amount),
-        "External refund recorded",
-      ]);
+      await log(r.id, [due.id, String(due.amount), "External refund recorded"]);
     } else {
       ensure(
         owner &&
@@ -344,7 +333,7 @@ export async function fundraising(
           });
         await log(r.id, [
           a.cancel ? "Cancelled" : "Closed",
-          decimal(a.unused),
+          String(a.unused),
           String(shares.length),
         ]);
       }
@@ -371,7 +360,7 @@ export async function fundraising(
         id: g.id,
         mine: !admin && g.member === me,
         manual: g.manual,
-        amount: decimal(g.amount),
+        amount: String(g.amount),
         anonymous: g.anonymous,
         donor:
           g.anonymous && !manage && g.member !== me ? "Anonymous" : donor(g),
@@ -409,9 +398,9 @@ export async function fundraising(
       branches: manage ? r.branches : [],
       created: r.created.toISOString(),
       deadline: r.deadline,
-      target: r.target ? decimal(r.target) : "",
-      raised: decimal(money(r)),
-      unused: manage ? decimal(r.unused) : "0.00",
+      target: r.target ? String(r.target) : "",
+      raised: String(money(r)),
+      unused: manage ? String(r.unused) : "0",
       closed: r.closed?.toISOString(),
       gifts,
       refunds,

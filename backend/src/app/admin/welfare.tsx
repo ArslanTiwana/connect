@@ -15,6 +15,8 @@ import {
 import { api, Title, Modal } from "./ui";
 import {
   pkr,
+  wholeRupees,
+  positiveRupees,
   channels,
   canPay,
   type Aid,
@@ -50,18 +52,22 @@ async function load(
   if (!res.ok) throw Error(payload.error);
   return payload.welfare;
 }
-function amount(label: string, value?: string, min = "0.01") {
+function amount(label: string, value?: string, allowZero = false) {
   return (
     <label>
       {label}
       <input
         name="amount"
         required
-        type="number"
-        step="0.01"
-        min={min}
-        max="999999999999.99"
-        placeholder="0.00"
+        type="text"
+        inputMode="numeric"
+        pattern={(allowZero ? wholeRupees : positiveRupees).source}
+        title={
+          allowZero
+            ? "Enter whole rupees, including zero."
+            : "Enter whole rupees, at least PKR 1."
+        }
+        placeholder="0"
         defaultValue={value}
       />
     </label>
@@ -245,13 +251,7 @@ export function WelfareDesk({ president = false }: { president?: boolean }) {
   const { funds, donations, cases } = w;
   const find = (id: string) => funds.find((f) => f.id === id)!;
   const totals = (key: "credit" | "debit" | "balance") =>
-    pkr(
-      funds
-        .reduce((sum, f) => sum + BigInt(f[key].replace(".", "")), 0n)
-        .toString()
-        .padStart(3, "0")
-        .replace(/(..)$/, ".$1"),
-    );
+    pkr(String(funds.reduce((sum, f) => sum + BigInt(f[key]), 0n)));
   const metrics = [
     ["Available balance", totals("balance"), Wallet],
     ["Contributions", totals("credit"), ArrowDownLeft],
@@ -672,7 +672,7 @@ export function WelfareDesk({ president = false }: { president?: boolean }) {
             )}
             {title === "Fund settings" && (
               <>
-                {amount("Presidential approval limit (PKR)", w.limit, "0")}
+                {amount("Presidential approval limit (PKR)", w.limit, true)}
                 <p>
                   The full case amount is checked across all installments. Zero
                   requires approval for every case. Changes apply to unpaid
@@ -915,7 +915,7 @@ export function WelfareDesk({ president = false }: { president?: boolean }) {
                     )}
                     {!president &&
                       canPay(aid.status) &&
-                      (find(aid.fundId).balance === "0.00" ? (
+                      (find(aid.fundId).balance === "0" ? (
                         <p className="danger">
                           Insufficient funds. No balance is available.
                         </p>

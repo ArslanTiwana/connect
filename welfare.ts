@@ -1,4 +1,4 @@
-// Monetary fields cross the API as decimal PKR strings. The database stores integer paisa.
+// Whole PKR only. Integer strings preserve exact totals across JSON and BigInt.
 export const channels = [
   "Bank transfer",
   "JazzCash",
@@ -89,28 +89,11 @@ export type WelfareAction =
       note: string;
     } & Transfer)
   | { op: "document"; id: string };
-export function paisa(raw: string) {
-  if (!/^(0|[1-9]\d{0,11})(\.\d{1,2})?$/.test(raw))
-    throw new Error("Invalid amount");
-  const [units, part = ""] = raw.split(".");
-  return BigInt(units) * 100n + BigInt(part.padEnd(2, "0"));
-}
-export function decimal(value: bigint) {
-  const n = value < 0n ? -value : value;
-  return (
-    (value < 0n ? "-" : "") +
-    String(n / 100n) +
-    "." +
-    String(n % 100n).padStart(2, "0")
-  );
-}
+// Inputs allow up to 12 digits. Aggregated totals can be larger.
+export const positiveRupees = /^[1-9][0-9]{0,11}$/;
+export const wholeRupees = /^(?:0|[1-9][0-9]{0,11})$/;
 export function pkr(raw: string) {
-  const [whole, part] = raw.split(".");
-  return (
-    "PKR " +
-    whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",") +
-    (part && part !== "00" ? "." + part : "")
-  );
+  return "PKR " + raw.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 export function needsApproval(amount: bigint, limit: bigint | null) {
   return limit === null || amount > limit;

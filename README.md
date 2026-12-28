@@ -74,6 +74,12 @@ The current president uses an active member account at /president, with an isola
 
 Ballot choices are never persisted alongside member identities. The app stores participation flags and aggregate candidate counts, which are updated together. This provides application-level confidentiality. A privileged infrastructure operator observing writes could infer choices. Review that risk before a binding vote. Keep HTTP bodies, database statement parameters and personal data out of logs.
 
+## Whole rupees
+
+Use whole Pakistani rupees throughout the application. Enter 1500 for PKR 1,500. Enter at least PKR 1 for a donation, payment, assistance case or campaign target. The approval limit and unused amount may be zero. Both apps and the server reject fractional input.
+
+The database stores one integer per PKR unit. The API serializes amounts as digit strings to preserve exact totals. Migration 20261229000000_whole_rupees converts existing values only if every monetary field is exactly divisible by 100. A fractional record stops the entire migration for reconciliation. Deploy the migration and matching applications together and retire older writers before recording payments.
+
 ## Welfare, Zakat and Sadaqah
 
 Open /admin#welfare. Give trusted staff Welfare permission and, for statements, Exports. Welfare grants access to confidential requests and supporting files. Registry access controls whether an administrator can read unmasked registry names. The super admin sets one PKR limit and optional payment instructions in Fund settings. Until a limit is set, every case needs presidential approval.
@@ -92,4 +98,4 @@ Review submissions at /admin#fundraising with Fundraising permission. Registry p
 
 Pay outside the app, then submit the amount and anonymity choice. Anonymity hides the donor from other viewers. The organizer and authorized staff see donor labels subject to identity restrictions. Administrators can submit entries for external donors and members without accounts. The organizer checks receipt with the recipient and accepts or declines each entry. Only accepted amounts count. These campaigns have separate records from the welfare funds.
 
-Before closing or cancelling, resolve all pending contributions. Enter the unused amount, review the proposed refunds and confirm. Shares are calculated in integer paisa across accepted gifts, grouped by registered member. External entries use one share per receipt. Residual paisa go to the largest fractional remainders, with ties in receipt order. After returning each amount outside the app, the organizer or authorized administrator records its reference or cash details. Check existing records before making an external payment. The app cannot verify external transfers.
+Before closing or cancelling, resolve all pending contributions. Enter the unused amount, review the proposed refunds and confirm. Shares are calculated in whole rupees across accepted gifts, grouped by registered member. External entries use one share per receipt. Leftover rupees go to the largest fractional remainders, with ties in receipt order. After returning each amount outside the app, the organizer or authorized administrator records its reference or cash details. Check existing records before making an external payment. The app cannot verify external transfers.

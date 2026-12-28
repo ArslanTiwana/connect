@@ -126,7 +126,7 @@ export function dueCount(c: Campaign) {
   return c.refunds.filter((r) => !r.paid).length;
 }
 // One share per registered donor. External receipts have no stable person ID.
-// Assign residual paisa to the largest remainders, ties by earliest accepted receipt.
+// Assign leftover rupees to the largest remainders, ties by receipt order.
 export function refundShares(
   gifts: {
     id: string;
