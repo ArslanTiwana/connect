@@ -4,6 +4,7 @@ import {
   Users,
   LayoutDashboard,
   Vote,
+  HeartHandshake,
   Settings,
   ScrollText,
   ShieldCheck,
@@ -35,6 +36,7 @@ import {
   type Controls,
   type Result,
 } from "./ui";
+import { WelfareDesk } from "./welfare";
 import { Elections } from "./elections";
 import { Directory, Editor, Details, Tree } from "./registry";
 import { Manage, Events, Security, SettingsForm } from "./management";
@@ -213,6 +215,10 @@ export default function AdminPage() {
   useEffect(() => {
     const update = () => {
       P(location.hash.slice(1) || "overview");
+      if (location.hash === "#activity")
+        api()
+          .then(D)
+          .catch((e) => fail(e.message));
       M(false);
       window.scrollTo(0, 0);
     };
@@ -303,6 +309,7 @@ export default function AdminPage() {
     ["overview", "Overview", LayoutDashboard, true],
     ["registry", "Family registry", Users, registry],
     ["tree", "Registry tree", Network, registry],
+    ["welfare", "Welfare", HeartHandshake, can(data, "Welfare")],
     ["elections", "Elections", Vote, registry && can(data, "Elections")],
     [
       "accounts",
@@ -339,6 +346,8 @@ export default function AdminPage() {
       (["registry", "archives"].includes(tab) ||
         (tab === "accounts" && can(data, "Member accounts"))) ? (
       <Directory {...c} tab={tab} />
+    ) : tab === "welfare" && can(data, "Welfare") ? (
+      <WelfareDesk />
     ) : registry && tab === "elections" && can(data, "Elections") ? (
       <Elections {...c} />
     ) : registry && tab === "tree" ? (

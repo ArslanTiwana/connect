@@ -1,3 +1,5 @@
+import { welfare, welfareError } from "@/lib/welfare";
+import { statement } from "../../../../../../welfare";
 import { governance } from "@/lib/governance";
 import { sheet } from "../../../../../../governance";
 import { revokeMember } from "@/lib/member-access";
@@ -143,6 +145,9 @@ export async function GET(req: NextRequest) {
       db.audit.findMany({
         where: {
           tenant,
+          ...(!allowed(s, "Welfare")
+            ? { NOT: { event: { startsWith: "Welfare · " } } }
+            : {}),
           ...(!allowed(s, "Activity log") ? { actorId: s.adminId } : {}),
         },
         orderBy: { at: "desc" },
@@ -279,6 +284,31 @@ async function change(tx: Prisma.TransactionClient, s: Session, b: Body) {
     });
   };
   const op = b.op;
+  if (op === "welfare") {
+    check("Welfare");
+    if (b.format) check("Exports");
+    const w = await welfare(
+      tx,
+      tenant,
+      {
+        id: actorId,
+        name: actor,
+        role: "admin",
+        owner,
+        export: allowed(s, "Exports"),
+        registry: allowed(s, "Registry"),
+      },
+      b.format ? { op: "read" } : b.change,
+      b.version,
+    ).catch((e) => {
+      throw new InputError(welfareError(e));
+    });
+    if (b.format) {
+      await log("Welfare · statement", "Fund transactions");
+      return { rows: statement(w) };
+    }
+    return { welfare: w };
+  }
   if (op === "governance") {
     check("Registry");
     check("Elections");
@@ -725,16 +755,31 @@ export async function POST(req: NextRequest) {
       { timeout: 12000, isolationLevel: "Serializable" },
     );
     if ("rows" in result && result.rows && b.format === "xlsx")
-      return new Response(new Uint8Array(exportSheet(result.rows)), {
-        headers: {
-          "Content-Type":
-            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-          "Content-Disposition": b.result
-            ? 'attachment; filename="election-results.xlsx"'
-            : 'attachment; filename="family-registry.xlsx"',
-          "Cache-Control": "private, no-store",
+      return new Response(
+        new Uint8Array(
+          exportSheet(
+            result.rows,
+            b.op === "welfare"
+              ? "Welfare statement"
+              : b.result
+                ? "Election results"
+                : "Family registry",
+          ),
+        ),
+        {
+          headers: {
+            "Content-Type":
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "Content-Disposition":
+              b.op === "welfare"
+                ? 'attachment; filename="welfare-statement.xlsx"'
+                : b.result
+                  ? 'attachment; filename="election-results.xlsx"'
+                  : 'attachment; filename="family-registry.xlsx"',
+            "Cache-Control": "private, no-store",
+          },
         },
-      });
+      );
     return json(result);
   } catch (e) {
     return error(e);

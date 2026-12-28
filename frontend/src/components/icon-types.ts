@@ -24,5 +24,7 @@ export type IconName =
   | "RefreshCw"
   | "UsersRound"
   | "BookOpen"
+  | "HeartHandshake"
+  | "Wallet"
   | "AtSign";
 export type IconProps = { name: IconName; color: string; size?: number };

@@ -841,7 +841,7 @@ dialog [role="alert"]:empty {
     grid-column: 1/-1;
     color: var(--muted);
   }
-  .table td:nth-child(4):not(:last-child)::before {
+  .table:not(:has(.wf-grid)) td:nth-child(4):not(:last-child)::before {
     content: "Parents — ";
   }
   .table td:last-child:empty {
@@ -871,4 +871,132 @@ dialog [role="alert"]:empty {
 }
 .gov-portal article p {
   white-space: pre-wrap;
+}
+
+.wf {
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+.wf-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+  margin: var(--space-lg) 0;
+}
+.wf-metrics svg {
+  color: var(--coral);
+}
+.wf-metrics strong {
+  font-size: clamp(18px, 1.8vw, 28px);
+  letter-spacing: -0.035em;
+  color: var(--heading);
+}
+.wf-metrics .panel:first-child {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.wf-metrics .panel:first-child :is(small, strong, svg) {
+  color: inherit;
+}
+.wf-grid {
+  overflow: auto;
+}
+.wf-grid table {
+  min-width: 655px;
+}
+.wf-grid td small {
+  display: block;
+  margin-top: 5px;
+}
+.wf-grid td:not(:first-child) {
+  white-space: nowrap;
+}
+.wf-state {
+  font-size: var(--caption);
+  color: var(--muted);
+  background: var(--wash);
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+}
+.wf-state:is([data-state="Pending"], [data-state="Awaiting president"]) {
+  color: var(--coral);
+  background: var(--tint);
+}
+.wf-state:is(
+  [data-state="Approved"],
+  [data-state="Paid"],
+  [data-state="Verified"]
+) {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+}
+.wf-pending {
+  margin-top: var(--space-lg);
+}
+.wf-note {
+  display: flex;
+  align-items: center;
+  color: var(--success);
+  gap: var(--space-sm);
+  padding-block: var(--space-md);
+}
+.wf-line {
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--rule);
+}
+.wf-reason {
+  white-space: pre-wrap;
+}
+.wf-empty {
+  padding: var(--space-xl);
+  text-align: center;
+  color: var(--muted);
+}
+.wf form button {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .wf-metrics {
+    grid-template-columns: 1fr;
+    gap: var(--space-sm);
+  }
+  .wf-metrics .panel {
+    padding: var(--space-md);
+  }
+  .wf .filters select {
+    max-width: 100%;
+  }
+}
+@media print {
+  .printout td {
+    min-width: 0;
+    white-space: normal;
+    font-size: 10pt;
+    padding: 6px;
+  }
+}
+
+@media (max-width: 640px) {
+  .wf .table .wf-grid table {
+    min-width: 0;
+  }
+  .wf .table .wf-grid tr td[data-field] {
+    grid-column: 1/-1;
+    grid-row: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    color: var(--ink);
+    white-space: normal;
+    text-align: right;
+  }
+  .wf .table .wf-grid td[data-field]::before {
+    content: attr(data-field);
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .wf-grid td:last-child button {
+    min-height: 40px;
+  }
 }

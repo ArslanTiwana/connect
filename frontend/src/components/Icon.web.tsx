@@ -24,6 +24,8 @@ import {
   RefreshCw,
   UsersRound,
   BookOpen,
+  HeartHandshake,
+  Wallet,
   AtSign,
 } from "lucide-react";
 import type { IconProps } from "./icon-types";
@@ -53,6 +55,8 @@ const icons = {
   RefreshCw,
   UsersRound,
   BookOpen,
+  HeartHandshake,
+  Wallet,
   AtSign,
 };
 export default function Icon({ name, color, size = 21 }: IconProps) {

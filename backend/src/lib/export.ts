@@ -1,5 +1,11 @@
 import { zipSync, strToU8 } from "fflate";
-export function exportSheet(rows: string[][]) {
+export function exportSheet(
+  rows: string[][],
+  title:
+    | "Family registry"
+    | "Election results"
+    | "Welfare statement" = "Family registry",
+) {
   const xml = (s: string) =>
     strToU8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' + s);
   const rel =
@@ -31,7 +37,9 @@ export function exportSheet(rows: string[][]) {
         grid +
         '" xmlns:r="' +
         rel +
-        '"><sheets><sheet name="Family registry" sheetId="1" r:id="rId1"/></sheets></workbook>',
+        '"><sheets><sheet name="' +
+        title +
+        '" sheetId="1" r:id="rId1"/></sheets></workbook>',
     ),
     "xl/_rels/workbook.xml.rels": links("worksheet", "worksheets/sheet1.xml"),
     "xl/worksheets/sheet1.xml": xml(
@@ -43,8 +51,13 @@ export function exportSheet(rows: string[][]) {
             (r) =>
               "<row>" +
               r
-                .map(
-                  (v) => '<c t="inlineStr"><is><t>' + esc(v) + "</t></is></c>",
+                .map((v, column) =>
+                  title === "Welfare statement" &&
+                  ((r.length === 4 && column > 0) ||
+                    (r.length === 7 && [4, 5].includes(column))) &&
+                  /^\d{1,13}\.\d\d$/.test(v)
+                    ? '<c t="n"><v>' + v + "</v></c>"
+                    : '<c t="inlineStr"><is><t>' + esc(v) + "</t></is></c>",
                 )
                 .join("") +
               "</row>",

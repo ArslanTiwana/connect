@@ -73,3 +73,13 @@ Open /admin#elections with Registry and Elections access. Set the required suppo
 The current president uses an active member account at /president, with an isolated session. Access ends when the term does. A vacancy during a scheduled contest preserves its voter list and confirmed ballots.
 
 Ballot choices are never persisted alongside member identities. The app stores participation flags and aggregate candidate counts, which are updated together. This provides application-level confidentiality. A privileged infrastructure operator observing writes could infer choices. Review that risk before a binding vote. Keep HTTP bodies, database statement parameters and personal data out of logs.
+
+## Welfare, Zakat and Sadaqah
+
+Open /admin#welfare. Give trusted staff Welfare permission and, for statements, Exports. Welfare grants access to confidential requests and supporting files. Registry access controls whether an administrator can read unmasked registry names. The super admin sets one PKR limit and optional payment instructions in Fund settings. Until a limit is set, every case needs presidential approval.
+
+The family pays outside the app. Members select a fund and payment method, submit their reference, then check My contributions. Only verified money affects balances. Administrators can also record received funds from external donors or people without sign-in. Cash requires handover details. Other verified transfers must have a unique reference for that method in the family.
+
+Members request assistance for themselves, optionally attaching one PDF, JPEG or PNG up to 2 MB. Administrators review requests or initiate direct assistance. If the full case exceeds the limit, the serving president approves or declines it at /president. One approval covers every installment. The limit check applies before disbursement, including later payments on cases without a presidential approval if settings change. At the exact limit, administration can pay directly. Approval does not reserve funds. Record each payment only after actual disbursement. The application checks the case remainder and fund balance when posting.
+
+Changes to posted amounts, methods or references require a correction reason. Inspect previous values under Activity log. The Excel and print/PDF statement omits donor and recipient identities, payment references, reasons and attachments. Only open supporting documents from trusted senders. File size and signature checks do not constitute malware scanning.

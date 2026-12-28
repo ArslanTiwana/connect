@@ -1,3 +1,4 @@
+import { welfare } from "@/lib/welfare";
 import { governance } from "@/lib/governance";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -37,6 +38,11 @@ const preferences = person
 const editVersion = z.iso.datetime();
 const action = z.discriminatedUnion("op", [
   z.object({
+    op: z.literal("welfare"),
+    change: z.unknown(),
+    version: z.number().int().optional(),
+  }),
+  z.object({
     op: z.literal("login"),
     username,
     password: z.string().min(1).max(128),
@@ -73,10 +79,15 @@ export async function POST(req: NextRequest) {
   try {
     if (
       req.headers.get("content-type") !== "application/json" ||
-      Number(req.headers.get("content-length")) > 250000
+      Number(req.headers.get("content-length")) > 3000000
     )
       throw new Problem("invalid");
     const body = await req.json();
+    if (
+      body?.op !== "welfare" &&
+      Number(req.headers.get("content-length")) > 250000
+    )
+      throw new Problem("invalid");
     const a = action.parse({ op: "login", ...body });
     const db = getDb();
     if (a.op === "login" || a.op === "password") await limit(req, "member", 20);
@@ -129,6 +140,28 @@ export async function POST(req: NextRequest) {
         )
           throw new Problem(login ? "unavailable" : "expired", 401);
         const me = p.id;
+        if (a.op === "welfare") {
+          try {
+            return {
+              data: {
+                welfare: await welfare(
+                  tx,
+                  tenant,
+                  { role: "member", id: me, name: p.name },
+                  a.change,
+                  a.version,
+                ),
+              },
+            };
+          } catch (e) {
+            if (e instanceof InputError)
+              throw new Problem(
+                e.message.startsWith("Records") ? "conflict" : "unavailable",
+                e.message.startsWith("Records") ? 409 : 403,
+              );
+            throw e;
+          }
+        }
         if (a.op === "governance") {
           try {
             return {

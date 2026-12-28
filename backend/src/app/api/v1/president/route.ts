@@ -1,3 +1,4 @@
+import { welfare, welfareError } from "@/lib/welfare";
 import { NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { governance } from "@/lib/governance";
@@ -7,6 +8,11 @@ import { username, ensure } from "@/lib/registry";
 import { z } from "zod";
 const key = "tc_president";
 const action = z.discriminatedUnion("op", [
+  z.object({
+    op: z.literal("welfare"),
+    change: z.unknown(),
+    version: z.number().int().optional(),
+  }),
   z.object({
     op: z.literal("login"),
     username,
@@ -72,8 +78,25 @@ export async function POST(req: NextRequest) {
           { role: "president", id: record.personId, name: record.person.name },
           { op: "read" },
         );
+        if (a.op === "welfare") {
+          const w = await welfare(
+            tx,
+            record.tenant,
+            {
+              role: "president",
+              id: record.personId,
+              name: record.person.name,
+            },
+            a.change,
+            a.version,
+          );
+          return { payload: { welfare: w }, session: undefined };
+        }
         return {
-          payload,
+          payload: {
+            ...payload,
+            welfareEnabled: !record.person.family.disabled.includes("Welfare"),
+          },
           session:
             a.op === "login"
               ? await issue(tx, record.personId, true)
@@ -92,7 +115,18 @@ export async function POST(req: NextRequest) {
         maxAge: data.session ? duration : 0,
       });
     return res;
-  } catch {
+  } catch (e) {
+    const message = welfareError(e);
+    if (
+      ![
+        "Invalid",
+        "Inactive",
+        "Sign in",
+        "No current presidential term.",
+        "Unable to process this request.",
+      ].includes(message)
+    )
+      return NextResponse.json({ error: message }, { status: 400 });
     return NextResponse.json(
       {
         error:

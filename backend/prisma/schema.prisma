@@ -8,22 +8,26 @@ datasource db {
 }
 
 model Biradari {
-  threshold  Int             @default(0)
-  elections  Election[]
-  concerns   Concern[]
-  people     Person[]
-  admins     Administrator[]
-  events     Audit[]
-  policy     String[]        @default([])
-  disabled   String[]        @default([])
-  logo       String?
-  setupHash  String?
-  setupUntil DateTime?
-  id         String          @id @default(uuid()) @db.Uuid
-  slug       String          @unique @db.VarChar(80)
-  name       String          @db.VarChar(160)
-  createdAt  DateTime        @default(now()) @db.Timestamptz(3)
-  updatedAt  DateTime        @updatedAt @db.Timestamptz(3)
+  approvalLimit  BigInt?
+  methods        Json            @default("{}")
+  welfareVersion Int             @default(0)
+  funds          Fund[]
+  threshold      Int             @default(0)
+  elections      Election[]
+  concerns       Concern[]
+  people         Person[]
+  admins         Administrator[]
+  events         Audit[]
+  policy         String[]        @default([])
+  disabled       String[]        @default([])
+  logo           String?
+  setupHash      String?
+  setupUntil     DateTime?
+  id             String          @id @default(uuid()) @db.Uuid
+  slug           String          @unique @db.VarChar(80)
+  name           String          @db.VarChar(160)
+  createdAt      DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime        @updatedAt @db.Timestamptz(3)
 
   @@map("biradaris")
 }
@@ -160,7 +164,7 @@ model MemberSession {
   digest   String        @id
   personId String        @db.Uuid
   account  MemberAccount @relation(fields: [personId], references: [personId], onDelete: Cascade)
-  expires  DateTime      
+  expires  DateTime
   portal   Boolean       @default(false)
 
   @@index([personId])
@@ -173,15 +177,15 @@ model Election {
   tenant       String        @db.Uuid
   family       Biradari      @relation(fields: [tenant], references: [id])
   reason       String
-  created      DateTime      @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)")) 
-  nominate     DateTime?     
-  review       DateTime?     
-  opens        DateTime?     
-  closes       DateTime?     
+  created      DateTime      @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+  nominate     DateTime?
+  review       DateTime?
+  opens        DateTime?
+  closes       DateTime?
   sealed       Boolean       @default(false)
   winner       String?       @db.Uuid
-  certified    DateTime?     
-  until        DateTime?     
+  certified    DateTime?
+  until        DateTime?
   decision     String        @default("")
   cancelled    Boolean       @default(false)
   candidates   Nomination[]
@@ -234,8 +238,78 @@ model Concern {
   author    String   @db.Uuid
   anonymous Boolean
   message   String
-  created   DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)")) 
+  created   DateTime @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
 
   @@index([tenant, recipient])
   @@map("presidential_concerns")
+}
+
+model Fund {
+  id          String       @id @default(uuid()) @db.Uuid
+  tenant      String       @db.Uuid
+  family      Biradari     @relation(fields: [tenant], references: [id])
+  name        String
+  description String       @default("")
+  balance     BigInt       @default(0)
+  donations   Donation[]
+  cases       Assistance[]
+
+  @@unique([tenant, name])
+  @@unique([tenant, id])
+  @@map("funds")
+}
+
+model Donation {
+  id        String    @id @default(uuid()) @db.Uuid
+  tenant    String    @db.Uuid
+  fundId    String    @db.Uuid
+  fund      Fund      @relation(fields: [tenant, fundId], references: [tenant, id])
+  member    String?   @db.Uuid
+  external  String    @default("")
+  anonymous Boolean
+  amount    BigInt
+  method    String
+  reference String
+  status    String
+  created   DateTime  @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+  verified  DateTime?
+
+  @@index([tenant, member])
+  @@map("welfare_donations")
+}
+
+model Assistance {
+  id         String    @id @default(uuid()) @db.Uuid
+  tenant     String    @db.Uuid
+  fundId     String    @db.Uuid
+  fund       Fund      @relation(fields: [tenant, fundId], references: [tenant, id])
+  member     String    @db.Uuid
+  direct     Boolean
+  amount     BigInt
+  reason     String
+  status     String
+  attachment Bytes?
+  filename   String?
+  approvedBy String?   @db.Uuid
+  decided    DateTime?
+  created    DateTime  @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+  payments   Payment[]
+
+  @@unique([tenant, id])
+  @@index([tenant, member])
+  @@map("welfare_cases")
+}
+
+model Payment {
+  id         String     @id @default(uuid()) @db.Uuid
+  tenant     String     @db.Uuid
+  caseId     String     @db.Uuid
+  assistance Assistance @relation(fields: [tenant, caseId], references: [tenant, id])
+  amount     BigInt
+  method     String
+  reference  String
+  created    DateTime   @default(dbgenerated("timezone('UTC'::text, CURRENT_TIMESTAMP)"))
+
+  @@index([tenant, caseId])
+  @@map("welfare_payments")
 }

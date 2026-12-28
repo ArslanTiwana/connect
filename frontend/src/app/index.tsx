@@ -1,3 +1,4 @@
+import WelfareFunds from "@/components/WelfareFunds";
 import { remember, restore } from "@/lib/credentials";
 import Elections from "@/components/Elections";
 import { useState, useEffectEvent, useEffect, type ReactNode } from "react";
@@ -35,6 +36,7 @@ import {
 
 type Page =
   | "login"
+  | "welfare"
   | "elections"
   | "help"
   | "failed"
@@ -145,6 +147,7 @@ export default function Home() {
     suspended: tr("Account suspended", "Account moattal hai"),
     home: t.welcome + ", " + (me?.name.split(" ")[0] || ""),
     profile: t.profile,
+    welfare: tr("Welfare funds", "Falah ke funds"),
     elections: tr("Presidential elections", "Sadar ka intikhab"),
     more,
     tree: "Shajra-e-Nasab",
@@ -504,6 +507,7 @@ export default function Home() {
   }
   const profileMenu = (
     <>
+      {menu(titles.welfare, "HeartHandshake", () => go("welfare"))}
       {menu(titles.elections, "ShieldCheck", () => go("elections"))}
       {menu(t.profile, "UserRound", () => go("profile"))}
       {menu(relatives, "UsersRound", () => go("family"))}
@@ -713,6 +717,7 @@ export default function Home() {
                 )}
               </Copy>
             )}
+            {menu(titles.welfare, "HeartHandshake", () => go("welfare"))}
             {menu(titles.elections, "ShieldCheck", () => go("elections"))}
             {menu(
               preview,
@@ -726,6 +731,8 @@ export default function Home() {
           </>
         );
       }
+      case "welfare":
+        return <WelfareFunds token={token} expired={clear} />;
       case "elections":
         return <Elections token={token} expired={clear} />;
       case "more":

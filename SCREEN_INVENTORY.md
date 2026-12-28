@@ -51,25 +51,25 @@ Design reference: owner-held Figma. IDs match the agreed 345 destination invento
 | M045 | No confidence | Implemented | Member → Presidential elections (English and Roman Urdu) |
 | M046 | Dialog • Support this motion? | Implemented | Member → Presidential elections (English and Roman Urdu) |
 | M047 | Early election initiated | Implemented | Member → Presidential elections (English and Roman Urdu) |
-| M048 | Welfare funds | Planned | — |
-| M049 | Zakat fund | Planned | — |
-| M050 | Sadaqah fund | Planned | — |
-| M051 | General welfare | Planned | — |
-| M052 | Contributors | Planned | — |
-| M053 | Payment method | Planned | — |
-| M054 | Bank transfer | Planned | — |
-| M055 | JazzCash | Planned | — |
-| M056 | Easypaisa | Planned | — |
-| M057 | Cash contribution | Planned | — |
-| M058 | Record contribution | Planned | — |
-| M059 | Anonymous contribution | Planned | — |
-| M060 | Awaiting verification | Planned | — |
-| M061 | My contributions | Planned | — |
-| M062 | Request assistance | Planned | — |
-| M063 | Dialog • Supporting document | Planned | — |
-| M064 | Dialog • Submit private request? | Planned | — |
-| M065 | My assistance requests | Planned | — |
-| M066 | Assistance payments | Planned | — |
+| M048 | Welfare funds | Implemented | Member → Welfare funds · English and Roman Urdu |
+| M049 | Zakat fund | Implemented | Member → Welfare funds · English and Roman Urdu |
+| M050 | Sadaqah fund | Implemented | Member → Welfare funds · English and Roman Urdu |
+| M051 | General welfare | Implemented | Member → Welfare funds · English and Roman Urdu |
+| M052 | Contributors | Implemented | Member → Welfare funds · English and Roman Urdu |
+| M053 | Payment method | Implemented | Member → Welfare funds · English and Roman Urdu |
+| M054 | Bank transfer | Implemented | Member → Welfare funds · English and Roman Urdu |
+| M055 | JazzCash | Implemented | Member → Welfare funds · English and Roman Urdu |
+| M056 | Easypaisa | Implemented | Member → Welfare funds · English and Roman Urdu |
+| M057 | Cash contribution | Implemented | Member → Welfare funds · English and Roman Urdu |
+| M058 | Record contribution | Implemented | Member → Welfare funds · English and Roman Urdu |
+| M059 | Anonymous contribution | Implemented | Member → Welfare funds · English and Roman Urdu |
+| M060 | Awaiting verification | Implemented | Member → Welfare funds · English and Roman Urdu |
+| M061 | My contributions | Implemented | Member → Welfare funds · English and Roman Urdu |
+| M062 | Request assistance | Implemented | Member → Welfare funds · English and Roman Urdu |
+| M063 | Dialog • Supporting document | Implemented | Member → Welfare funds · English and Roman Urdu |
+| M064 | Dialog • Submit private request? | Implemented | Member → Welfare funds · English and Roman Urdu |
+| M065 | My assistance requests | Implemented | Member → Welfare funds · English and Roman Urdu |
+| M066 | Assistance payments | Implemented | Member → Welfare funds · English and Roman Urdu |
 | M067 | Fundraising | Planned | — |
 | M068 | Education support | Planned | — |
 | M069 | New campaign | Planned | — |
@@ -263,24 +263,24 @@ Design reference: owner-held Figma. IDs match the agreed 345 destination invento
 | A054 | Dialog • Aggregate results only | Implemented | /admin#elections · schedule, voting, certification or history |
 | A055 | Confidential support | Implemented | /admin#elections · schedule, voting, certification or history |
 | A056 | Early election started | Implemented | /admin#elections · schedule, voting, certification or history |
-| A057 | Welfare ledger | Planned | — |
-| A058 | Fund categories | Planned | — |
-| A059 | Fund category | Planned | — |
-| A060 | Contributions | Planned | — |
-| A061 | Payment review | Planned | — |
-| A062 | Record contribution | Planned | — |
-| A063 | Member donation | Planned | — |
-| A064 | External donation | Planned | — |
-| A065 | Correct transaction | Planned | — |
-| A066 | Confidential requests | Planned | — |
-| A067 | Assistance review | Planned | — |
-| A068 | Installments | Planned | — |
-| A069 | Direct assistance | Planned | — |
-| A070 | Record disbursement | Planned | — |
-| A071 | Payment recorded | Planned | — |
-| A072 | Awaiting president | Planned | — |
-| A073 | Insufficient funds | Planned | — |
-| A074 | Approval limit | Planned | — |
+| A057 | Welfare ledger | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
+| A058 | Fund categories | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
+| A059 | Fund category | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
+| A060 | Contributions | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
+| A061 | Payment review | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
+| A062 | Record contribution | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
+| A063 | Member donation | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
+| A064 | External donation | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
+| A065 | Correct transaction | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
+| A066 | Confidential requests | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
+| A067 | Assistance review | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
+| A068 | Installments | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
+| A069 | Direct assistance | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
+| A070 | Record disbursement | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
+| A071 | Payment recorded | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
+| A072 | Awaiting president | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
+| A073 | Insufficient funds | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
+| A074 | Approval limit | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
 | A075 | Campaign approvals | Planned | — |
 | A076 | Campaign review | Planned | — |
 | A077 | Published campaign | Planned | — |
@@ -315,7 +315,7 @@ Design reference: owner-held Figma. IDs match the agreed 345 destination invento
 | A106 | Choose recipients | Planned | — |
 | A107 | Dialog • Send notification? | Planned | — |
 | A108 | Reports and exports | Planned | — |
-| A109 | Financial statements | Planned | — |
+| A109 | Financial statements | Implemented | /admin#welfare · ledger, contributions, assistance, settings and statements |
 | A110 | Export preview | Planned | — |
 | A111 | Activity log | Implemented | /admin#activity (owner review pending) |
 | A112 | Change details | Implemented | /admin#activity (owner review pending) |
@@ -335,14 +335,14 @@ Design reference: owner-held Figma. IDs match the agreed 345 destination invento
 | A126 | Dialog • Permanently delete? | Implemented | /admin#archives (owner review pending) |
 | A127 | Complaint identity | Planned | — |
 | P001 | President sign-in | Implemented | /president · restricted sign-in, term and private inbox |
-| P002 | President dashboard | Partial | /president · restricted sign-in, term and private inbox |
-| P003 | Disbursement approvals | Planned | — |
-| P004 | Review payment | Planned | — |
-| P005 | Supporting document | Planned | — |
-| P006 | Dialog • Approve payment? | Planned | — |
-| P007 | Dialog • Decline payment? | Planned | — |
-| P008 | Decision recorded | Planned | — |
-| P009 | Confidential assistance | Planned | — |
+| P002 | President dashboard | Partial | /president · restricted sign-in, term, private inbox and welfare approvals. Announcements pending |
+| P003 | Disbursement approvals | Implemented | /president · Welfare approvals and confidential cases |
+| P004 | Review payment | Implemented | /president · Welfare approvals and confidential cases |
+| P005 | Supporting document | Implemented | /president · Welfare approvals and confidential cases |
+| P006 | Dialog • Approve payment? | Implemented | /president · Welfare approvals and confidential cases |
+| P007 | Dialog • Decline payment? | Implemented | /president · Welfare approvals and confidential cases |
+| P008 | Decision recorded | Implemented | /president · Welfare approvals and confidential cases |
+| P009 | Confidential assistance | Implemented | /president · Welfare approvals and confidential cases |
 | P010 | Private complaints | Partial | /president · restricted sign-in, term and private inbox |
 | P011 | Complaint to president | Partial | /president · restricted sign-in, term and private inbox |
 | P012 | Official announcements | Planned | — |
