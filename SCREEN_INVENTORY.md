@@ -10,8 +10,8 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | M002 | Reset your password | Implemented | Member app → Sign in (web verified, device review pending) |
 | M003 | Sign-in failed | Implemented | Member app → Sign in (web verified, device review pending) |
 | M004 | Account suspended | Implemented | Member app → Sign in (web verified, device review pending) |
-| M005 | Member home | Partial | Member app → Home · Notifications, unread count and priority invitation |
-| M006 | More | Partial | More → Notifications and enabled modules |
+| M005 | Member home | Implemented | Home → enabled modules, notifications and family shortcuts |
+| M006 | More | Implemented | More → enabled modules, family profiles, privacy and settings |
 | M007 | Shajra-e-Nasab | Implemented | Explore family tree (web tested, native bundles exported, device check pending) |
 | M008 | Shajra-e-Nasab | Implemented | Explore family tree (web tested, native bundles exported, device check pending) |
 | M009 | Shajra-e-Nasab | Implemented | Explore family tree (web tested, native bundles exported, device check pending) |
@@ -189,26 +189,26 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | M181 | My profile | Implemented | Member app → Profile → My professional profile |
 | M182 | Edit profile | Implemented | Member app → Profile (web verified, device review pending) |
 | M183 | Settings | Implemented | Settings → Notification preferences, account, language and appearance |
-| M184 | Account | Implemented | Member → Settings → Account → Request deactivation |
-| M185 | Change password | Implemented | Member app → Settings (web verified, device review pending) |
-| M186 | Privacy | Implemented | Member app → Settings (web verified, device review pending) |
+| M184 | Account | Implemented | Settings → Account → username, status, change password and request deactivation |
+| M185 | Change password | Implemented | Settings → Account → Change password · other sessions end on save |
+| M186 | Privacy | Implemented | Settings → Privacy · separate contact audiences and preview |
 | M187 | Name and photo | Implemented | Member app → Settings (web verified, device review pending) |
 | M188 | Additional relatives | Implemented | Member app → Settings (web verified, device review pending) |
 | M189 | Dialog • Show name and photo? | Implemented | Member app → Settings (web verified, device review pending) |
-| M190 | Dialog • Who can see this? | Partial | Member app → Settings (audience page) |
-| M191 | Preview profile | Implemented | Member app → Settings (web verified, device review pending) |
-| M192 | Preview profile | Implemented | Member app → Settings (web verified, device review pending) |
+| M190 | Dialog • Who can see this? | Implemented | Settings → Privacy → phone, email or address · Save, Cancel or choose members |
+| M191 | Preview profile | Implemented | Settings → Privacy → Preview profile → choose relative |
+| M192 | Preview profile | Implemented | Preview profile → filtered identity, contacts and professional information |
 | M193 | Language | Implemented | Member app → Settings (web verified, device review pending) |
 | M194 | Assalam-o-Alaikum, Ali | Implemented | Member app → Settings (web verified, device review pending) |
 | M195 | Appearance | Implemented | Member app → Settings (web verified, device review pending) |
 | M196 | Assalam-o-Alaikum, Ali | Implemented | Member app → Settings (web verified, device review pending) |
 | M197 | Dialog • Sign out? | Implemented | Member app → Settings (web verified, device review pending) |
-| M198 | Loading your family | Partial | Member app → Access (loading indicator) |
-| M199 | Connection lost | Partial | Member app → Access (inline retry) |
+| M198 | Loading your family | Implemented | Startup → family loading state during session restore |
+| M199 | Connection lost | Implemented | Startup → connection lost → retry read-only restore or return to sign-in |
 | M200 | No invitations yet | Implemented | Member → Family events · English and Roman Urdu |
-| M201 | Access restricted | Planned | — |
-| M202 | Module unavailable | Planned | — |
-| M203 | Session expired | Partial | Member app → Access (sign-in notice) |
+| M201 | Access restricted | Implemented | Member access paused → contact administration and return to sign-in |
+| M202 | Module unavailable | Implemented | Unavailable section → back to Home · disabled modules hidden on refresh |
+| M203 | Session expired | Implemented | Expired or revoked session → clear member view and return to sign-in |
 | A001 | Administration | Implemented | /admin#overview (owner review pending) |
 | A002 | Verification code | Implemented | /admin#overview (owner review pending) |
 | A003 | Overview | Implemented | Overview → connection coverage and filtered registry shortcuts. Full audit history remains under Activity log. |
@@ -239,15 +239,15 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | A028 | Registry tree | Implemented | Registry tree → quick profile → Add relative or Manage connections |
 | A029 | Founding ancestors | Implemented | /admin#registry (owner review pending) |
 | A030 | Dialog • Export family records | Implemented | /admin#registry (owner review pending) |
-| A031 | Member accounts | Implemented | /admin#accounts (owner review pending) |
+| A031 | Member accounts | Implemented | /admin#accounts · search, filter and manage access |
 | A032 | Create account | Implemented | Member accounts → Create account → copy sign-in details |
-| A033 | Member access | Implemented | /admin#accounts (owner review pending) |
-| A034 | Dialog • Reset password? | Implemented | /admin#accounts (owner review pending) |
-| A035 | Edit username | Implemented | /admin#accounts (owner review pending) |
-| A036 | Dialog • Suspend access? | Implemented | /admin#accounts (owner review pending) |
-| A037 | Dialog • Reactivate account? | Implemented | /admin#accounts (owner review pending) |
-| A038 | Administrator security | Implemented | /admin#security (owner review pending) |
-| A039 | Verification setup | Implemented | /admin#security (owner review pending) |
+| A033 | Member access | Implemented | Member accounts → Manage → review and confirm changes |
+| A034 | Dialog • Reset password? | Implemented | Manage → Reset password → review → confirm → copy new credentials |
+| A035 | Edit username | Implemented | Manage → Username → review and confirm |
+| A036 | Dialog • Suspend access? | Implemented | Manage → Allow sign-in off → confirm suspension |
+| A037 | Dialog • Reactivate account? | Implemented | Manage → Allow sign-in on → confirm reactivation |
+| A038 | Administrator security | Implemented | /admin#security · change password and optional two-factor setup |
+| A039 | Verification setup | Implemented | My security → Set up authenticator → verify six-digit code |
 | A040 | Presidential elections | Implemented | /admin#elections · schedule, voting, certification or history |
 | A041 | Schedule election | Implemented | /admin#elections · schedule, voting, certification or history |
 | A042 | Early election | Implemented | /admin#elections · schedule, voting, certification or history |
@@ -330,7 +330,7 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | A119 | Family branding | Implemented | /admin#settings (owner review pending) |
 | A120 | Module availability | Partial | /admin#settings (owner review pending) |
 | A121 | Dialog • Disable selected module? | Implemented | /admin#settings (owner review pending) |
-| A122 | Default identity policy | Implemented | /admin#settings (owner review pending) |
+| A122 | Default identity policy | Implemented | Family settings → Default identity policy · super admin only |
 | A123 | Manual backup | Planned | — |
 | A124 | Backup created | Planned | — |
 | A125 | Restricted actions | Implemented | /admin#archives and /admin#requests · restricted actions |

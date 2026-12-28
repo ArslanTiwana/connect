@@ -393,7 +393,7 @@ export default function AdminPage() {
         const credentials =
           b.op === "save"
             ? b.account
-            : b.op === "account" && b.createOnly
+            : b.op === "account" && (b.createOnly || b.password)
               ? b
               : undefined;
         if (
@@ -411,6 +411,7 @@ export default function AdminPage() {
           open(undefined);
           provide({
             name: name || "Member",
+            reset: b.op === "account" && !b.createOnly,
             username: String(credentials.username).trim().toLowerCase(),
             password: String(credentials.password),
           });

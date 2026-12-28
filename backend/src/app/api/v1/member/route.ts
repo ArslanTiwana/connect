@@ -15,16 +15,22 @@ import { limit, matches, encode } from "@/lib/security";
 import { issue, identify, revokeMember, duration } from "@/lib/member-access";
 import { person, username, password, id, InputError } from "@/lib/registry";
 import { approvedRelatives, memberView } from "../../../../../../family-graph";
-import { detailsFor, validRecipients } from "../../../../../../member-profile";
+import {
+  detailsFor,
+  validRecipients,
+  memberModules,
+} from "../../../../../../member-profile";
 
 const origin = "https://tiwanaconnect-mobile.vercel.app";
 const headers = {
   "Access-Control-Allow-Origin": origin,
   "Cache-Control": "private, no-store",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Member-View",
 };
 const cookie = "tc_member";
+// The binding can detect a shared browser changing accounts. It cannot authenticate a request.
+const viewKey = (token: string) => hash("member-view/" + token);
 const respond = (data: unknown, status = 200) =>
   NextResponse.json(data, { status, headers });
 export function OPTIONS() {
@@ -62,6 +68,7 @@ const action = z.discriminatedUnion("op", [
     password: z.string().min(1).max(128),
   }),
   z.object({ op: z.literal("home") }),
+  z.object({ op: z.literal("access") }).strict(),
   z.object({ op: z.literal("governance"), change: z.unknown() }),
   z.object({ op: z.literal("logout") }),
   z.object({ op: z.literal("edit"), updated: editVersion, details }),
@@ -106,6 +113,9 @@ export async function POST(req: NextRequest) {
     )
       throw new Problem("invalid");
     const a = action.parse({ op: "login", ...body });
+    const binding = req.headers.get("x-member-view");
+    if (cookieMode && a.op !== "login" && binding && binding !== viewKey(token))
+      throw new Problem("expired", 401);
     // A new browser has no member session to restore, even while the database wakes up.
     if (a.op === "home" && !token) throw new Problem("expired", 401);
     const db = getDb();
@@ -157,8 +167,16 @@ export async function POST(req: NextRequest) {
             ["Registry", "Member accounts"].includes(k),
           )
         )
-          throw new Problem(login ? "unavailable" : "expired", 401);
+          throw new Problem("restricted", 403);
         const me = p.id;
+        const modules = memberModules(family.disabled, p.deceased);
+        if (a.op === "access") return { data: { modules } };
+        const moduleKey = a.op === "governance" ? "elections" : a.op;
+        if (
+          Object.hasOwn(modules, moduleKey) &&
+          !modules[moduleKey as keyof typeof modules]
+        )
+          throw new Problem("disabled", 403);
         if (a.op === "notifications") {
           try {
             return {
@@ -496,12 +514,10 @@ export async function POST(req: NextRequest) {
             tree,
             owner,
             policy: family.policy,
-            notificationsEnabled:
-              !p.deceased && !family.disabled.includes("Notifications"),
-            requestsEnabled:
-              !p.deceased && !family.disabled.includes("Member requests"),
-            networkEnabled:
-              !p.deceased && !family.disabled.includes("Professional network"),
+            modules,
+            notificationsEnabled: modules.notifications,
+            requestsEnabled: modules.requests,
+            networkEnabled: modules.network,
             expires: session
               ? Date.now() + duration * 1000
               : activeSession!.expires,
@@ -520,6 +536,9 @@ export async function POST(req: NextRequest) {
     if ("calendar" in result.data) notifyAfter(result.data.calendar?.dispatch);
     const res = respond({
       ...result.data,
+      ...(cookieMode && "tree" in result.data
+        ? { view: viewKey(result.session || token) }
+        : {}),
       ...(!cookieMode && result.session ? { token: result.session } : {}),
     });
     if (cookieMode && result.session !== undefined)

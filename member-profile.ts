@@ -25,7 +25,23 @@ export type Preferences = {
   visible: boolean;
   extra: string[];
 };
+// Navigation and the member API use the same family module switches.
+export function memberModules(disabled: readonly string[], deceased: boolean) {
+  const enabled = (key: string) => !disabled.includes(key);
+  return {
+    elections: enabled("Elections"),
+    welfare: enabled("Welfare"),
+    fundraising: enabled("Fundraising"),
+    events: enabled("Events"),
+    feed: enabled("Newsfeed"),
+    network: !deceased && enabled("Professional network"),
+    requests: !deceased && enabled("Member requests"),
+    notifications: !deceased && enabled("Notifications"),
+  };
+}
+export type MemberModules = ReturnType<typeof memberModules>;
 export type MemberHome = {
+  modules: MemberModules;
   expires: number;
   notificationsEnabled: boolean;
   requestsEnabled: boolean;

@@ -33,7 +33,6 @@ import {
 import {
   Title,
   DateField,
-  Password,
   Username,
   Avatar,
   Modal,
@@ -58,6 +57,15 @@ function Account({
   run,
   busy,
 }: Controls & { p: Member; close: () => void }) {
+  const [reset, setReset] = useState(false);
+  const [active, allow] = useState(p.account?.active ?? true);
+  const [review, setReview] = useState<string[]>([]);
+  const [username, edit] = useState(p.account?.username ?? "");
+  const changed =
+    !p.account ||
+    reset ||
+    active !== p.account.active ||
+    username.trim().toLowerCase() !== p.account.username;
   return (
     <Modal
       title={p.account ? "Manage account" : "Create account"}
@@ -68,44 +76,112 @@ function Account({
         onSubmit={async (e) => {
           e.preventDefault();
           const b = form(e.currentTarget);
-          if (
-            p.account &&
-            (b.password || !!b.active !== p.account.active) &&
-            !confirm("Save access changes for " + p.name + "?")
-          )
+          if (p.account && !review.length) {
+            const changes: string[] = [];
+            const u = String(b.username).trim().toLowerCase();
+            if (u !== p.account.username)
+              changes.push("Change username to " + u);
+            if (reset) changes.push("Reset password");
+            if (active !== p.account.active)
+              changes.push(active ? "Reactivate account" : "Suspend access");
+            if (changes.length) setReview(changes);
             return;
+          }
           if (
             await run({
               op: "account",
+              expected: p.account,
               id: p.id,
               ...b,
-              active: !!b.active,
+              active,
               createOnly: !p.account,
             })
           )
             close();
         }}
       >
-        <strong>{p.name}</strong>
-        {p.account ? (
-          <>
-            <Username value={p.account.username} />
-            <Password label="Reset password (optional)" optional />
-          </>
-        ) : (
-          <AccountFields name={p.name} people={data.people} />
+        <div className="bar">
+          <strong>{p.name}</strong>
+          <Status p={p} />
+        </div>
+        {p.deceased && (
+          <p className="notice">
+            This member is recorded as deceased. Administration decides whether
+            access stays active.
+          </p>
         )}
-        <label className="check">
-          <input
-            name="active"
-            type="checkbox"
-            defaultChecked={p.account?.active ?? true}
-          />
-          Allow sign-in
-        </label>
-        <button disabled={busy} className="primary">
-          {p.account ? "Save changes" : "Create account"}
-        </button>
+        <div hidden={!!review.length}>
+          <div className="stack">
+            {p.account ? (
+              <>
+                <Username value={p.account.username} onEdit={edit} />
+                <label className="access-toggle">
+                  <span>Reset password</span>
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    checked={reset}
+                    onChange={(e) => setReset(e.target.checked)}
+                  />
+                </label>
+                {reset && (
+                  <AccountFields reset name={p.name} people={data.people} />
+                )}
+              </>
+            ) : (
+              <AccountFields name={p.name} people={data.people} />
+            )}
+            <label className="access-toggle">
+              <span>Allow sign-in</span>
+              <input
+                role="switch"
+                type="checkbox"
+                checked={active}
+                onChange={(e) => allow(e.target.checked)}
+              />
+            </label>
+            {!active && (
+              <small>
+                The family record will stay in the registry. This member cannot
+                sign in until access is restored.
+              </small>
+            )}
+          </div>
+        </div>
+        {review.length > 0 && (
+          <>
+            <h2>
+              {review.length === 1 ? review[0] + "?" : "Confirm access changes"}
+            </h2>
+            {review.length > 1 && (
+              <ul>
+                {review.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            )}
+            <p>
+              {!active || p.account?.active
+                ? "This will sign the member out on all devices."
+                : "The member will be able to sign in again."}{" "}
+              Their family record and relationships will stay unchanged.
+            </p>
+          </>
+        )}
+        <div className="bar">
+          {review.length > 0 && (
+            <button type="button" disabled={busy} onClick={() => setReview([])}>
+              Back
+            </button>
+          )}
+          <button disabled={busy || !changed} className="primary">
+            {review.length
+              ? "Confirm changes"
+              : p.account
+                ? "Review changes"
+                : "Create account"}
+          </button>
+        </div>
       </form>
     </Modal>
   );

@@ -1,7 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { memberView, approvedRelatives } from "../../family-graph.ts";
-import { detailsFor, validRecipients } from "../../member-profile.ts";
+import {
+  detailsFor,
+  validRecipients,
+  memberModules,
+} from "../../member-profile.ts";
 const people = ["A", "B", "C", "D"].map((id, i) => ({
   id,
   name: "Person " + id,
@@ -85,4 +89,73 @@ test("selected visibility grants are checked against the family and owner", () =
     }),
     false,
   );
+});
+
+test("family module switches map to the corresponding member entry points", () => {
+  const catalog = {
+    elections: "Elections",
+    welfare: "Welfare",
+    fundraising: "Fundraising",
+    events: "Events",
+    feed: "Newsfeed",
+    network: "Professional network",
+    requests: "Member requests",
+    notifications: "Notifications",
+  };
+  for (const [key, right] of Object.entries(catalog)) {
+    const modules = memberModules([right], false);
+    assert.deepEqual(
+      Object.keys(modules).filter((k) => !modules[k]),
+      [key],
+    );
+  }
+  assert.ok(Object.values(memberModules([], false)).every(Boolean));
+  assert.ok(
+    Object.values(memberModules(Object.values(catalog), false)).every(
+      (v) => !v,
+    ),
+  );
+});
+test("policy uses the viewer’s relationship to the profile owner", () => {
+  const allowed = (viewer, policy) =>
+    approvedRelatives(people, links, viewer, [policy]);
+  assert.equal(allowed("A", "Father").has("B"), true);
+  assert.equal(allowed("B", "Father").has("A"), false);
+  assert.equal(allowed("B", "Daughter").has("A"), true);
+  assert.equal(allowed("B", "Son").has("A"), false);
+});
+test("sibling access needs an active shared biological parent", () => {
+  const edges = [...links, { ...links[0], target: "D" }];
+  const check = (rows, policy) =>
+    approvedRelatives(rows, edges, "D", policy).has("B");
+  assert.equal(check(people, ["Brother"]), true);
+  assert.equal(check(people, ["Sister"]), false);
+  assert.equal(check(people.slice(1), ["Brother"]), false);
+  for (const kind of ["Step", "Adoptive"]) {
+    edges[1].kind = kind;
+    assert.equal(check(people, ["Brother"]), false);
+  }
+});
+test("spouse visibility ends when a marriage becomes historical", () => {
+  for (const state of ["Married", "Divorced", "Widowed"]) {
+    const edges = [{ ...links[0], source: "D", kind: "Marriage", state }];
+    for (const viewer of ["B", "D"]) {
+      const other = viewer === "B" ? "D" : "B";
+      assert.equal(
+        approvedRelatives(people, edges, viewer, ["Spouse"]).has(other),
+        state === "Married",
+      );
+    }
+  }
+});
+test("contacts set to hidden stay private even when a name is visible to everyone", () => {
+  const publicRows = people.map((p) => ({ ...p, visible: true }));
+  const b = memberView(publicRows, links, "A", ["Father"]).people[1];
+  const raw = {
+    ...details,
+    contact: { ...details.contact, phone: { mode: "Hidden", selected: ["A"] } },
+  };
+  assert.equal(detailsFor(b, raw, "A", true).phone, "");
+  assert.equal(detailsFor(b, raw, "B", true).phone, details.phone);
+  assert.equal(detailsFor(b, raw, "D", false).email, details.email);
 });

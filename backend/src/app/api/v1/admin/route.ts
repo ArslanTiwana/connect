@@ -794,6 +794,17 @@ async function change(tx: Prisma.TransactionClient, s: Session, b: Body) {
     const u = username.parse(b.username),
       active = z.boolean().parse(b.active);
     const existing = await tx.memberAccount.findUnique({ where: { personId } });
+    if (b.expected) {
+      const expected = z
+        .object({ username, active: z.boolean() })
+        .parse(b.expected);
+      ensure(
+        existing &&
+          existing.username === expected.username &&
+          existing.active === expected.active,
+        "This account changed. Refresh before editing access.",
+      );
+    }
     if (b.createOnly)
       ensure(
         !existing,
@@ -827,7 +838,8 @@ async function change(tx: Prisma.TransactionClient, s: Session, b: Body) {
       personId,
       [
         active ? "Active" : "Suspended",
-        ...(b.password ? ["Password set"] : []),
+        ...(existing && existing.username !== u ? ["Username changed"] : []),
+        ...(b.password ? [existing ? "Password reset" : "Password set"] : []),
       ],
     );
   } else if (op === "file") {

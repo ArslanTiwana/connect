@@ -31,16 +31,19 @@ export function approvedRelatives(
   me: string,
   policy: string[],
 ) {
+  // A shared parent outside this active tree must not create a sibling grant.
+  const ids = new Set(active.map((p) => p.id));
+  const current = links.filter((e) => ids.has(e.source) && ids.has(e.target));
   const viewer = active.find((p) => p.id === me);
   if (!viewer) throw Error("Inactive member");
   const isMale = viewer.gender === "Male",
     allowed = new Set([me]);
   const parents = new Set(
-    links
+    current
       .filter((e) => e.kind === "Biological" && e.target === me)
       .map((e) => e.source),
   );
-  for (const e of links) {
+  for (const e of current) {
     if (
       e.kind === "Marriage" &&
       e.state === "Married" &&

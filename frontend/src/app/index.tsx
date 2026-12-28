@@ -26,16 +26,24 @@ import {
 } from "react-native";
 import { useLanguage } from "@/i18n";
 import { useTheme, tokens } from "@/theme";
-import { Action, typography } from "@/components/ui";
+import { Action, Card, typography } from "@/components/ui";
 import { Face, Field, Row, Copy, Entry } from "@/components/MemberUI";
 import Icon from "@/components/Icon";
 import type { IconName } from "@/components/icon-types";
 import FamilyScreen from "@/components/Family";
-import { request, browserSession, MemberError, type Reply } from "@/lib/member";
+import {
+  request,
+  observeAccess,
+  browserSession,
+  MemberError,
+  type Reply,
+} from "@/lib/member";
 import { type Person, direction, other } from "../../../family-graph";
 import {
   type ContactKey,
   type MemberHome,
+  type MemberModules,
+  memberModules,
   type Details,
   type Preferences,
   type PublicProfile,
@@ -47,6 +55,9 @@ import {
 
 type Page =
   | "login"
+  | "expired"
+  | "offline"
+  | "restricted"
   | "notifications"
   | "requests"
   | "network"
@@ -67,7 +78,6 @@ type Page =
   | "edit"
   | "privacy"
   | "name"
-  | "audience"
   | "choose"
   | "preview"
   | "account"
@@ -95,7 +105,7 @@ const blank: Details = {
   email: "",
   address: "",
 };
-type Dialog = "logout" | "reveal" | "discard" | "";
+type Dialog = "audience" | "logout" | "reveal" | "discard" | "";
 export default function Home() {
   const { t, language, setLanguage } = useLanguage(),
     { mode, colors, setMode } = useTheme();
@@ -115,7 +125,9 @@ export default function Home() {
     [pass, P] = useState(""),
     [current, C] = useState(""),
     [confirm, K] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true),
+    [attempt, retry] = useState(0);
+  const [audience, selectAudience] = useState<Audience>("Hidden");
   const [home, H] = useState<MemberHome>(),
     [token, setToken] = useState("");
   const [stack, nav] = useState<Page[]>(["login"]),
@@ -169,6 +181,9 @@ export default function Home() {
   const lookup = tr("Search by name", "Naam se talash karein");
   const titles: Record<Page, string> = {
     login: t.welcome,
+    restricted: tr("Access restricted", "Rasai band hai"),
+    offline: tr("Connection lost", "Rabita toot gaya"),
+    expired: tr("Session expired", "Session khatam ho gaya"),
     help: tr("Reset your password", "Password reset karein"),
     failed: tr("Sign-in failed", "Sign in nahi hua"),
     suspended: tr("Account suspended", "Account moattal hai"),
@@ -187,7 +202,6 @@ export default function Home() {
     edit: tr("Edit profile", "Profile badlein"),
     privacy,
     name: namePhoto,
-    audience: tr("Who can see this?", "Kaun dekh sakta hai?"),
     choose:
       field === "extra"
         ? tr("Additional relatives", "Mazeed rishtedaar")
@@ -252,7 +266,7 @@ export default function Home() {
   }
   const follow = useEffectEvent((id: string) => {
     if (id.startsWith("notice:")) {
-      if (home?.notificationsEnabled) openCenter(id.slice(7));
+      openCenter(id.slice(7));
     } else if (id.startsWith("post:")) openFeed(id.slice(5));
     else openEvents(id);
     queueInvite("");
@@ -276,7 +290,16 @@ export default function Home() {
     if (page === "edit" || page === "choose") show("discard");
     else back();
   }
-  function clear() {
+  function clear(
+    next: "login" | "expired" | "restricted" | "suspended" = "login",
+  ) {
+    setTargetNotice(undefined);
+    setTarget("");
+    start("");
+    requestSet("");
+    postSet("");
+    inviteSet("");
+    queueInvite("");
     void remember("");
     setToken("");
     H(undefined);
@@ -291,12 +314,13 @@ export default function Home() {
     C("");
     K("");
     U("");
-    go("login", true);
+    go(next, true);
   }
   function update(r: Reply) {
     if (!r.tree || !r.owner) throw new Error();
     H({
       tree: r.tree,
+      modules: r.modules ?? memberModules([], false),
       networkEnabled: r.networkEnabled,
       notificationsEnabled: r.notificationsEnabled,
       requestsEnabled: r.requestsEnabled,
@@ -305,6 +329,7 @@ export default function Home() {
       family: r.family,
       expires: r.expires,
     });
+    if (r.view && browserSession()) setToken(r.view);
     if (r.token) {
       setToken(r.token);
       void remember(r.token);
@@ -321,12 +346,15 @@ export default function Home() {
     } catch (e) {
       const reason = e instanceof MemberError ? e.message : "offline";
       if (reason === "expired") {
-        clear();
-        E(tr("Please sign in again.", "Dobara sign in karein."));
+        clear("expired");
+      } else if (reason === "restricted") {
+        clear("restricted");
       } else if (reason === "suspended") {
-        clear();
-        go("suspended");
-      } else if (reason === "credentials") {
+        clear("suspended");
+      } else if (
+        reason === "credentials" ||
+        (reason === "invalid" && body.username)
+      ) {
         P("");
         go("failed");
       } else if (reason === "current")
@@ -372,19 +400,46 @@ export default function Home() {
       B(false);
     }
   }
-  const fallback = useEffectEvent(() =>
-    tr("Unable to reconnect. Sign in to try again.", "Dobara sign in karein."),
-  );
-  const expired = useEffectEvent(() => {
-    clear();
-    E(tr("Please sign in again.", "Dobara sign in karein."));
+  function sessionEnded() {
+    clear("expired");
+  }
+  const expired = useEffectEvent(sessionEnded);
+  const startupError = useEffectEvent((reason: string, hadToken: boolean) => {
+    if (reason === "expired") clear(hadToken ? "expired" : "login");
+    else if (reason === "restricted") clear("restricted");
+    else go("offline", true);
   });
-
+  function withAccess(h: MemberHome, modules: MemberModules): MemberHome {
+    return {
+      ...h,
+      modules,
+      networkEnabled: modules.network,
+      requestsEnabled: modules.requests,
+      notificationsEnabled: modules.notifications,
+    };
+  }
+  const accessChanged = useEffectEvent(
+    (reason: "restricted" | "disabled", op: unknown) => {
+      if (reason === "restricted") return clear("restricted");
+      const key = op === "governance" ? "elections" : String(op);
+      H((h) => {
+        if (!h || !Object.hasOwn(h.modules, key)) return h;
+        const modules = { ...h.modules, [key]: false };
+        return withAccess(h, modules);
+      });
+    },
+  );
+  useEffect(() => {
+    if (!token) return;
+    return observeAccess(token, (reason, op) => accessChanged(reason, op));
+  }, [token]);
   useEffect(() => {
     let live = true;
+    let hadToken = false;
     restore()
       .then(async (saved) => {
         if (!live || (!saved && !browserSession())) return;
+        hadToken = !!saved;
         // Retry only the read-only startup check. User actions must never be replayed.
         const checkSession = () => request({ op: "home" }, saved || "");
         const r = await checkSession().catch((e: unknown) => {
@@ -400,8 +455,7 @@ export default function Home() {
         }
       })
       .catch((e) => {
-        if (live && e.message === "expired") void remember("");
-        if (live && e.message !== "expired") E(fallback());
+        if (live) startupError(e.message, hadToken);
       })
       .finally(() => {
         if (live) setLoading(false);
@@ -409,14 +463,24 @@ export default function Home() {
     return () => {
       live = false;
     };
-  }, []);
+  }, [attempt]);
   function refresh() {
     void run({ op: "home" }, (r) => {
       update(r);
       N(tr("Family records refreshed.", "Khandani record taza ho gaya."));
     });
   }
-  const resume = useEffectEvent(() => refresh());
+  const resume = useEffectEvent(async () => {
+    if (!home || busy) return;
+    if (page === "home") return refresh();
+    // Recheck the session without overwriting unsaved edits or their version.
+    try {
+      const { modules } = await request({ op: "access" }, token, home.expires);
+      if (modules) H((h) => (h === home ? withAccess(h, modules) : h));
+    } catch (e) {
+      if (e instanceof MemberError && e.message === "expired") sessionEnded();
+    }
+  });
   useEffect(() => {
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
       if (dialog) {
@@ -440,7 +504,7 @@ export default function Home() {
     const sub = AppState.addEventListener("change", (state) => {
       if (state === "active") {
         if (home.expires <= Date.now()) expired();
-        else if (page === "home") resume();
+        else void resume();
       }
     });
     return () => {
@@ -481,7 +545,14 @@ export default function Home() {
     Q("");
     show("");
     nav((v) => v.slice(0, v.lastIndexOf(page) + 1));
-    N(tr("Changes saved.", "Tabdeeliyan mehfooz ho gayi hain."));
+    N(
+      page === "account"
+        ? tr(
+            "Password changed. Other devices have been signed out.",
+            "Password badal gaya. Doosri devices par sign out ho gaya.",
+          )
+        : tr("Changes saved.", "Tabdeeliyan mehfooz ho gayi hain."),
+    );
   }
   function privacyPage() {
     if (!home) return;
@@ -497,7 +568,11 @@ export default function Home() {
   }
   function choose(key: ContactKey | "extra") {
     F(key);
-    L(key === "extra" ? prefs!.extra : prefs!.contact[key].selected);
+    L(
+      (key === "extra" ? prefs!.extra : prefs!.contact[key].selected).filter(
+        (id) => member(id),
+      ),
+    );
     go("choose");
   }
   function access(mode: Audience, ids: string[] = []) {
@@ -592,7 +667,14 @@ export default function Home() {
               <Entry
                 key={k}
                 label={labels[k]}
-                value={p[k] || (as ? hidden : "")}
+                value={
+                  p[k] ||
+                  (as
+                    ? home?.owner[k]
+                      ? hidden
+                      : tr("Not provided", "Darj nahi kiya")
+                    : "")
+                }
               />
             ))}
           </>
@@ -604,15 +686,19 @@ export default function Home() {
     <>
       {home?.notificationsEnabled &&
         menu(titles.notifications, "Bell", () => openCenter())}
-      {menu(titles.welfare, "HeartHandshake", () => modulePage("welfare"))}
-      {menu(titles.fundraising, "Megaphone", () => modulePage("fundraising"))}
-      {menu(titles.feed, "BookOpen", () => openFeed())}
+      {home?.modules.welfare &&
+        menu(titles.welfare, "HeartHandshake", () => modulePage("welfare"))}
+      {home?.modules.fundraising &&
+        menu(titles.fundraising, "Megaphone", () => modulePage("fundraising"))}
+      {home?.modules.feed && menu(titles.feed, "BookOpen", () => openFeed())}
       {home?.requestsEnabled &&
         menu(titles.requests, "Mail", () => openRequests())}
       {home?.networkEnabled &&
         menu(titles.network, "BriefcaseBusiness", () => openNetwork())}
-      {menu(titles.events, "CalendarDays", () => openEvents())}
-      {menu(titles.elections, "ShieldCheck", () => modulePage("elections"))}
+      {home?.modules.events &&
+        menu(titles.events, "CalendarDays", () => openEvents())}
+      {home?.modules.elections &&
+        menu(titles.elections, "ShieldCheck", () => modulePage("elections"))}
       {menu(t.profile, "UserRound", () => go("profile"))}
       {menu(relatives, "UsersRound", () => go("family"))}
       {menu(privacy, "ShieldCheck", privacyPage)}
@@ -621,6 +707,48 @@ export default function Home() {
   );
   function content(): ReactNode {
     switch (page) {
+      case "expired":
+      case "restricted":
+      case "offline":
+        return (
+          <Card>
+            <Icon
+              name={page === "offline" ? "RefreshCw" : "LockKeyhole"}
+              color={colors.coral}
+              size={32}
+            />
+            <Copy>
+              {page === "expired"
+                ? tr(
+                    "Sign in again to continue. Your family details have been cleared from this screen.",
+                    "Dobara sign in karein. Is screen se khandani maloomat hata di gayi hain.",
+                  )
+                : page === "offline"
+                  ? tr(
+                      "We couldn’t load your family. Check your connection and try again.",
+                      "Khandani record nahi khul saka. Internet check karein aur dobara koshish karein.",
+                    )
+                  : tr(
+                      "Member access is currently paused. Contact your family administrator for help.",
+                      "Filhaal members ki rasai band hai. Madad ke liye intizamiya se rabta karein.",
+                    )}
+            </Copy>
+            {page === "offline" && (
+              <Action
+                label={tr("Try again", "Dobara koshish karein")}
+                onPress={() => {
+                  setLoading(true);
+                  retry((n) => n + 1);
+                }}
+              />
+            )}
+            <Action
+              secondary={page === "offline"}
+              label={tr("Back to sign in", "Sign in par wapas")}
+              onPress={() => go("login", true)}
+            />
+          </Card>
+        );
       case "login":
         return (
           <>
@@ -738,6 +866,28 @@ export default function Home() {
         );
     }
     if (!home || !me || !tree) return null;
+    if (
+      Object.hasOwn(home.modules, page) &&
+      !home.modules[page as keyof typeof home.modules]
+    )
+      return (
+        <Card>
+          <Icon name="LockKeyhole" color={colors.coral} size={30} />
+          <Copy kind="title">
+            {tr("Module unavailable", "Yeh sahulat dastiyab nahi")}
+          </Copy>
+          <Copy>
+            {tr(
+              "This section is unavailable for your account. You can still use the rest of the app.",
+              "Aap ke liye yeh hissa band hai. Baqi app istemal kar sakte hain.",
+            )}
+          </Copy>
+          <Action
+            label={tr("Back to home", "Ghar wapas")}
+            onPress={() => go("home", true)}
+          />
+        </Card>
+      );
     switch (page) {
       case "home": {
         const close = everyone.filter((p) =>
@@ -821,21 +971,26 @@ export default function Home() {
                 )}
               </Copy>
             )}
-            {menu(titles.welfare, "HeartHandshake", () =>
-              modulePage("welfare"),
-            )}
-            {menu(titles.fundraising, "Megaphone", () =>
-              modulePage("fundraising"),
-            )}
-            {menu(titles.feed, "BookOpen", () => openFeed())}
+            {home?.modules.welfare &&
+              menu(titles.welfare, "HeartHandshake", () =>
+                modulePage("welfare"),
+              )}
+            {home?.modules.fundraising &&
+              menu(titles.fundraising, "Megaphone", () =>
+                modulePage("fundraising"),
+              )}
+            {home?.modules.feed &&
+              menu(titles.feed, "BookOpen", () => openFeed())}
             {home?.requestsEnabled &&
               menu(titles.requests, "Mail", () => openRequests())}
             {home?.networkEnabled &&
               menu(titles.network, "BriefcaseBusiness", () => openNetwork())}
-            {menu(titles.events, "CalendarDays", () => openEvents())}
-            {menu(titles.elections, "ShieldCheck", () =>
-              modulePage("elections"),
-            )}
+            {home?.modules.events &&
+              menu(titles.events, "CalendarDays", () => openEvents())}
+            {home?.modules.elections &&
+              menu(titles.elections, "ShieldCheck", () =>
+                modulePage("elections"),
+              )}
             {menu(
               preview,
               "Eye",
@@ -854,7 +1009,7 @@ export default function Home() {
             key={notificationStart}
             initial={notificationStart}
             token={token}
-            expired={clear}
+            expired={sessionEnded}
             navigate={fromNotification}
           />
         );
@@ -864,7 +1019,7 @@ export default function Home() {
             start={requestStart}
             token={token}
             people={home.tree.people}
-            expired={clear}
+            expired={sessionEnded}
           />
         );
       case "network":
@@ -873,7 +1028,7 @@ export default function Home() {
             token={token}
             initial={networkTarget}
             self={me.id}
-            expired={clear}
+            expired={sessionEnded}
             occupation={home.owner.occupation}
             education={home.owner.education}
           />
@@ -884,7 +1039,7 @@ export default function Home() {
             key={postId}
             token={token}
             initial={postId}
-            expired={clear}
+            expired={sessionEnded}
             invitation={openEvents}
           />
         );
@@ -894,7 +1049,7 @@ export default function Home() {
             key={invite}
             token={token}
             initial={invite}
-            expired={clear}
+            expired={sessionEnded}
           />
         );
       case "fundraising":
@@ -906,7 +1061,7 @@ export default function Home() {
                 : undefined
             }
             token={token}
-            expired={clear}
+            expired={sessionEnded}
           />
         );
       case "welfare":
@@ -920,7 +1075,7 @@ export default function Home() {
                 : undefined
             }
             token={token}
-            expired={clear}
+            expired={sessionEnded}
           />
         );
       case "elections":
@@ -932,7 +1087,7 @@ export default function Home() {
                 : undefined
             }
             token={token}
-            expired={clear}
+            expired={sessionEnded}
             complaint={
               home.requestsEnabled ? () => openRequests("Complaint") : undefined
             }
@@ -1094,11 +1249,19 @@ export default function Home() {
                 <Row
                   key={k}
                   title={labels[k]}
-                  detail={modes[prefs.contact[k].mode]}
+                  detail={
+                    modes[prefs.contact[k].mode] +
+                    (prefs.contact[k].mode === "Selected members"
+                      ? " · " +
+                        prefs.contact[k].selected.filter((id) => member(id))
+                          .length
+                      : "")
+                  }
                   icon={fieldIcons[k]}
                   onPress={() => {
                     F(k);
-                    go("audience");
+                    selectAudience(prefs.contact[k].mode);
+                    show("audience");
                   }}
                 />
               ))}
@@ -1152,7 +1315,7 @@ export default function Home() {
               />
               <Row
                 title={titlesForExtra()}
-                detail={String(prefs.extra.length)}
+                detail={String(prefs.extra.filter((id) => member(id)).length)}
                 onPress={() => choose("extra")}
               />
               <Row
@@ -1160,23 +1323,6 @@ export default function Home() {
                 chosen={prefs.visible}
                 onPress={() => show("reveal")}
               />
-            </>
-          )
-        );
-      case "audience":
-        return (
-          prefs &&
-          field !== "extra" && (
-            <>
-              <Copy kind="title">{labels[field]}</Copy>
-              {audiences.map((mode) => (
-                <Row
-                  key={mode}
-                  title={modes[mode]}
-                  chosen={prefs.contact[field].mode === mode}
-                  onPress={() => access(mode)}
-                />
-              ))}
             </>
           )
         );
@@ -1233,7 +1379,17 @@ export default function Home() {
                 label={tr("Viewing as", "In ki nazar se")}
                 value={member(viewer) ? label(member(viewer)!) : ""}
               />
-              {summary(person, true)}
+              <Card>
+                {summary(person, true)}
+                {person.restricted && (
+                  <Copy kind="small">
+                    {tr(
+                      "Your biography and contact details are also hidden.",
+                      "Aap ka taaruf aur rabtay ki maloomat bhi makhfi hain.",
+                    )}
+                  </Copy>
+                )}
+              </Card>
               {person.professional && (
                 <WorkSummary profile={person.professional} preview />
               )}
@@ -1272,13 +1428,21 @@ export default function Home() {
       case "account":
         return (
           <>
-            <Entry label={t.username} value={home.owner.username} />
-            <Copy>
-              {tr(
-                "Administration manages your username. Contact them for a password reset.",
-                "Username ya password reset ke liye intizamiya se rabta karein.",
-              )}
-            </Copy>
+            <Card>
+              <View style={row}>
+                <Icon name="ShieldCheck" color={colors.success} />
+                <Copy kind="bold">
+                  {tr("Account active", "Account faal hai")}
+                </Copy>
+              </View>
+              <Entry label={t.username} value={home.owner.username} />
+              <Copy kind="small">
+                {tr(
+                  "Administration manages your username. Contact them for a password reset.",
+                  "Username ya password reset ke liye intizamiya se rabta karein.",
+                )}
+              </Copy>
+            </Card>
             {home.requestsEnabled &&
               menu(
                 tr("Request deactivation", "Account band karne ki darkhwast"),
@@ -1314,8 +1478,8 @@ export default function Home() {
             />
             <Copy kind="small">
               {tr(
-                "Use at least 12 characters.",
-                "Kam az kam 12 huroof istemal karein.",
+                "Use at least 12 characters. Changing your password signs you out on other devices.",
+                "Kam az kam 12 huroof istemal karein. Password badalne se doosri devices par sign out ho jaye ga.",
               )}
             </Copy>
             <Field
@@ -1326,6 +1490,14 @@ export default function Home() {
               maxLength={128}
               autoComplete="new-password"
             />
+            {!!pass && pass === current && (
+              <Copy accent>
+                {tr(
+                  "Choose a different password.",
+                  "Mukhtalif password chunein.",
+                )}
+              </Copy>
+            )}
             {!!confirm && confirm !== pass && (
               <Copy accent>
                 {tr("Passwords do not match.", "Dono password mukhtalif hain.")}
@@ -1384,7 +1556,13 @@ export default function Home() {
           justifyContent: "center",
         }}
       >
-        <ActivityIndicator color={colors.coral} />
+        <View style={{ alignItems: "center", gap: tokens.space.lg }}>
+          <Icon name="Network" color={colors.coral} size={44} />
+          <Copy kind="title">
+            {tr("Loading your family", "Khandani record khul raha hai")}
+          </Copy>
+          <ActivityIndicator color={colors.coral} />
+        </View>
       </SafeAreaView>
     );
   if (page === "tree" && tree)
@@ -1477,7 +1655,7 @@ export default function Home() {
               {home.notificationsEnabled && (
                 <NotificationBanner
                   token={token}
-                  expired={clear}
+                  expired={sessionEnded}
                   open={() => openCenter()}
                 />
               )}
@@ -1569,52 +1747,110 @@ export default function Home() {
               opacity: 0.32,
             }}
           />
-          <View
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
             style={{
               width: "100%",
               maxWidth: 420,
+              flexGrow: 0,
+              backgroundColor: colors.surface,
+              borderRadius: tokens.radius.lg,
+            }}
+            contentContainerStyle={{
               gap: tokens.space.md,
               padding: tokens.space.lg,
               backgroundColor: colors.surface,
               borderRadius: tokens.radius.lg,
             }}
           >
-            <Copy kind="title">
-              {dialog === "logout"
-                ? t.logout + "?"
-                : dialog === "discard"
-                  ? tr("Discard changes?", "Tabdeeliyan khatam karein?")
-                  : tr("Show name and photo?", "Naam aur tasveer dikhayein?")}
-            </Copy>
-            <Copy>
-              {dialog === "logout"
-                ? tr(
-                    "You can sign in again on this device.",
-                    "Is device par dobara sign in kar sakte hain.",
-                  )
-                : dialog === "discard"
-                  ? tr(
-                      "Your changes will be lost.",
-                      "Tabdeeliyan mehfooz nahi hon gi.",
-                    )
-                  : tr(
-                      "Everyone in your biradari will see both.",
-                      "Biradari ke tamam afraad dono dekh sakein ge.",
-                    )}
-            </Copy>
-            <Action
-              label={
-                dialog === "logout" ? t.logout : tr("Confirm", "Tasdeeq karein")
-              }
-              onPress={() => {
-                show("");
-                if (dialog === "discard") back();
-                else if (dialog === "logout") void run({ op: "logout" }, clear);
-                else if (prefs) savePrefs({ ...prefs, visible: true });
-              }}
-            />
+            {dialog === "audience" && field !== "extra" ? (
+              <>
+                <View style={row}>
+                  <Icon name={fieldIcons[field]} color={colors.coral} />
+                  <Copy kind="bold" accent>
+                    {labels[field]}
+                  </Copy>
+                </View>
+                <Copy kind="title">
+                  {tr("Who can see this?", "Kaun dekh sakta hai?")}
+                </Copy>
+                {audiences.map((mode) => (
+                  <Row
+                    key={mode}
+                    title={modes[mode]}
+                    chosen={audience === mode}
+                    onPress={() => selectAudience(mode)}
+                  />
+                ))}
+                <Copy kind="small">
+                  {audience === "Hidden"
+                    ? tr(
+                        "Only you and authorized administrators can view this detail.",
+                        "Sirf aap aur ba-ikhtiyar intizamiya yeh dekh sakte hain.",
+                      )
+                    : tr(
+                        "Only members who can see your name can see this detail.",
+                        "Sirf woh afraad jo aap ka naam dekh sakte hain yeh maloomat dekh sakein ge.",
+                      )}
+                </Copy>
+                <Action
+                  label={
+                    audience === "Selected members"
+                      ? tr("Choose members", "Afraad chunein")
+                      : save
+                  }
+                  onPress={() => {
+                    show("");
+                    access(audience);
+                  }}
+                />
+              </>
+            ) : (
+              <>
+                <Copy kind="title">
+                  {dialog === "logout"
+                    ? t.logout + "?"
+                    : dialog === "discard"
+                      ? tr("Discard changes?", "Tabdeeliyan khatam karein?")
+                      : tr(
+                          "Show name and photo?",
+                          "Naam aur tasveer dikhayein?",
+                        )}
+                </Copy>
+                <Copy>
+                  {dialog === "logout"
+                    ? tr(
+                        "You can sign in again on this device.",
+                        "Is device par dobara sign in kar sakte hain.",
+                      )
+                    : dialog === "discard"
+                      ? tr(
+                          "Your changes will be lost.",
+                          "Tabdeeliyan mehfooz nahi hon gi.",
+                        )
+                      : tr(
+                          "Everyone in your biradari will see both.",
+                          "Biradari ke tamam afraad dono dekh sakein ge.",
+                        )}
+                </Copy>
+                <Action
+                  label={
+                    dialog === "logout"
+                      ? t.logout
+                      : tr("Confirm", "Tasdeeq karein")
+                  }
+                  onPress={() => {
+                    show("");
+                    if (dialog === "discard") back();
+                    else if (dialog === "logout")
+                      void run({ op: "logout" }, () => clear());
+                    else if (prefs) savePrefs({ ...prefs, visible: true });
+                  }}
+                />
+              </>
+            )}
             <Action secondary label={cancel} onPress={() => show("")} />
-          </View>
+          </ScrollView>
         </View>
       </Modal>
     </SafeAreaView>

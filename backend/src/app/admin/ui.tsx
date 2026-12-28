@@ -124,12 +124,19 @@ export function Password({
     </label>
   );
 }
-export function Username({ value = "" }: { value?: string }) {
+export function Username({
+  value = "",
+  onEdit,
+}: {
+  value?: string;
+  onEdit?: (value: string) => void;
+}) {
   return (
     <label>
       Username
       <input
         defaultValue={value}
+        onChange={(e) => onEdit?.(e.target.value)}
         name="username"
         required
         autoCapitalize="none"

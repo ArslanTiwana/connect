@@ -24,6 +24,14 @@ In **Family registry**, select **Add relative** in a member’s row. In **Regist
 
 Overview shows the share of members with at least one connection, plus filtered lists of unconnected records, people with one recorded biological parent and members without accounts. Open **Activity log** separately to review administrative changes.
 
+## Accounts and privacy
+
+- **Member accounts → Manage** lets authorized staff change a username, reset a password or switch sign-in off and on. Review and confirm the changes. A reset generates an editable password. Copy the new credentials privately before closing the dialog. Suspension, renaming and password changes end prior sessions. The family record stays intact. Administration decides about access after a death.
+- **Settings → Account** lets a member change a password or request deactivation through administration. Members can sign in on multiple devices. Changing a password keeps the device making the change signed in. For a forgotten password, contact a family administrator. There is no public signup.
+- **Settings → Privacy** has separate controls for phone, email and address. Select an audience and save. For selected members, choose the recipients before saving. Use **Preview profile** to check the result as a particular relative.
+- In **Family settings**, the super admin chooses the relationship types that qualify as close relatives. This affects female identity defaults and contacts set to approved close relatives. Only biological ties and current marriages qualify automatically. A member can add exceptions for her name and photo. This does not automatically grant access to close-relative contacts. A hidden family identity also hides personal profile details.
+- Administrators can enable authenticator codes in **My security**. Keep the setup key private. Disabling Registry or Member accounts in **Family settings** pauses member access across the family.
+
 ## Local setup with Codex in VS Code
 
 1. Install Node.js 24 LTS, Git and Visual Studio Code. Install the official OpenAI Codex IDE extension using https://learn.chatgpt.com/docs/ide and sign in with your intended account/workspace.

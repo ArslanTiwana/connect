@@ -139,7 +139,9 @@ export function SettingsForm({ data, run, busy, fail }: Controls) {
           e.preventDefault();
           if (
             disabled.length &&
-            !confirm("Disable the selected modules for all administrators?")
+            !confirm(
+              "Disable the selected modules for this family? Disabling Registry or Member accounts also blocks member sign-in.",
+            )
           )
             return;
           await run({
@@ -186,16 +188,19 @@ export function SettingsForm({ data, run, busy, fail }: Controls) {
         <hr />
         <h2>Default identity policy</h2>
         <p>
-          Which relatives may see a woman’s name and photograph? Additional
-          viewers can be chosen on each record. Exports always mask restricted
-          identities.
+          Choose who can see a woman’s name and photo by default. These
+          relationships also apply to contacts shared with close relatives. Only
+          biological relatives and current spouses qualify automatically.
+          Members can add individual exceptions for their identity without
+          sharing contact details.
         </p>
         <Checks options={relations} values={policy} set={P} />
         <hr />
         <h2>Disable modules</h2>
         <p>
-          Checked modules will be unavailable. Disabling the registry also hides
-          its dependent tools.
+          Checked modules will be unavailable. Disabling Registry or Member
+          accounts blocks member sign-in. Registry also controls access to its
+          dependent tools.
         </p>
         <Checks options={rights} values={disabled} set={D} />
         <div className="row">

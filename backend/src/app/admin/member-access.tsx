@@ -8,34 +8,39 @@ import { Modal } from "./ui";
 export function AccountFields({
   name,
   people,
+  reset = false,
 }: {
   name: string;
   people: Member[];
+  reset?: boolean;
 }) {
   const [username, edit] = useState<string>(),
     [password, change] = useState(newPassword),
     [show, reveal] = useState(false);
+  const label = reset ? "New password" : "Initial password";
   return (
     <div className="stack tight access-fields">
+      {!reset && (
+        <label>
+          Username
+          <input
+            name="username"
+            required
+            value={username ?? suggestedUsername(name, people)}
+            onChange={(e) => edit(e.target.value.toLowerCase())}
+            minLength={3}
+            maxLength={50}
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+          />
+        </label>
+      )}
       <label>
-        Username
-        <input
-          name="username"
-          required
-          value={username ?? suggestedUsername(name, people)}
-          onChange={(e) => edit(e.target.value.toLowerCase())}
-          minLength={3}
-          maxLength={50}
-          autoComplete="off"
-          autoCapitalize="none"
-          spellCheck={false}
-        />
-      </label>
-      <label>
-        Initial password
+        {label}
         <span className="password">
           <input
-            aria-label="Initial password"
+            aria-label={label}
             name="password"
             type={show ? "text" : "password"}
             autoComplete="new-password"
@@ -64,7 +69,7 @@ export function AccountFields({
           onClick={() => change(newPassword())}
         >
           <RefreshCw />
-          New password
+          Generate another
         </button>
       </div>
     </div>
@@ -98,7 +103,12 @@ export function AccessToggle({
   );
 }
 
-export type CreatedLogin = { username: string; password: string; name: string };
+export type CreatedLogin = {
+  username: string;
+  password: string;
+  name: string;
+  reset?: boolean;
+};
 export function LoginReceipt({
   login,
   close,
@@ -127,7 +137,10 @@ export function LoginReceipt({
     }
   }
   return (
-    <Modal title="Account created" close={close}>
+    <Modal
+      title={login.reset ? "Password reset" : "Account created"}
+      close={close}
+    >
       <div className="stack">
         <div className="row">
           <ShieldCheck />

@@ -11,6 +11,19 @@ export function browserSession() {
   );
 }
 export class MemberError extends Error {}
+// Module screens share one signed-in root. Ignore callbacks for a previous session.
+type AccessChange = (
+  reason: "restricted" | "disabled",
+  operation: unknown,
+) => void;
+let observer: { token: string; change: AccessChange } | undefined;
+export function observeAccess(token: string, change: AccessChange) {
+  const entry = { token, change };
+  observer = entry;
+  return () => {
+    if (observer === entry) observer = undefined;
+  };
+}
 export type Reply = MemberHome & {
   notifications?: import("../../../notifications").Center;
   requests?: import("../../../requests").Inbox;
@@ -21,6 +34,7 @@ export type Reply = MemberHome & {
   governance?: Governance;
   welfare?: Welfare;
   token?: string;
+  view?: string;
   profile?: PublicProfile;
 };
 export async function request(
@@ -38,12 +52,24 @@ export async function request(
       signal: control.signal,
       headers: {
         "Content-Type": "application/json",
-        ...(token ? { Authorization: "Bearer " + token } : {}),
+        ...(token
+          ? browserSession()
+            ? { "X-Member-View": token }
+            : { Authorization: "Bearer " + token }
+          : {}),
       },
       body: JSON.stringify(body),
     });
     const data = await res.json();
-    if (!res.ok) throw new MemberError(data.error || "offline");
+    if (!res.ok) {
+      if (
+        token &&
+        observer?.token === token &&
+        (data.error === "restricted" || data.error === "disabled")
+      )
+        observer.change(data.error, body.op);
+      throw new MemberError(data.error || "offline");
+    }
     if (expires && expires <= Date.now() && body.op !== "logout")
       throw new MemberError("expired");
     return data;

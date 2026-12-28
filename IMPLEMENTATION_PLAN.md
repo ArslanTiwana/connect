@@ -1,7 +1,7 @@
 # TiwanaConnect — Living implementation plan
 
-**Revision:** 1.7 · 29 December 2026  
-**Stage:** Registry shortcuts, connection editing and account handoff implemented. Owner review and physical push checks remain.
+**Revision:** 1.8 · 29 December 2026  
+**Stage:** Module 11 accounts, privacy and security implemented. Owner acceptance and physical device checks remain.
 **Source of truth:** This tracker lives at `IMPLEMENTATION_PLAN.md` in the single Git repository. Update it with each reviewed implementation checkpoint. Product rules remain in the agreed requirements; this document does not silently change them.
 
 ## 1. Baseline and current progress
@@ -14,7 +14,7 @@
 | Figma | Updated by owner | Owner-held Figma design (private link omitted); check each screen against implementation |
 | GitHub | Foundation pushed | `ArslanTiwana/connect`, `main`, foundation commit `248156860a7acbf38584286ef3f34728343118b4`; public by owner choice |
 | Neon PostgreSQL | Development connected | Initial tenant table verified, live API database health passed; migration ledger recorded on Neon via connector; production unchanged |
-| Application code, tests and deployment | Admin registry improvements | See section 21 for scope and checks. |
+| Application code, tests and deployment | Accounts, privacy and security | See section 22 for scope and checks. |
 
 ### Live applications
 
@@ -109,7 +109,7 @@ Use vertical slices: schema + migration -> guarded API/services -> admin action 
 | Phase | Scope | Demonstration / exit gate | Status |
 |---|---|---|---|
 | 0 | Connect repo and Neon; establish workspace, tokens, UI kit, API contract, baseline migrations/config, local run scripts, CI | Run mobile and web dev apps; API health returns success; test database migration on dedicated dev branch; no secrets committed | Live previews and API health verified; migration ledger recorded on Neon via connector |
-| 1 | Accounts, roles, tenant membership, member records, basic admin; manual account issuance and member home | Admin adds person with no account, links parents, later creates login; member signs in; suspended member denied, record retained | Implemented in part, owner acceptance pending |
+| 1 | Accounts, roles, tenant membership, member records, basic admin; manual account issuance and member home | Admin adds person with no account, links parents, later creates login; member signs in; suspended member denied, record retained | Implemented, owner acceptance pending |
 | 2 | Family registry/shajra/relationship finder (priority) | Admin adds and edits people and linked relationships; member explores both tree modes, expands/collapses immediate connections, zooms/pans, centers, quick profile, primary and alternate paths; female masking verified; arrangement toggle starts off | Web verified, native device tests pending |
 | 3 | Governance and presidential elections | Prepare eligible list, approve candidate eligibility, confidential single vote, turnout, close/certify result, restricted president dashboard and confidential early election workflow | Implemented, owner review pending |
 | 4 | Welfare, Zakat, Sadaqah | Submit and verify donation, view fund totals, request assistance, approve/disburse under threshold logic, installment, audit edit, balance safe; recipient privacy | Implemented, owner review pending |
@@ -117,7 +117,7 @@ Use vertical slices: schema + migration -> guarded API/services -> admin action 
 | 6 | Events and invitations | Multi-function weddings, admin vs personal events, audience selection, invited active accounts, RSVP, change/cancel, reminders and Janazah alerts | Implemented, owner and device checks pending |
 | 7 | Newsfeed and announcements | Moderation/publishing, image posts, anonymity, audience, reactions, comments, polls, reports and pinned announcements | Implemented, owner and device checks pending |
 | 8 | Professional network and member requests | Optional profile directory and business, jobs/help posts, private minimal request flow, corrections and complaints | Implemented, owner review pending |
-| 9 | Notifications, complete administration, reporting | Category preferences, push deep links, 30-day history, exports, logs, module switches and manual backup/restore; notification capability integrated earlier for modules as needed | Not started |
+| 9 | Notifications, complete administration, reporting | Category preferences, push deep links, 30-day history, exports, logs, module switches and manual backup/restore; notification capability integrated earlier for modules as needed | In progress. Notifications implemented, consolidated reports and manual backups pending |
 | 10 | Integration and family pilot | Complete inventory coverage, both themes and member languages, responsive admin, Android/iOS device testing, security & privacy gates, private staging; launch only after approval | Not started |
 
 Feature dependencies: foundational auth, authorization, tokens, member records, audit and shared notification hooks are built before dependent features. Heritage stays deferred. All design inventory IDs remain tracked; implementation-specific error/empty/loading/permission states may add more.
@@ -275,3 +275,11 @@ Resolve before implementing the corresponding workflow; configurable values need
 - A018 and A032 suggest available usernames and generate editable passwords on demand. The copy action appears only after a successful save. Existing account access and password reset remain separate. No schema change was required.
 - Verified Prisma validation, type checks, lint, 66 passing tests and both web builds. Isolated browser and database tests covered the registry, tree, account creation during and after entry, copied credentials and sign-in, optional second parents, sibling visibility, link edits and removals, permission checks, rejected stale changes and cycles, and a 390-pixel viewport.
 - Owner review can start at /admin#registry and /admin#tree. The next planned module remains the accounts, privacy and security review.
+
+## 22. Accounts, privacy and security · 29 December 2026
+
+- Module 11 keeps account creation and username management with administration. Staff review changes and can copy newly reset credentials once. Suspension, renaming and resets invalidate prior access. The application keeps family records separate from sign-in, including after a death. The shared queue still handles deactivation.
+- Settings includes account status, password change, per-field contact audiences with explicit Save and Cancel, family identity exceptions and relative previews. The relationship check excludes shared parents outside the active tree. A selected identity exception alone does not grant access to close-relative contacts.
+- Home and More respect family switches. Loading, lost connection, restricted access, unavailable sections and expired sessions have separate English and Roman Urdu states. On returning to the app, the client rechecks access. Browser tabs bind requests to their original cookie session so an older tab cannot write as another signed-in member.
+- Verification passed for Prisma validation, type checks, lint, 71 tests, Next.js and Expo web builds, and Android and iOS JavaScript exports. Isolated PostgreSQL and Chromium tests covered preview parity, field and name grants, Roman Urdu, disabled modules, reconnect, session rotation, browser account changes, sign-out, admin reset and copy, suspension, reactivation, username changes, stale edits, restricted staff and optional two-factor enrollment and challenge. No hosted migration or real account edits were needed.
+- Owner acceptance can start at /admin#accounts and Settings → Privacy. Physical device and push checks remain. Next is Module 12, Administration and Reporting, including central exports and manual backups. Heritage stays deferred.
