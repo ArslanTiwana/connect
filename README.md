@@ -13,6 +13,17 @@ WHERE slug='tiwana' AND NOT EXISTS (SELECT 1 FROM administrators WHERE tenant=bi
 
 The owner completes setup in the same browser. The first account consumes the grant. Grant Registry access only to trusted record keepers. It includes private source names, photographs and contact information. Use synthetic records for owner acceptance. The signed-in admin session expires in eight hours. Configure MFA from My security.
 
+## Add or connect family members
+
+In **Family registry**, select **Add relative** in a member’s row. In **Registry tree**, select a person’s card and choose the same action. The member record offers it too. Choose **Create new** to enter a name and gender, or **Connect existing** to search the registry. Pick the relationship from the selected person’s perspective.
+
+- Child and parent links default to biological. The relationship type also supports adoptive and step links. A second parent is optional and must be chosen explicitly. Siblings connect through one or more recorded biological parents.
+- Spouses can be added with unknown dates. Expand marriage details to record dates and historical status.
+- **Manage connections** lets staff edit or remove a single link, move to a relative’s connections or add another relative. Removing a connection leaves both records in the registry.
+- Staff with **Member accounts** permission can enable **Create a sign-in account**. The suggested username and generated password are editable. After a successful save, **Copy username and password** copies both lines for private sharing. Closing the dialog discards the displayed password. A password reset is available through Member accounts.
+
+Overview shows the share of members with at least one connection, plus filtered lists of unconnected records, people with one recorded biological parent and members without accounts. Open **Activity log** separately to review administrative changes.
+
 ## Local setup with Codex in VS Code
 
 1. Install Node.js 24 LTS, Git and Visual Studio Code. Install the official OpenAI Codex IDE extension using https://learn.chatgpt.com/docs/ide and sign in with your intended account/workspace.

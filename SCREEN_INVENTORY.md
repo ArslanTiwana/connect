@@ -211,22 +211,22 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | M203 | Session expired | Partial | Member app → Access (sign-in notice) |
 | A001 | Administration | Implemented | /admin#overview (owner review pending) |
 | A002 | Verification code | Implemented | /admin#overview (owner review pending) |
-| A003 | Overview | Partial | /admin#overview (owner review pending) |
+| A003 | Overview | Implemented | Overview → connection coverage and filtered registry shortcuts. Full audit history remains under Activity log. |
 | A004 | Administration modules | Planned | — |
-| A005 | Family registry | Implemented | /admin#registry (owner review pending) |
-| A006 | Khalid Tiwana | Implemented | /admin#registry (owner review pending) |
-| A007 | New family member | Implemented | /admin#registry (owner review pending) |
+| A005 | Family registry | Implemented | Family registry → Add relative or Manage connections on a member row |
+| A006 | Khalid Tiwana | Implemented | Member record → Add relative and Manage connections |
+| A007 | New family member | Implemented | New family member or Add relative → Create new |
 | A008 | Date precision | Implemented | /admin#registry (owner review pending) |
 | A009 | Exact date | Implemented | /admin#registry (owner review pending) |
 | A010 | Approximate year | Implemented | /admin#registry (owner review pending) |
-| A011 | Relationships | Implemented | /admin#registry (owner review pending) |
-| A012 | Choose parents | Partial | /admin#registry (owner review pending) |
-| A013 | Search registry | Partial | /admin#registry (owner review pending) |
+| A011 | Relationships | Implemented | Manage connections → Edit connection, follow a linked relative or unlink with confirmation |
+| A012 | Choose parents | Implemented | Add relative → Parent or Child, optional second parent and siblings through shared parents |
+| A013 | Search registry | Implemented | Add relative → Connect existing → Search relatives |
 | A014 | Marriage history | Implemented | /admin#registry (owner review pending) |
 | A015 | Additional marriage | Implemented | /admin#registry (owner review pending) |
 | A016 | Child relationship | Implemented | /admin#registry (owner review pending) |
 | A017 | Relationship type | Implemented | /admin#registry (owner review pending) |
-| A018 | Account optional | Implemented | /admin#registry (owner review pending) |
+| A018 | Account optional | Implemented | Member access → optional sign-in with editable credentials and copy after save |
 | A019 | Edit member | Implemented | /admin#registry (owner review pending) |
 | A020 | Dialog • Name and photograph | Implemented | /admin#registry (owner review pending) |
 | A021 | Life events | Partial | /admin#registry (owner review pending) |
@@ -236,11 +236,11 @@ All financial screens use whole PKR, including the approval limit, refund previe
 | A025 | Document preview | Implemented | /admin#registry (owner review pending) |
 | A026 | Dialog • Archive this person? | Implemented | /admin#registry (owner review pending) |
 | A027 | Archived records | Implemented | /admin#registry (owner review pending) |
-| A028 | Registry tree | Implemented | /admin#tree (owner review pending) |
+| A028 | Registry tree | Implemented | Registry tree → quick profile → Add relative or Manage connections |
 | A029 | Founding ancestors | Implemented | /admin#registry (owner review pending) |
 | A030 | Dialog • Export family records | Implemented | /admin#registry (owner review pending) |
 | A031 | Member accounts | Implemented | /admin#accounts (owner review pending) |
-| A032 | Create account | Implemented | /admin#accounts (owner review pending) |
+| A032 | Create account | Implemented | Member accounts → Create account → copy sign-in details |
 | A033 | Member access | Implemented | /admin#accounts (owner review pending) |
 | A034 | Dialog • Reset password? | Implemented | /admin#accounts (owner review pending) |
 | A035 | Edit username | Implemented | /admin#accounts (owner review pending) |

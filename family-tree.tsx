@@ -27,6 +27,8 @@ import {
   Users,
   Network,
   ChevronsLeftRight,
+  UserPlus,
+  Link2,
 } from "lucide-react";
 import {
   type Family,
@@ -119,6 +121,11 @@ type Props = {
   family: Family;
   account: string;
   onRecord?: (id: string) => void;
+  onRelative?: (
+    id: string,
+    mode: "add" | "manage",
+    reveal: (member: string, via?: string[]) => void,
+  ) => void;
   canPrint: boolean;
   onPrint?: (html: string) => void;
   ur?: boolean;
@@ -129,6 +136,7 @@ export function Explorer({
   family,
   account,
   onRecord,
+  onRelative,
   canPrint,
   onPrint,
   ur = false,
@@ -268,10 +276,10 @@ export function Explorer({
     show("");
     search("");
   }
-  function centerAt(id: string) {
+  function centerAt(id: string, via: string[] = []) {
     mark([]);
     setRoot(id);
-    setExpanded([id]);
+    setExpanded([id, ...via]);
     setCamera(null);
     close();
   }
@@ -781,7 +789,33 @@ export function Explorer({
             </div>
           </div>
           {active.bio && <p>{active.bio}</p>}
-          <button className="tc-primary" onClick={() => centerAt(selected)}>
+          {onRelative && (
+            <>
+              <button
+                className="tc-primary"
+                onClick={() => {
+                  close();
+                  onRelative(selected, "add", centerAt);
+                }}
+              >
+                <UserPlus />
+                Add relative
+              </button>
+              <button
+                onClick={() => {
+                  close();
+                  onRelative(selected, "manage", centerAt);
+                }}
+              >
+                <Link2 />
+                Manage connections
+              </button>
+            </>
+          )}
+          <button
+            className={onRelative ? undefined : "tc-primary"}
+            onClick={() => centerAt(selected)}
+          >
             <Focus />
             {t("Center in tree", "Markaz banayein")}
           </button>

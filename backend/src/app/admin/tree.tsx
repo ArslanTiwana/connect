@@ -3,7 +3,12 @@ import { Plus } from "lucide-react";
 import { Title, can, fileUrl, type Controls } from "./ui";
 import { Explorer } from "../../../../family-tree";
 import "../../../../family-tree.css";
-export function Tree({ data, go, focus }: Controls & { focus?: string }) {
+export function Tree({
+  data,
+  go,
+  focus,
+  relatives,
+}: Controls & { focus?: string }) {
   const people = data.people
     .filter((p) => !p.archived)
     .map((p) => {
@@ -32,7 +37,8 @@ export function Tree({ data, go, focus }: Controls & { focus?: string }) {
       </Title>
       {root && (
         <Explorer
-          key={root.id}
+          key={focus || "registry-tree"}
+          onRelative={relatives}
           family={{ people, links, me: root.id }}
           account={data.me.id}
           onRecord={(id) => go("member/" + id)}

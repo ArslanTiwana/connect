@@ -1168,3 +1168,335 @@ dialog [role="alert"]:empty {
     max-width: none;
   }
 }
+
+/* Registry shortcuts and relative entry */
+.overview-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  gap: var(--space-md);
+}
+.overview-panels .panel {
+  justify-content: space-between;
+}
+.overview-panels .bar svg,
+.shortcut-icon {
+  color: var(--coral);
+}
+.coverage-ring,
+.coverage-ring > div {
+  display: grid;
+  place-content: center;
+  place-items: center;
+  border-radius: var(--radius-pill);
+}
+.coverage-ring {
+  width: 148px;
+  aspect-ratio: 1;
+  margin: auto;
+}
+.coverage-ring > div {
+  width: 126px;
+  aspect-ratio: 1;
+  background: var(--surface);
+}
+.coverage-ring strong {
+  font-size: var(--title);
+  letter-spacing: -0.04em;
+}
+.coverage-ring small {
+  margin: 0;
+}
+.registry-shortcut {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  text-align: left;
+  white-space: normal;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  width: 100%;
+}
+.registry-shortcut small {
+  font-weight: 400;
+}
+.registry-shortcut > strong {
+  font-size: var(--body);
+  font-variant-numeric: tabular-nums;
+}
+.shortcut-icon {
+  display: grid;
+  padding: var(--space-sm);
+  background: var(--tint);
+  border-radius: var(--radius-sm);
+}
+.relative-actions {
+  justify-content: flex-end;
+  gap: var(--space-xs);
+  flex-wrap: nowrap;
+}
+.relative-actions .icon {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
+}
+button.add-relative {
+  color: var(--coral);
+  background: var(--tint);
+  border-color: transparent;
+}
+button.add-relative:hover:not(:disabled) {
+  border-color: var(--coral);
+}
+dialog:has(.family-dialog) {
+  width: min(550px, 95%);
+}
+.family-dialog,
+.family-dialog .stack,
+.access-fields {
+  gap: var(--space-md);
+}
+.family-dialog form,
+.family-dialog .stack,
+.family-dialog .row,
+.family-dialog label {
+  min-width: 0;
+}
+.relation-person {
+  text-align: left;
+  flex-wrap: nowrap;
+  flex: 1;
+  min-width: 0;
+  gap: var(--space-sm);
+}
+.relation-person > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.relation-person small {
+  font-weight: 400;
+}
+.relation-anchor {
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: var(--space-md);
+}
+.relation-tabs,
+.relation-roles,
+.relative-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+.relative-inputs {
+  grid-template-columns: minmax(0, 1fr) minmax(110px, 32%);
+}
+.relation-tabs {
+  padding: var(--space-xs);
+  background: var(--wash);
+  border-radius: var(--radius);
+}
+.relation-tabs button,
+.relation-roles button {
+  min-width: 0;
+  padding: var(--space-sm);
+  font-size: var(--caption);
+}
+.relation-tabs button {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+.relation-tabs button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--heading);
+  border-color: var(--rule);
+}
+.relation-roles {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.relation-roles button[aria-pressed="true"] {
+  color: var(--coral);
+  border-color: var(--coral);
+  background: var(--tint);
+}
+.access-toggle {
+  cursor: pointer;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-height: 44px;
+}
+.access-toggle input[type="checkbox"] {
+  appearance: none;
+  flex-shrink: 0;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  cursor: pointer;
+  width: 44px;
+  height: 26px;
+  margin: 0;
+  padding: var(--space-xs);
+  background: var(--muted);
+  border-radius: var(--radius-pill);
+  border: none;
+}
+.access-toggle input:checked[type="checkbox"] {
+  background: var(--coral);
+  justify-items: end;
+}
+.access-toggle input::before {
+  content: "";
+  background: var(--surface);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+.access-fields {
+  background: var(--wash);
+  border-radius: var(--radius);
+  padding: var(--space-md);
+}
+.family-dialog summary {
+  cursor: pointer;
+  color: var(--muted);
+  padding-block: var(--space-sm);
+}
+.family-dialog details[open] summary {
+  color: var(--heading);
+  font-weight: 600;
+}
+.family-dialog .search {
+  flex: initial;
+}
+.relation-picker {
+  overflow-y: auto;
+  max-height: 24dvh;
+  display: grid;
+  gap: var(--space-xs);
+}
+.relation-picker button.link,
+button.visit-relative {
+  width: 100%;
+  justify-content: space-between;
+  padding: var(--space-sm);
+  border-radius: var(--radius-sm);
+  white-space: normal;
+}
+.relation-picker button.link:hover,
+button.visit-relative:hover {
+  background: var(--wash);
+}
+.connection-row {
+  border-top: 1px solid var(--rule);
+  padding-top: var(--space-sm);
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+.connection-row > .row > button {
+  flex: 1;
+  padding: var(--space-sm);
+  min-width: 0;
+  white-space: normal;
+}
+.relative-footer {
+  border-top: 1px solid var(--rule);
+  padding-top: var(--space-md);
+}
+@media (max-width: 1020px) {
+  .overview-panels {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .table tr:has(.relative-actions) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .table tr:has(.relative-actions) td:first-child {
+    grid-column: 1/-1;
+  }
+  .table td:last-child:has(.relative-actions) {
+    grid-row: 4;
+    grid-column: 1/-1;
+  }
+  .relative-actions .add-relative {
+    flex: 1;
+  }
+  .registry-shortcut {
+    gap: var(--space-sm);
+    padding: var(--space-sm);
+  }
+  dialog:has(.family-dialog) {
+    padding: var(--space-md);
+  }
+  .relation-roles button,
+  .relation-tabs button {
+    padding-inline: var(--space-xs);
+    white-space: normal;
+  }
+  .connection-row > .row {
+    gap: var(--space-xs);
+  }
+}
+@media (max-width: 370px) {
+  .relation-roles {
+    grid-template-columns: 1fr 1fr;
+  }
+  .relative-inputs {
+    grid-template-columns: 1fr;
+  }
+  .relation-tabs button svg,
+  .connection-row > .row svg {
+    display: none;
+  }
+}
+
+dialog:has(.family-dialog) {
+  max-height: 94dvh;
+  gap: var(--space-md);
+  overscroll-behavior: contain;
+}
+.family-dialog .access-fields {
+  gap: var(--space-sm);
+}
+.family-dialog .relative-footer {
+  position: sticky;
+  bottom: calc(var(--space-lg) * -1);
+  background: var(--surface);
+  padding: var(--space-sm) 0 var(--space-md);
+  margin-bottom: calc(-1 * var(--space-md));
+  z-index: 1;
+}
+@media (min-width: 560px) {
+  .family-dialog .access-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .family-dialog .access-fields .bar {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 640px) {
+  .family-dialog .relative-footer {
+    bottom: calc(var(--space-md) * -1);
+  }
+}
+@media (max-height: 880px) {
+  .family-dialog,
+  .family-dialog .stack {
+    gap: var(--space-sm);
+  }
+  .family-dialog .relation-anchor {
+    padding-bottom: var(--space-sm);
+  }
+  .family-dialog .access-fields {
+    padding: var(--space-sm);
+  }
+}
+@media print {
+  body:has(.access-fields, dialog[aria-label="Account created"]) dialog {
+    display: none !important;
+  }
+}

@@ -1,4 +1,6 @@
 "use client";
+import { AccountFields, AccessToggle } from "./member-access";
+import { connections } from "@/lib/registry-tools";
 import { useState } from "react";
 import {
   Plus,
@@ -10,6 +12,8 @@ import {
   Users,
   ChevronLeft,
   ChevronRight,
+  UserPlus,
+  Link2,
   FileText,
   Trash2,
   KeyRound,
@@ -28,6 +32,7 @@ import {
 } from "@/lib/registry";
 import {
   Title,
+  DateField,
   Password,
   Username,
   Avatar,
@@ -48,6 +53,7 @@ function Status({ p }: { p: Member }) {
 }
 function Account({
   p,
+  data,
   close,
   run,
   busy,
@@ -68,16 +74,27 @@ function Account({
             !confirm("Save access changes for " + p.name + "?")
           )
             return;
-          if (await run({ op: "account", id: p.id, ...b, active: !!b.active }))
+          if (
+            await run({
+              op: "account",
+              id: p.id,
+              ...b,
+              active: !!b.active,
+              createOnly: !p.account,
+            })
+          )
             close();
         }}
       >
         <strong>{p.name}</strong>
-        <Username value={p.account?.username} />
-        <Password
-          label={p.account ? "Reset password (optional)" : "Initial password"}
-          optional={!!p.account}
-        />
+        {p.account ? (
+          <>
+            <Username value={p.account.username} />
+            <Password label="Reset password (optional)" optional />
+          </>
+        ) : (
+          <AccountFields name={p.name} people={data.people} />
+        )}
         <label className="check">
           <input
             name="active"
@@ -93,17 +110,26 @@ function Account({
     </Modal>
   );
 }
-export function Directory(c: Controls & { tab: string }) {
+export function Directory(c: Controls & { tab: string; filter?: string }) {
   const { data, go, run, tab, busy } = c,
     accounts = tab === "accounts",
     archive = tab === "archives";
   const [q, Q] = useState(""),
-    [status, S] = useState(""),
+    [status, S] = useState(
+      c.filter === "unlinked"
+        ? "No connections"
+        : c.filter === "single"
+          ? "One biological parent"
+          : c.filter === "unregistered"
+            ? "No account"
+            : "",
+    ),
     [branch, B] = useState(""),
     [page, P] = useState(0),
     [edit, E] = useState<Member>(),
     [sheet, H] = useState<string[][]>(),
     [exporting, X] = useState(false);
+  const coverage = connections(data.people, data.links);
   const group = branch ? descendants(branch, data.links) : null;
   const people = data.people.filter(
     (p) =>
@@ -114,6 +140,9 @@ export function Directory(c: Controls & { tab: string }) {
         .toLowerCase()
         .includes(q.trim().toLowerCase()) &&
       (!status ||
+        (status === "No connections" && !coverage.linked.has(p.id)) ||
+        (status === "One biological parent" &&
+          coverage.parents.get(p.id) === 1) ||
         status ===
           (accounts
             ? !p.account
@@ -214,7 +243,13 @@ export function Directory(c: Controls & { tab: string }) {
             <option value="">All statuses</option>
             {(accounts
               ? ["No account", "Active", "Suspended"]
-              : ["Living", "Deceased"]
+              : [
+                  "Living",
+                  "Deceased",
+                  ...(archive
+                    ? []
+                    : ["No connections", "One biological parent"]),
+                ]
             ).map((x) => (
               <option key={x}>{x}</option>
             ))}
@@ -309,10 +344,31 @@ export function Directory(c: Controls & { tab: string }) {
                           View
                         </button>
                       ) : (
-                        <button onClick={() => go("edit/" + p.id)}>
-                          <Pencil />
-                          Edit
-                        </button>
+                        <div className="row relative-actions">
+                          <button
+                            className="add-relative"
+                            onClick={() => c.relatives(p.id, "add")}
+                          >
+                            <UserPlus />
+                            Add relative
+                          </button>
+                          <button
+                            className="icon"
+                            title="Manage connections"
+                            aria-label={"Manage connections for " + p.name}
+                            onClick={() => c.relatives(p.id, "manage")}
+                          >
+                            <Link2 />
+                          </button>
+                          <button
+                            className="icon"
+                            title="Edit member"
+                            aria-label={"Edit " + p.name}
+                            onClick={() => go("edit/" + p.id)}
+                          >
+                            <Pencil />
+                          </button>
+                        </div>
                       )}
                     </td>
                   </tr>
@@ -400,51 +456,6 @@ export function Directory(c: Controls & { tab: string }) {
         </section>
       )}
     </>
-  );
-}
-function DateField({
-  label,
-  value,
-  set,
-}: {
-  label: string;
-  value: string;
-  set: (v: string) => void;
-}) {
-  const [mode, M] = useState(
-    value.length === 4 ? "Approximate year" : value ? "Exact date" : "Unknown",
-  );
-  return (
-    <div className="stack tight">
-      <label>
-        {label}
-        <select
-          value={mode}
-          onChange={(e) => {
-            M(e.target.value);
-            set("");
-          }}
-        >
-          {["Unknown", "Approximate year", "Exact date"].map((v) => (
-            <option key={v}>{v}</option>
-          ))}
-        </select>
-      </label>
-      {mode !== "Unknown" && (
-        <input
-          aria-label={label + " " + mode}
-          required
-          type={mode === "Exact date" ? "date" : "number"}
-          min={mode === "Exact date" ? "1000-01-01" : "1000"}
-          max={new Date()
-            .toISOString()
-            .slice(0, mode === "Exact date" ? 10 : 4)}
-          placeholder="YYYY"
-          value={value}
-          onChange={(e) => set(e.target.value)}
-        />
-      )}
-    </div>
   );
 }
 function SelectPeople({
@@ -819,20 +830,12 @@ export function Editor({
         {can(data, "Member accounts") && !m?.account && (
           <section className="panel stack">
             <h2>Member access</h2>
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={create}
-                onChange={(e) => C(e.target.checked)}
-              />
-              Create a sign-in account
-            </label>
-            {create && (
-              <div className="fields">
-                <Username />
-                <Password />
-              </div>
-            )}
+            <AccessToggle
+              enabled={create}
+              set={C}
+              name={p.name}
+              people={data.people}
+            />
           </section>
         )}
         <div className="save row">
@@ -869,6 +872,10 @@ export function Details(c: Controls & { member: Member }) {
       <Title title={p.name}>
         {!p.archived && (
           <>
+            <button onClick={() => c.relatives(p.id, "add")}>
+              <UserPlus />
+              Add relative
+            </button>
             <button onClick={() => go("tree/" + p.id)}>
               <Network />
               Tree view
@@ -915,7 +922,15 @@ export function Details(c: Controls & { member: Member }) {
           </div>
         </section>
         <section className="panel stack">
-          <h2>Relationships & life events</h2>
+          <div className="bar">
+            <h2>Relationships & life events</h2>
+            {!p.archived && (
+              <button onClick={() => c.relatives(p.id, "manage")}>
+                <Link2 />
+                Manage connections
+              </button>
+            )}
+          </div>
           <p>Birth — {displayDate(p.born)}</p>
           {related.map((l, i) => {
             const out = l.source === p.id,

@@ -1,3 +1,4 @@
+import { changeRelationships } from "@/lib/relationships";
 import { sender } from "@/lib/notifications";
 import { requests } from "@/lib/requests";
 import { network } from "@/lib/network";
@@ -629,6 +630,11 @@ async function change(tx: Prisma.TransactionClient, s: Session, b: Body) {
       ],
     };
   }
+  if (op === "relationships") {
+    const { id, action, fields } = await changeRelationships(tx, tenant, b);
+    await log(action, id, fields);
+    return { id };
+  }
   if (op === "save") {
     const p = person.parse(b.profile),
       personId = b.id ? id.parse(b.id) : crypto.randomUUID();
@@ -649,6 +655,20 @@ async function change(tx: Prisma.TransactionClient, s: Session, b: Body) {
       },
     });
     const old = rows.find((r) => r.id === personId);
+    if (b.anchor) {
+      const anchor = z
+        .object({ id, updated: z.iso.datetime() })
+        .parse(b.anchor);
+      ensure(
+        rows.some(
+          (r) =>
+            r.id === anchor.id &&
+            !r.archived &&
+            r.updated.toISOString() === anchor.updated,
+        ),
+        "This record changed. Refresh before adding a relative.",
+      );
+    }
     if (b.id)
       ensure(
         old && !old.archived && old.updated.toISOString() === b.updated,
@@ -774,6 +794,11 @@ async function change(tx: Prisma.TransactionClient, s: Session, b: Body) {
     const u = username.parse(b.username),
       active = z.boolean().parse(b.active);
     const existing = await tx.memberAccount.findUnique({ where: { personId } });
+    if (b.createOnly)
+      ensure(
+        !existing,
+        "This member already has an account. Refresh to manage access.",
+      );
     if (existing && (!active || b.password || existing.username !== u))
       await revokeMember(tx, personId);
     if (!existing)

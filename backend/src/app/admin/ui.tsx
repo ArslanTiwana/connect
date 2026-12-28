@@ -21,6 +21,11 @@ export type Result = {
   challenge?: boolean;
 };
 export type Controls = {
+  relatives: (
+    id: string,
+    mode: "add" | "manage",
+    reveal?: (member: string, via?: string[]) => void,
+  ) => void;
   data: Workspace;
   go: (v: string) => void;
   run: (
@@ -168,7 +173,14 @@ export function Modal({
     return () => d.close();
   }, []);
   return (
-    <dialog ref={ref} aria-label={title} onCancel={close}>
+    <dialog
+      ref={ref}
+      aria-label={title}
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
+    >
       <div className="bar">
         <h2>{title}</h2>
         <button
@@ -265,6 +277,52 @@ export function Checks({
           {v}
         </label>
       ))}
+    </div>
+  );
+}
+
+export function DateField({
+  label,
+  value,
+  set,
+}: {
+  label: string;
+  value: string;
+  set: (v: string) => void;
+}) {
+  const [mode, M] = useState(
+    value.length === 4 ? "Approximate year" : value ? "Exact date" : "Unknown",
+  );
+  return (
+    <div className="stack tight">
+      <label>
+        {label}
+        <select
+          value={mode}
+          onChange={(e) => {
+            M(e.target.value);
+            set("");
+          }}
+        >
+          {["Unknown", "Approximate year", "Exact date"].map((v) => (
+            <option key={v}>{v}</option>
+          ))}
+        </select>
+      </label>
+      {mode !== "Unknown" && (
+        <input
+          aria-label={label + " " + mode}
+          required
+          type={mode === "Exact date" ? "date" : "number"}
+          min={mode === "Exact date" ? "1000-01-01" : "1000"}
+          max={new Date()
+            .toISOString()
+            .slice(0, mode === "Exact date" ? 10 : 4)}
+          placeholder="YYYY"
+          value={value}
+          onChange={(e) => set(e.target.value)}
+        />
+      )}
     </div>
   );
 }

@@ -1,4 +1,7 @@
 "use client";
+import { Relatives } from "./relatives";
+import { connections, type ActionTarget } from "@/lib/registry-tools";
+import { LoginReceipt, type CreatedLogin } from "./member-access";
 import NotificationDesk from "./notifications";
 import { RequestDesk } from "./requests";
 import { NetworkDesk } from "./network";
@@ -6,6 +9,9 @@ import { FeedDesk } from "./feed";
 import { EventDesk } from "./events";
 import { useEffect, useState } from "react";
 import {
+  Link2,
+  GitFork,
+  UserPlus,
   Mail,
   Bell,
   Users,
@@ -159,6 +165,38 @@ function Login({ start, fail }: { start: Start; fail: (m: string) => void }) {
 function Overview(c: Controls) {
   const { data, go } = c,
     people = data.people.filter((p) => !p.archived);
+  const { linked, parents } = connections(people, data.links);
+  const accounts = can(data, "Member accounts"),
+    percentage = people.length
+      ? Math.round((linked.size / people.length) * 100)
+      : 0;
+  const rows = [
+    {
+      label: "No connections",
+      count: people.length - linked.size,
+      icon: Link2,
+      route: "registry/unlinked",
+      detail: "Add a relative or connect an existing record.",
+    },
+    {
+      label: "One biological parent",
+      count: people.filter((p) => parents.get(p.id) === 1).length,
+      icon: GitFork,
+      route: "registry/single",
+      detail: "Add the other parent when known.",
+    },
+    ...(accounts
+      ? [
+          {
+            label: "Without an account",
+            count: people.filter((p) => !p.account).length,
+            icon: UserPlus,
+            route: "accounts/unregistered",
+            detail: "Create sign-in details for members who need access.",
+          },
+        ]
+      : []),
+  ];
   return (
     <>
       <Title title="Overview">
@@ -209,20 +247,97 @@ function Overview(c: Controls) {
           ))}
         </div>
       )}
-      <div className="panel">
-        <div className="bar">
-          <h2>Recent activity</h2>
-          <button onClick={() => go("activity")}>
-            View all
-            <ArrowRight />
-          </button>
+      {can(data, "Registry") ? (
+        <div className="overview-panels">
+          <section className="panel stack">
+            <div className="bar">
+              <h2>Family connections</h2>
+              <Network />
+            </div>
+            <div
+              className="coverage-ring"
+              style={{
+                background:
+                  "conic-gradient(var(--coral) " +
+                  percentage +
+                  "%, var(--wash) 0)",
+              }}
+            >
+              <div>
+                <strong>{percentage}%</strong>
+                <small>Connected</small>
+              </div>
+            </div>
+            <p>
+              {people.length ? (
+                <>
+                  <strong>
+                    {linked.size} of {people.length}
+                  </strong>{" "}
+                  family members have at least one recorded connection.
+                </>
+              ) : (
+                "Add your first family member to start the tree."
+              )}
+            </p>
+            <button onClick={() => go(people.length ? "tree" : "new")}>
+              {people.length ? "Open family tree" : "Add founding member"}
+              <ArrowRight />
+            </button>
+          </section>
+          <section className="panel stack">
+            <h2>Registry shortcuts</h2>
+            {rows.map(({ label, count, icon: Icon, route, detail }) => (
+              <button
+                className="registry-shortcut"
+                onClick={() => go(route)}
+                key={label}
+              >
+                <span className="shortcut-icon">
+                  <Icon />
+                </span>
+                <span>
+                  <strong>{label}</strong>
+                  <small>{detail}</small>
+                </span>
+                <strong>{count}</strong>
+                <ChevronRight />
+              </button>
+            ))}
+          </section>
         </div>
-        <Events {...c} summary />
-      </div>
+      ) : (
+        <section className="panel stack">
+          <h2>Quick access</h2>
+          <div className="row">
+            {[
+              ["Welfare", "welfare"],
+              ["Fundraising", "fundraising"],
+              ["Newsfeed", "newsfeed"],
+              ["Events", "events"],
+              ["Notifications", "notifications"],
+              ["Professional network", "network"],
+            ]
+              .filter(([name]) => can(data, name))
+              .map(([name, path]) => (
+                <button key={path} onClick={() => go(path)}>
+                  {name}
+                  <ArrowRight />
+                </button>
+              ))}
+            <button onClick={() => go("security")}>
+              My security
+              <ShieldCheck />
+            </button>
+          </div>
+        </section>
+      )}
     </>
   );
 }
 export default function AdminPage() {
+  const [target, open] = useState<ActionTarget>(),
+    [receipt, provide] = useState<CreatedLogin>();
   const [data, D] = useState<Workspace | Start | null>(null),
     [route, P] = useState("overview"),
     [menu, M] = useState(false),
@@ -232,6 +347,7 @@ export default function AdminPage() {
     [dark, K] = useState(false);
   useEffect(() => {
     const update = () => {
+      open(undefined);
       P(location.hash.slice(1) || "overview");
       if (location.hash === "#activity")
         api()
@@ -274,9 +390,51 @@ export default function AdminPage() {
         return;
       }
       if (b.op !== "enroll") {
-        const fresh = await api();
-        D(fresh);
-        if (!fresh.me) return;
+        const credentials =
+          b.op === "save"
+            ? b.account
+            : b.op === "account" && b.createOnly
+              ? b
+              : undefined;
+        if (
+          credentials &&
+          typeof credentials === "object" &&
+          "username" in credentials &&
+          "password" in credentials &&
+          data?.me
+        ) {
+          const id = b.id;
+          const name =
+            b.op === "save"
+              ? (b.profile as { name: string }).name
+              : data.people.find((p) => p.id === id)?.name;
+          open(undefined);
+          provide({
+            name: name || "Member",
+            username: String(credentials.username).trim().toLowerCase(),
+            password: String(credentials.password),
+          });
+        }
+        try {
+          const fresh = await api();
+          D(fresh);
+          if (!fresh.me) {
+            provide(undefined);
+            return;
+          }
+        } catch {
+          if (
+            b.op === "save" ||
+            b.op === "account" ||
+            b.op === "relationships"
+          ) {
+            fail("Saved. Refresh to load the updated records.");
+            if (b.op === "save" && to === "saved")
+              location.hash = "member/" + r.id;
+            return r;
+          }
+          throw new Error("Refresh to load the latest records.");
+        }
         if (to) go(to === "saved" ? "member/" + r.id : to);
         if (b.op !== "export") T("Changes saved");
       }
@@ -318,7 +476,17 @@ export default function AdminPage() {
         {alert}
       </>
     );
-  const c: Controls = { data, go, run, busy, fail };
+  const c: Controls = {
+    data,
+    go,
+    run,
+    busy,
+    fail,
+    relatives: (id, mode, reveal) => {
+      fail("");
+      open({ id, mode, reveal });
+    },
+  };
   const [tab, id] = route.split("/"),
     member = data.people.find((p) => p.id === id);
   const registry = can(data, "Registry"),
@@ -374,7 +542,7 @@ export default function AdminPage() {
     ) : registry &&
       (["registry", "archives"].includes(tab) ||
         (tab === "accounts" && can(data, "Member accounts"))) ? (
-      <Directory {...c} tab={tab} />
+      <Directory {...c} tab={tab} filter={id} />
     ) : tab === "welfare" && can(data, "Welfare") ? (
       <WelfareDesk />
     ) : tab === "fundraising" && can(data, "Fundraising") ? (
@@ -477,6 +645,19 @@ export default function AdminPage() {
         </div>
         <Notice.Provider value={error}>
           <div key={route}>{body}</div>
+          {registry && target && (
+            <Relatives
+              {...c}
+              target={target}
+              close={() => {
+                open(undefined);
+                fail("");
+              }}
+            />
+          )}
+          {receipt && can(data, "Member accounts") && (
+            <LoginReceipt login={receipt} close={() => provide(undefined)} />
+          )}
         </Notice.Provider>
         {alert}
       </main>

@@ -207,7 +207,7 @@ export function SettingsForm({ data, run, busy, fail }: Controls) {
     </>
   );
 }
-export function Events({ data, summary }: Controls & { summary?: boolean }) {
+export function Events({ data }: Controls) {
   const [q, Q] = useState(""),
     [detail, E] = useState<number | null>(null);
   const rows = data.events
@@ -216,28 +216,24 @@ export function Events({ data, summary }: Controls & { summary?: boolean }) {
         .toLowerCase()
         .includes(q.toLowerCase()),
     )
-    .slice(0, summary ? 6 : 300);
+    .slice(0, 300);
   return (
     <>
-      {!summary && (
-        <>
-          <p>
-            {can(data, "Activity log")
-              ? "Latest 300 administrative actions"
-              : "Your recent actions"}
-          </p>
-          <input
-            type="search"
-            placeholder="Search activity"
-            aria-label="Search activity"
-            value={q}
-            onChange={(e) => {
-              Q(e.target.value);
-              E(null);
-            }}
-          />
-        </>
-      )}
+      <p>
+        {can(data, "Activity log")
+          ? "Latest 300 administrative actions"
+          : "Your recent actions"}
+      </p>
+      <input
+        type="search"
+        placeholder="Search activity"
+        aria-label="Search activity"
+        value={q}
+        onChange={(e) => {
+          Q(e.target.value);
+          E(null);
+        }}
+      />
       {rows.map((r, i) => (
         <div className="event" key={i}>
           <button className="bar" onClick={() => E(detail === i ? null : i)}>

@@ -1,7 +1,7 @@
 # TiwanaConnect — Living implementation plan
 
-**Revision:** 1.6 · 29 December 2026  
-**Stage:** Unified notifications implemented. Signed-in owner acceptance and physical push checks remain.
+**Revision:** 1.7 · 29 December 2026  
+**Stage:** Registry shortcuts, connection editing and account handoff implemented. Owner review and physical push checks remain.
 **Source of truth:** This tracker lives at `IMPLEMENTATION_PLAN.md` in the single Git repository. Update it with each reviewed implementation checkpoint. Product rules remain in the agreed requirements; this document does not silently change them.
 
 ## 1. Baseline and current progress
@@ -14,7 +14,7 @@
 | Figma | Updated by owner | Owner-held Figma design (private link omitted); check each screen against implementation |
 | GitHub | Foundation pushed | `ArslanTiwana/connect`, `main`, foundation commit `248156860a7acbf38584286ef3f34728343118b4`; public by owner choice |
 | Neon PostgreSQL | Development connected | Initial tenant table verified, live API database health passed; migration ledger recorded on Neon via connector; production unchanged |
-| Application code, tests and deployment | Notifications | See section 20 for scope and checks. |
+| Application code, tests and deployment | Admin registry improvements | See section 21 for scope and checks. |
 
 ### Live applications
 
@@ -267,3 +267,11 @@ Resolve before implementing the corresponding workflow; configurable values need
 - Prisma migration 20261229050000_notifications adds member preferences, channel flags and tenant-scoped notifications. Existing preferences remain in effect. Queue callbacks recheck access, suppress repeats and schedule expiry. No new public maintenance route.
 - Verified schema validation, type checks, lint, 62 passing tests, Next.js and Expo web builds, and Android and iOS JavaScript exports. Isolated PostgreSQL and browser checks covered admin review, audience changes, branch targeting, read and delete synchronization, a Janazah deep link, priority mute, request erasure, financial privacy, election eligibility, opt-outs, registration and module disablement. Simulated Expo delivery checked lock-screen privacy, priority and replay suppression.
 - Next checks are live signed-in acceptance using one approved test recipient, background push and cold-start navigation on supported devices, and signed native builds with platform credentials. No test messages were sent to family accounts. Continue with a Module 11 accounts and privacy review against the remaining screen inventory, then administration and reporting.
+
+## 21. Admin family entry and overview · 29 December 2026
+
+- A003 now shows connection coverage, unlinked members and records with one biological parent. Account administrators can open a filtered list of members without accounts. Administrative history remains available on its dedicated page.
+- A005–A007, A011–A013 and A028 support adding relatives and linking existing people from a registry row, record or tree card. Staff can follow connections, change one relationship, remove only a link and record shared biological parents for siblings. The server checks tenant, permissions, active records, stale updates and the resulting family graph.
+- A018 and A032 suggest available usernames and generate editable passwords on demand. The copy action appears only after a successful save. Existing account access and password reset remain separate. No schema change was required.
+- Verified Prisma validation, type checks, lint, 66 passing tests and both web builds. Isolated browser and database tests covered the registry, tree, account creation during and after entry, copied credentials and sign-in, optional second parents, sibling visibility, link edits and removals, permission checks, rejected stale changes and cycles, and a 390-pixel viewport.
+- Owner review can start at /admin#registry and /admin#tree. The next planned module remains the accounts, privacy and security review.
