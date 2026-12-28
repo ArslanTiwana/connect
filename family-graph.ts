@@ -25,26 +25,12 @@ export function other(e: Link, id: string) {
   return e.source === id ? e.target : e.target === id ? e.source : "";
 }
 
-// Whitelist fields, including the fields in nested links. Only currently married
-// partners and biological ties grant policy-based access. Exceptions are explicit.
-export function memberView(
-  rows: Raw[],
-  connections: Link[],
+export function approvedRelatives(
+  active: Person[],
+  links: Link[],
   me: string,
   policy: string[],
-): Family {
-  const active = rows.filter((p) => !p.archived),
-    ids = new Set(active.map((p) => p.id));
-  const links = connections
-    .filter((e) => ids.has(e.source) && ids.has(e.target))
-    .map(({ source, target, kind, state, start, end }) => ({
-      source,
-      target,
-      kind,
-      state,
-      start,
-      end,
-    }));
+) {
   const viewer = active.find((p) => p.id === me);
   if (!viewer) throw Error("Inactive member");
   const isMale = viewer.gender === "Male",
@@ -70,6 +56,30 @@ export function memberView(
     if (parents.has(e.source) && policy.includes(isMale ? "Brother" : "Sister"))
       allowed.add(e.target);
   }
+  return allowed;
+}
+
+// Whitelist fields, including the fields in nested links. Only currently married
+// partners and biological ties grant policy-based access. Exceptions are explicit.
+export function memberView(
+  rows: Raw[],
+  connections: Link[],
+  me: string,
+  policy: string[],
+): Family {
+  const active = rows.filter((p) => !p.archived),
+    ids = new Set(active.map((p) => p.id));
+  const links = connections
+    .filter((e) => ids.has(e.source) && ids.has(e.target))
+    .map(({ source, target, kind, state, start, end }) => ({
+      source,
+      target,
+      kind,
+      state,
+      start,
+      end,
+    }));
+  const allowed = approvedRelatives(active, links, me, policy);
   const names = new Map(
     active
       .filter(

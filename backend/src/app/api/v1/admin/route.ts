@@ -1,3 +1,4 @@
+import { revokeMember } from "@/lib/member-access";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { Secret } from "otpauth";
@@ -550,6 +551,7 @@ async function change(tx: Prisma.TransactionClient, s: Session, b: Body) {
     where: { tenant, id: personId },
   });
   if (op === "archive" || op === "restore") {
+    await revokeMember(tx, personId);
     await tx.person.update({
       where: { tenant, id: personId },
       data: { archived: op === "archive" },
@@ -578,6 +580,7 @@ async function change(tx: Prisma.TransactionClient, s: Session, b: Body) {
         });
       }
     }
+    await revokeMember(tx, personId);
     await tx.person.delete({ where: { tenant, id: personId, archived: true } });
     await log("Permanently deleted member", personId);
   } else if (op === "account") {
@@ -586,6 +589,8 @@ async function change(tx: Prisma.TransactionClient, s: Session, b: Body) {
     const u = username.parse(b.username),
       active = z.boolean().parse(b.active);
     const existing = await tx.memberAccount.findUnique({ where: { personId } });
+    if (existing && (!active || b.password || existing.username !== u))
+      await revokeMember(tx, personId);
     if (!existing)
       await tx.memberAccount.create({
         data: {

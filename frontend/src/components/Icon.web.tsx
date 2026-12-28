@@ -1,0 +1,69 @@
+import {
+  House,
+  Network,
+  ContactRound,
+  Ellipsis,
+  ChevronRight,
+  ChevronLeft,
+  Check,
+  LockKeyhole,
+  Eye,
+  Globe,
+  SunMoon,
+  LogOut,
+  KeyRound,
+  Settings,
+  UserRound,
+  Phone,
+  MapPin,
+  Mail,
+  History,
+  Search,
+  Pencil,
+  ShieldCheck,
+  RefreshCw,
+  UsersRound,
+  BookOpen,
+  AtSign,
+} from "lucide-react";
+import type { IconProps } from "./icon-types";
+const icons = {
+  House,
+  Network,
+  ContactRound,
+  Ellipsis,
+  ChevronRight,
+  ChevronLeft,
+  Check,
+  LockKeyhole,
+  Eye,
+  Globe,
+  SunMoon,
+  LogOut,
+  KeyRound,
+  Settings,
+  UserRound,
+  Phone,
+  MapPin,
+  Mail,
+  History,
+  Search,
+  Pencil,
+  ShieldCheck,
+  RefreshCw,
+  UsersRound,
+  BookOpen,
+  AtSign,
+};
+export default function Icon({ name, color, size = 21 }: IconProps) {
+  const Glyph = icons[name];
+  return (
+    <Glyph
+      aria-hidden
+      color={color}
+      size={size}
+      strokeWidth={1.85}
+      style={{ flexShrink: 0 }}
+    />
+  );
+}

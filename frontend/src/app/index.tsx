@@ -1,166 +1,1357 @@
-import FamilyScreen from "@/components/Family";
-import type { Family } from "../../../family-graph";
-import { useState } from "react";
-import { ScrollView, Text, TextInput, View } from "react-native";
+import { useState, useEffectEvent, useEffect, type ReactNode } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
-import { Action, Card, typography } from "@/components/ui";
-import { tokens, useTheme } from "@/theme";
+import {
+  ScrollView,
+  View,
+  Text,
+  Pressable,
+  ActivityIndicator,
+  Modal,
+  BackHandler,
+  AppState,
+} from "react-native";
 import { useLanguage } from "@/i18n";
-type Profile = {
-  tree: Family;
-  name: string;
-  bio: string;
-  education: string;
-  occupation: string;
+import { useTheme, tokens } from "@/theme";
+import { Action, typography } from "@/components/ui";
+import { Face, Field, Row, Copy, Entry } from "@/components/MemberUI";
+import Icon from "@/components/Icon";
+import type { IconName } from "@/components/icon-types";
+import FamilyScreen from "@/components/Family";
+import { request, browserSession, MemberError, type Reply } from "@/lib/member";
+import { type Person, direction, other } from "../../../family-graph";
+import {
+  type ContactKey,
+  type MemberHome,
+  type Details,
+  type Preferences,
+  type PublicProfile,
+  type Audience,
+  fields,
+  audiences,
+  displayName,
+} from "../../../member-profile";
+
+type Page =
+  | "login"
+  | "help"
+  | "failed"
+  | "suspended"
+  | "home"
+  | "tree"
+  | "profile"
+  | "person"
+  | "more"
+  | "settings"
+  | "edit"
+  | "privacy"
+  | "name"
+  | "audience"
+  | "choose"
+  | "preview"
+  | "account"
+  | "password"
+  | "language"
+  | "mode"
+  | "family"
+  | "timeline"
+  | "previewed";
+const fieldIcons: Record<ContactKey, IconName> = {
+  phone: "Phone",
+  address: "MapPin",
+  email: "Mail",
 };
+const row = {
+  flexDirection: "row",
+  alignItems: "center",
+  gap: tokens.space.sm,
+} as const;
+const blank: Details = {
+  bio: "",
+  education: "",
+  occupation: "",
+  phone: "",
+  email: "",
+  address: "",
+};
+type Dialog = "logout" | "reveal" | "discard" | "";
 export default function Home() {
-  const router = useRouter(),
-    { colors } = useTheme(),
-    { t, language } = useLanguage();
-  const [username, U] = useState(""),
-    [password, P] = useState(""),
-    [busy, B] = useState(false),
-    [profile, S] = useState<Profile>(),
-    [error, E] = useState(false);
-  const [showTree, openTree] = useState(false);
-  const heading = [typography.heading, { color: colors.heading }],
-    body = [typography.body, { color: colors.ink }],
-    caption = [typography.caption, { color: colors.muted }];
-  const input = [
-    ...body,
-    {
-      borderRadius: tokens.radius.md,
-      borderColor: colors.rule,
-      borderWidth: 1,
-      paddingHorizontal: tokens.space.md,
-      minHeight: 48,
-    },
-  ];
-  async function signIn() {
+  const { t, language, setLanguage } = useLanguage(),
+    { mode, colors, setMode } = useTheme();
+  const ur = language === "romanUrdu",
+    tr = (en: string, roman: string) => (ur ? roman : en);
+  const [user, U] = useState(""),
+    [pass, P] = useState(""),
+    [current, C] = useState(""),
+    [confirm, K] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [home, H] = useState<MemberHome>(),
+    [token, setToken] = useState("");
+  const [stack, nav] = useState<Page[]>(["login"]),
+    page = stack.at(-1)!;
+  const [photo, setPhoto] = useState<string>();
+  const [person, V] = useState<PublicProfile>(),
+    [viewer, W] = useState(""),
+    [query, Q] = useState("");
+  const [draft, D] = useState<Details>(blank),
+    [prefs, S] = useState<Preferences>(),
+    [field, F] = useState<ContactKey | "extra">("phone");
+  const [selected, L] = useState<string[]>([]),
+    [dialog, show] = useState<Dialog>(""),
+    [error, E] = useState(""),
+    [notice, N] = useState("");
+  const [busy, B] = useState(false),
+    [root, R] = useState("");
+  const tree = home?.tree,
+    me = tree?.people.find((p) => p.id === tree.me);
+  const everyone = tree?.people.filter((p) => p.id !== tree.me) ?? [];
+  const member = (id: string) => tree?.people.find((p) => p.id === id);
+  const label = (p: Person) => displayName(p, ur);
+  const hidden = tr("Hidden", "Makhfi"),
+    privacy = tr("Privacy", "Raazdari"),
+    preview = tr("Preview profile", "Profile ka jaiza"),
+    account = tr("Account", "Account"),
+    security = tr("Change password", "Password badlein");
+  const namePhoto = tr("Name and photo", "Naam aur tasveer"),
+    relatives = tr("Family members", "Khandan ke afraad"),
+    timeline = tr("Life timeline", "Zindagi ke marahil");
+  const save = tr("Save changes", "Mehfooz karein"),
+    cancel = tr("Cancel", "Mansookh karein"),
+    more = tr("More", "Mazeed");
+  const labels: Record<keyof Details, string> = {
+    bio: tr("Biography", "Taaruf"),
+    education: tr("Education", "Taleem"),
+    occupation: tr("Occupation", "Pesha"),
+    phone: tr("Phone number", "Phone number"),
+    email: "Email",
+    address: tr("Address", "Pata"),
+  };
+  const modes: Record<Audience, string> = {
+    Hidden: hidden,
+    "Close relatives": tr(
+      "Approved close relatives",
+      "Manzoor shuda qareebi rishtedaar",
+    ),
+    "Selected members": tr("Selected members", "Chunay huay afraad"),
+    Everyone: tr("All members", "Tamam afraad"),
+  };
+  const lookup = tr("Search by name", "Naam se talash karein");
+  const titles: Record<Page, string> = {
+    login: t.welcome,
+    help: tr("Reset your password", "Password reset karein"),
+    failed: tr("Sign-in failed", "Sign in nahi hua"),
+    suspended: tr("Account suspended", "Account moattal hai"),
+    home: t.welcome + ", " + (me?.name.split(" ")[0] || ""),
+    profile: t.profile,
+    more,
+    tree: "Shajra-e-Nasab",
+    edit: tr("Edit profile", "Profile badlein"),
+    privacy,
+    name: namePhoto,
+    audience: tr("Who can see this?", "Kaun dekh sakta hai?"),
+    choose:
+      field === "extra"
+        ? tr("Additional relatives", "Mazeed rishtedaar")
+        : modes["Selected members"],
+    preview,
+    previewed: preview,
+    person: tr("Family profile", "Khandani profile"),
+    account,
+    password: security,
+    language: t.language,
+    mode: t.appearance,
+    settings: t.settings,
+    family: relatives,
+    timeline,
+  };
+  function go(next: Page, reset = false) {
+    E("");
+    N("");
+    Q("");
+    show("");
+    nav((v) => (reset ? [next] : [...v, next]));
+  }
+  function back() {
+    E("");
+    Q("");
+    N("");
+    show("");
+    nav((v) => (v.length > 1 ? v.slice(0, -1) : v));
+    P("");
+    K("");
+    C("");
+  }
+  function leave() {
+    if (page === "edit" || page === "choose") show("discard");
+    else back();
+  }
+  function clear() {
+    setToken("");
+    H(undefined);
+    setPhoto(undefined);
+    V(undefined);
+    W("");
+    D(blank);
+    S(undefined);
+    L([]);
+    R("");
+    P("");
+    C("");
+    K("");
+    U("");
+    go("login", true);
+  }
+  function update(r: Reply) {
+    if (!r.tree || !r.owner) throw new Error();
+    H({
+      tree: r.tree,
+      owner: r.owner,
+      policy: r.policy,
+      family: r.family,
+      expires: r.expires,
+    });
+    if (r.token) setToken(r.token);
+  }
+  async function run(body: Record<string, unknown>, done: (r: Reply) => void) {
+    if (busy) return;
     B(true);
-    E(false);
+    E("");
+    N("");
     try {
-      const response = await fetch(
-        process.env.EXPO_PUBLIC_API_URL?.replace(/\/+$/, "") + "/api/v1/member",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ username, password }),
-        },
-      );
-      if (!response.ok) throw Error();
-      const record = await response.json();
-      if (!record.name) throw Error();
-      S(record);
-      P("");
-    } catch {
-      E(true);
+      const r = await request(body, token, home?.expires);
+      done(r);
+    } catch (e) {
+      const reason = e instanceof MemberError ? e.message : "offline";
+      if (reason === "expired") {
+        clear();
+        E(tr("Please sign in again.", "Dobara sign in karein."));
+      } else if (reason === "suspended") {
+        clear();
+        go("suspended");
+      } else if (reason === "credentials") {
+        P("");
+        go("failed");
+      } else if (reason === "current")
+        E(
+          tr("Check your current password.", "Maujooda password check karein."),
+        );
+      else if (reason === "invalid")
+        E(
+          tr(
+            "Check your entries and email address.",
+            "Maloomat aur email check karein.",
+          ),
+        );
+      else if (reason === "conflict")
+        E(
+          tr(
+            "This record changed. Go home, refresh and try again.",
+            "Record badal gaya hai. Home par refresh karein aur dobara koshish karein.",
+          ),
+        );
+      else if (reason === "limit")
+        E(
+          tr(
+            "Too many attempts. Try again in ten minutes.",
+            "Das minute baad koshish karein.",
+          ),
+        );
+      else if (reason === "unavailable")
+        E(
+          tr(
+            "Access is unavailable. Contact administration.",
+            "Rasai band hai. Intizamiya se rabta karein.",
+          ),
+        );
+      else
+        E(
+          tr(
+            "Connection lost. Check your connection and try again.",
+            "Connection check kar ke dobara koshish karein.",
+          ),
+        );
     } finally {
       B(false);
     }
   }
-  if (profile?.tree && showTree)
-    return <FamilyScreen family={profile.tree} back={() => openTree(false)} />;
+  const fallback = useEffectEvent(() =>
+    tr("Unable to reconnect. Sign in to try again.", "Dobara sign in karein."),
+  );
+  const expired = useEffectEvent(() => {
+    clear();
+    E(tr("Please sign in again.", "Dobara sign in karein."));
+  });
+
+  useEffect(() => {
+    let live = true;
+    if (!browserSession()) {
+      const frame = requestAnimationFrame(() => setLoading(false));
+      return () => cancelAnimationFrame(frame);
+    }
+    request({ op: "home" })
+      .then((r) => {
+        if (live) {
+          update(r);
+          go("home", true);
+        }
+      })
+      .catch((e) => {
+        if (live && e.message !== "expired") E(fallback());
+      })
+      .finally(() => {
+        if (live) setLoading(false);
+      });
+    return () => {
+      live = false;
+    };
+  }, []);
+  function refresh() {
+    void run({ op: "home" }, (r) => {
+      update(r);
+      N(tr("Family records refreshed.", "Khandani record taza ho gaya."));
+    });
+  }
+  const resume = useEffectEvent(() => refresh());
+  useEffect(() => {
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (dialog) {
+        show("");
+        return true;
+      }
+      if (stack.length <= 1) return false;
+      if (!busy) leave();
+      return true;
+    });
+    return () => sub.remove();
+  });
+  useEffect(() => {
+    if (!home) return;
+    const timer = setTimeout(
+      () => {
+        expired();
+      },
+      Math.max(0, home.expires - Date.now()),
+    );
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") {
+        if (home.expires <= Date.now()) expired();
+        else if (page === "home") resume();
+      }
+    });
+    return () => {
+      clearTimeout(timer);
+      sub.remove();
+    };
+  }, [home, page]);
+  function inspect(id: string, as = false) {
+    if (!as && id === tree?.me) {
+      go("profile");
+      return;
+    }
+    void run(
+      as ? { op: "preview", viewer: id } : { op: "profile", id },
+      (r) => {
+        if (!r.profile) throw Error();
+        V(r.profile);
+        W(as ? id : "");
+        go(as ? "previewed" : "person");
+      },
+    );
+  }
+  function openTree(id = tree?.me) {
+    R(id || "");
+    go("tree");
+  }
+  function saved(r: Reply, page: "privacy" | "profile" | "account") {
+    update(r);
+    S({
+      contact: r.owner.contact,
+      visible: r.owner.visible,
+      extra: r.owner.extra,
+    });
+    D(blank);
+    C("");
+    K("");
+    P("");
+    Q("");
+    show("");
+    nav((v) => v.slice(0, v.lastIndexOf(page) + 1));
+    N(tr("Changes saved.", "Tabdeeliyan mehfooz ho gayi hain."));
+  }
+  function privacyPage() {
+    if (!home) return;
+    const { contact, extra, visible } = home.owner;
+    S({ contact, extra, visible });
+    go("privacy");
+  }
+  function savePrefs(next: Preferences) {
+    void run(
+      { op: "privacy", updated: home!.owner.updated, preferences: next },
+      (r) => saved(r, "privacy"),
+    );
+  }
+  function choose(key: ContactKey | "extra") {
+    F(key);
+    L(key === "extra" ? prefs!.extra : prefs!.contact[key].selected);
+    go("choose");
+  }
+  function access(mode: Audience, ids: string[] = []) {
+    if (!prefs || field === "extra") return;
+    if (mode === "Selected members" && !ids.length) {
+      choose(field);
+      return;
+    }
+    savePrefs({
+      ...prefs,
+      contact: { ...prefs.contact, [field]: { mode, selected: ids } },
+    });
+  }
+  function menu(
+    title: string,
+    icon: IconName,
+    onPress: () => void,
+    detail?: string,
+  ) {
+    return <Row {...{ title, icon, onPress, detail }} />;
+  }
+  const matches = everyone.filter((p) =>
+    label(p).toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  function picker(action: (id: string) => void, check = false) {
+    return (
+      <>
+        <Field label={lookup} value={query} onChangeText={Q} />
+        {!matches.length && (
+          <Copy kind="small">
+            {tr("No matching relatives.", "Koi rishtedaar nahi mila.")}
+          </Copy>
+        )}
+        {matches.map((p) => (
+          <Row
+            key={p.id}
+            title={label(p)}
+            face={p}
+            detail={
+              everyone.some((q) => q.id !== p.id && q.name === p.name)
+                ? p.id.slice(0, 5)
+                : p.born.slice(0, 4)
+            }
+            chosen={check ? selected.includes(p.id) : undefined}
+            onPress={() => action(p.id)}
+          />
+        ))}
+      </>
+    );
+  }
+  useEffect(() => {
+    let live = true;
+    if (page === "profile" && me)
+      request({ op: "profile", id: me.id }, token)
+        .then((r) => {
+          if (live) setPhoto(r.profile?.photo);
+        })
+        .catch((e) => {
+          if (live && e.message === "expired") expired();
+        });
+    return () => {
+      live = false;
+    };
+  }, [me, page, token]);
+  const own = home && me ? { ...me, ...home.owner, photo } : undefined;
+  const viewed =
+    page === "profile" || (page === "timeline" && stack.at(-2) === "profile")
+      ? own
+      : person;
+  function summary(p: PublicProfile, as = false) {
+    return (
+      <>
+        <View style={[row, { gap: tokens.space.md }]}>
+          <Face p={p} size={68} />
+          <View style={{ flex: 1 }}>
+            <Copy kind="title">{label(p)}</Copy>
+            <Copy kind="small">
+              {p.restricted
+                ? tr(
+                    "Name and photo are private",
+                    "Naam aur tasveer makhfi hain",
+                  )
+                : p.occupation || tr("Family member", "Khandan ka fard")}
+            </Copy>
+          </View>
+        </View>
+        {p.restricted ? null : (
+          <>
+            <Entry label={labels.bio} value={p.bio} />
+            <Entry label={labels.education} value={p.education} />
+            {fields.map((k) => (
+              <Entry
+                key={k}
+                label={labels[k]}
+                value={p[k] || (as ? hidden : "")}
+              />
+            ))}
+          </>
+        )}
+      </>
+    );
+  }
+  const profileMenu = (
+    <>
+      {menu(t.profile, "UserRound", () => go("profile"))}
+      {menu(relatives, "UsersRound", () => go("family"))}
+      {menu(privacy, "ShieldCheck", privacyPage)}
+      {menu(t.settings, "Settings", () => go("settings"))}
+    </>
+  );
+  function content(): ReactNode {
+    switch (page) {
+      case "login":
+        return (
+          <>
+            <Copy kind="small">{t.subtitle}</Copy>
+            <Field
+              label={t.username}
+              autoComplete="username"
+              value={user}
+              maxLength={50}
+              onChangeText={U}
+            />
+            <Field
+              label={t.password}
+              autoComplete="current-password"
+              secureTextEntry
+              maxLength={128}
+              value={pass}
+              onChangeText={P}
+            />
+            <Action
+              label={busy ? t.working : t.login}
+              disabled={busy || !user.trim() || !pass}
+              onPress={() =>
+                run({ username: user.trim(), password: pass }, (r) => {
+                  update(r);
+                  P("");
+                  go("home", true);
+                })
+              }
+            />
+            <Action
+              secondary
+              label={tr("Forgot password?", "Password bhool gaye?")}
+              onPress={() => go("help")}
+            />
+            {menu(
+              t.language,
+              "Globe",
+              () => go("language"),
+              ur ? "Roman Urdu" : "English",
+            )}
+          </>
+        );
+      case "help":
+        return (
+          <>
+            <Copy>{t.help}</Copy>
+            <Action
+              label={tr("Back to sign in", "Sign in par wapas")}
+              onPress={() => {
+                P("");
+                go("login", true);
+              }}
+            />
+          </>
+        );
+      case "suspended":
+        return (
+          <>
+            <Copy>
+              {tr(
+                "Contact administration to restore access. Your family record is preserved.",
+                "Rasai ke liye intizamiya se rabta karein. Aap ka record mehfooz hai.",
+              )}
+            </Copy>
+            <Action label={t.back} onPress={() => go("login", true)} />
+          </>
+        );
+      case "failed":
+        return (
+          <>
+            <Copy>{t.error}</Copy>
+            <Action
+              label={tr("Try again", "Dobara koshish karein")}
+              onPress={back}
+            />
+            <Action
+              secondary
+              label={tr("Get help", "Madad")}
+              onPress={() => go("help")}
+            />
+          </>
+        );
+      case "language":
+        return (
+          <>
+            {(["en", "romanUrdu"] as const).map((key) => (
+              <Row
+                key={key}
+                title={key === "en" ? "English" : "Roman Urdu"}
+                onPress={() => {
+                  setLanguage(key);
+                  back();
+                }}
+                chosen={language === key}
+              />
+            ))}
+          </>
+        );
+      case "mode":
+        return (
+          <>
+            {(["light", "dark"] as const).map((key) => (
+              <Row
+                key={key}
+                title={t[key]}
+                onPress={() => {
+                  setMode(key);
+                  back();
+                }}
+                chosen={mode === key}
+              />
+            ))}
+          </>
+        );
+    }
+    if (!home || !me || !tree) return null;
+    switch (page) {
+      case "home": {
+        const close = everyone.filter((p) =>
+          tree.links.some((e) => other(e, me.id) === p.id),
+        );
+        return (
+          <>
+            <View
+              style={{
+                backgroundColor: colors.ink,
+                padding: tokens.space.lg,
+                borderRadius: tokens.radius.lg,
+                gap: tokens.space.lg,
+              }}
+            >
+              <View style={[row, { justifyContent: "space-between" }]}>
+                <View style={{ flex: 1, gap: 4 }}>
+                  <Text
+                    style={[
+                      typography.body,
+                      {
+                        color: colors.onInk,
+                        fontSize: 21,
+                        fontFamily: "DM Sans SemiBold",
+                      },
+                    ]}
+                  >
+                    Shajra-e-Nasab
+                  </Text>
+                  <Text style={[typography.caption, { color: colors.onInk }]}>
+                    {tree.people.length}{" "}
+                    {tr(
+                      tree.people.length === 1
+                        ? "family member"
+                        : "family members",
+                      "khandani afraad",
+                    )}
+                  </Text>
+                </View>
+                <Icon name="Network" size={42} color={colors.onInk} />
+              </View>
+              <Action
+                secondary
+                label={tr("Explore family tree", "Shajra dekhein")}
+                onPress={() => openTree()}
+              />
+            </View>
+            <View style={[row, { justifyContent: "space-between" }]}>
+              <Copy kind="title">
+                {tr("Immediate family", "Qareebi khandan")}
+              </Copy>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => go("family")}
+                style={{ paddingVertical: 10 }}
+              >
+                <Copy accent kind="bold">
+                  {tr("View all", "Sab dekhein")}
+                </Copy>
+              </Pressable>
+            </View>
+            {close.length ? (
+              close.slice(0, 4).map((p) => (
+                <Row
+                  key={p.id}
+                  title={label(p)}
+                  face={p}
+                  detail={direction(
+                    tree.links.find((e) => other(e, me.id) === p.id)!,
+                    p,
+                    ur,
+                  )}
+                  onPress={() => inspect(p.id)}
+                />
+              ))
+            ) : (
+              <Copy kind="small">
+                {tr(
+                  "Your linked relatives will appear here. Contact administration to update your family links.",
+                  "Rishtay darj karwane ke liye intizamiya se rabta karein.",
+                )}
+              </Copy>
+            )}
+            {menu(
+              preview,
+              "Eye",
+              () => go("preview"),
+              tr(
+                "See what a relative can view",
+                "Dekhein rishtedaar kya dekh sakte hain",
+              ),
+            )}
+          </>
+        );
+      }
+      case "more":
+        return profileMenu;
+      case "family":
+        return picker((id) => inspect(id));
+      case "profile":
+      case "person":
+        return (
+          viewed && (
+            <>
+              {summary(viewed)}
+              {page === "profile" && (
+                <>
+                  <Action
+                    label={titles.edit}
+                    onPress={() => {
+                      D(
+                        Object.fromEntries(
+                          Object.keys(blank).map((k) => [
+                            k,
+                            home.owner[k as keyof Details],
+                          ]),
+                        ) as Details,
+                      );
+                      go("edit");
+                    }}
+                  />
+                  {menu(privacy, "ShieldCheck", privacyPage)}
+                  {menu(preview, "Eye", () => go("preview"))}
+                </>
+              )}
+              {!viewed.restricted &&
+                menu(timeline, "History", () => go("timeline"))}
+              {menu("Shajra-e-Nasab", "Network", () => openTree(viewed.id))}
+            </>
+          )
+        );
+      case "timeline": {
+        if (!viewed) return null;
+        const date = (value: string) =>
+          !value
+            ? tr("Date unknown", "Tareekh maloom nahi")
+            : value.length === 4
+              ? tr("About ", "Taqreeban ") + value
+              : value;
+        return (
+          <>
+            <Copy kind="title">{label(viewed)}</Copy>
+            <Entry label={tr("Birth", "Paidaish")} value={date(viewed.born)} />
+            {tree.links
+              .filter((e) => e.kind === "Marriage" && other(e, viewed.id))
+              .sort((a, b) => a.start.localeCompare(b.start))
+              .map((e, i) => (
+                <Entry
+                  key={i}
+                  label={tr("Marriage", "Shadi")}
+                  value={
+                    label(member(other(e, viewed.id))!) + " — " + date(e.start)
+                  }
+                />
+              ))}
+            {viewed.deceased && (
+              <Entry label={tr("Death", "Wafaat")} value={date(viewed.died)} />
+            )}
+          </>
+        );
+      }
+      case "edit":
+        return (
+          <>
+            {(
+              ["bio", "education", "occupation", ...fields] as (keyof Details)[]
+            ).map((k) => (
+              <Field
+                key={k}
+                label={labels[k]}
+                value={draft[k]}
+                maxLength={
+                  {
+                    bio: 4000,
+                    occupation: 150,
+                    education: 200,
+                    phone: 50,
+                    address: 300,
+                    email: 254,
+                  }[k]
+                }
+                multiline={k === "bio" || k === "address"}
+                keyboardType={
+                  k === "email"
+                    ? "email-address"
+                    : k === "phone"
+                      ? "phone-pad"
+                      : "default"
+                }
+                onChangeText={(v) => D({ ...draft, [k]: v })}
+              />
+            ))}
+            <Copy kind="small">
+              {tr(
+                "Biography, education and occupation are visible to members who can see your name. Manage contact details in Privacy.",
+                "Jo afraad naam dekh sakte hain woh taaruf, taleem aur pesha bhi dekh sakte hain. Rabtay ke liye Raazdari dekhein.",
+              )}
+            </Copy>
+            <Action
+              label={save}
+              onPress={() =>
+                run(
+                  {
+                    op: "edit",
+                    updated: home.owner.updated,
+                    details: { ...draft, email: draft.email.trim() },
+                  },
+                  (r) => saved(r, "profile"),
+                )
+              }
+            />
+          </>
+        );
+
+      case "privacy":
+        return (
+          prefs && (
+            <>
+              {me.gender === "Female" &&
+                menu(
+                  namePhoto,
+                  "UserRound",
+                  () => go("name"),
+                  prefs.visible
+                    ? modes.Everyone
+                    : tr(
+                        "Family policy and selected relatives",
+                        "Khandani qawaid aur chunay huay afraad",
+                      ),
+                )}
+              {fields.map((k) => (
+                <Row
+                  key={k}
+                  title={labels[k]}
+                  detail={modes[prefs.contact[k].mode]}
+                  icon={fieldIcons[k]}
+                  onPress={() => {
+                    F(k);
+                    go("audience");
+                  }}
+                />
+              ))}
+              <Copy kind="small">
+                {tr(
+                  "Close relatives follow the relationship types approved by your family administrator. Contact details stay hidden whenever your name is hidden.",
+                  "Qareebi rishtay intizamiya tay karti hai. Naam makhfi ho to rabtay ki maloomat bhi makhfi rahe gi.",
+                )}
+              </Copy>
+              {menu(preview, "Eye", () => go("preview"))}
+            </>
+          )
+        );
+      case "name":
+        return (
+          prefs && (
+            <>
+              <Copy>
+                {tr(
+                  "Your family policy allows these relatives to see your name and photo.",
+                  "Khandani qawaid ke mutabiq yeh rishtedaar aap ka naam aur tasveer dekh sakte hain.",
+                )}
+              </Copy>
+              <Copy kind="small">
+                {home.policy
+                  .map((k) =>
+                    ur
+                      ? (
+                          {
+                            Father: "Walid",
+                            Mother: "Walida",
+                            Son: "Beta",
+                            Daughter: "Beti",
+                            Spouse: "Shareek-e-hayat",
+                            Brother: "Bhai",
+                            Sister: "Behen",
+                          } as Record<string, string>
+                        )[k]
+                      : k,
+                  )
+                  .join(", ") ||
+                  tr(
+                    "No relationship types selected",
+                    "Abhi koi rishta nahi chuna gaya",
+                  )}
+              </Copy>
+              <Row
+                title={tr("Family policy", "Khandani qawaid")}
+                chosen={!prefs.visible}
+                onPress={() => savePrefs({ ...prefs, visible: false })}
+              />
+              <Row
+                title={titlesForExtra()}
+                detail={String(prefs.extra.length)}
+                onPress={() => choose("extra")}
+              />
+              <Row
+                title={modes.Everyone}
+                chosen={prefs.visible}
+                onPress={() => show("reveal")}
+              />
+            </>
+          )
+        );
+      case "audience":
+        return (
+          prefs &&
+          field !== "extra" && (
+            <>
+              <Copy kind="title">{labels[field]}</Copy>
+              {audiences.map((mode) => (
+                <Row
+                  key={mode}
+                  title={modes[mode]}
+                  chosen={prefs.contact[field].mode === mode}
+                  onPress={() => access(mode)}
+                />
+              ))}
+            </>
+          )
+        );
+      case "choose":
+        return (
+          prefs && (
+            <>
+              <Copy kind="small">
+                {field === "extra"
+                  ? tr(
+                      "Saving uses the family policy plus these people.",
+                      "Khandani qawaid ke sath in afraad ko bhi rasai mile gi.",
+                    )
+                  : labels[field]}
+              </Copy>
+              <Action
+                label={save + " (" + selected.length + ")"}
+                disabled={field !== "extra" && !selected.length}
+                onPress={() =>
+                  field === "extra"
+                    ? savePrefs({ ...prefs, visible: false, extra: selected })
+                    : access("Selected members", selected)
+                }
+              />
+              {picker(
+                (id) =>
+                  L(
+                    selected.includes(id)
+                      ? selected.filter((x) => x !== id)
+                      : [...selected, id],
+                  ),
+                true,
+              )}
+            </>
+          )
+        );
+      case "preview":
+        return (
+          <>
+            <Copy>
+              {tr(
+                "Choose a relative to see your profile from their account.",
+                "Apni profile kisi rishtedaar ki nazar se dekhne ke liye unhein chunein.",
+              )}
+            </Copy>
+            {picker((id) => inspect(id, true))}
+          </>
+        );
+      case "previewed":
+        return (
+          person && (
+            <>
+              <Entry
+                label={tr("Viewing as", "In ki nazar se")}
+                value={member(viewer) ? label(member(viewer)!) : ""}
+              />
+              {summary(person, true)}
+              <Action
+                secondary
+                label={tr(
+                  "Choose another relative",
+                  "Doosra rishtedaar chunein",
+                )}
+                onPress={back}
+              />
+            </>
+          )
+        );
+      case "settings":
+        return (
+          <>
+            {menu(account, "AtSign", () => go("account"), home.owner.username)}
+            {menu(privacy, "ShieldCheck", privacyPage)}
+            {menu(
+              t.language,
+              "Globe",
+              () => go("language"),
+              ur ? "Roman Urdu" : "English",
+            )}
+            {menu(t.appearance, "SunMoon", () => go("mode"), t[mode])}
+            {menu(t.logout, "LogOut", () => show("logout"))}
+          </>
+        );
+      case "account":
+        return (
+          <>
+            <Entry label={t.username} value={home.owner.username} />
+            <Copy>
+              {tr(
+                "Administration manages your username. Contact them for a password reset or to deactivate your account.",
+                "Username, password reset ya account band karne ke liye intizamiya se rabta karein.",
+              )}
+            </Copy>
+            {menu(security, "KeyRound", () => {
+              P("");
+              C("");
+              K("");
+              go("password");
+            })}
+          </>
+        );
+      case "password":
+        return (
+          <>
+            <Field
+              label={tr("Current password", "Maujooda password")}
+              value={current}
+              onChangeText={C}
+              secureTextEntry
+              maxLength={128}
+              autoComplete="current-password"
+            />
+            <Field
+              label={tr("New password", "Naya password")}
+              value={pass}
+              onChangeText={P}
+              secureTextEntry
+              maxLength={128}
+              autoComplete="new-password"
+            />
+            <Copy kind="small">
+              {tr(
+                "Use at least 12 characters.",
+                "Kam az kam 12 huroof istemal karein.",
+              )}
+            </Copy>
+            <Field
+              label={tr("Confirm password", "Password dobara likhein")}
+              value={confirm}
+              onChangeText={K}
+              secureTextEntry
+              maxLength={128}
+              autoComplete="new-password"
+            />
+            {!!confirm && confirm !== pass && (
+              <Copy accent>
+                {tr("Passwords do not match.", "Dono password mukhtalif hain.")}
+              </Copy>
+            )}
+            <Action
+              label={save}
+              disabled={
+                !current ||
+                pass.length < 12 ||
+                pass !== confirm ||
+                pass === current
+              }
+              onPress={() =>
+                run({ op: "password", current, password: pass }, (r) =>
+                  saved(r, "account"),
+                )
+              }
+            />
+          </>
+        );
+      default:
+        return null;
+    }
+  }
+  function titlesForExtra() {
+    return tr("Additional relatives", "Mazeed rishtedaar");
+  }
+  const tabs: [Page, string, IconName][] = [
+    ["home", tr("Home", "Ghar"), "House"],
+    ["tree", tr("Tree", "Shajra"), "Network"],
+    ["profile", tr("Profile", "Profile"), "UserRound"],
+    ["more", more, "Ellipsis"],
+  ];
+  const brand = (
+    <View style={[row, { flex: 1 }]}>
+      <View
+        style={{
+          padding: 9,
+          backgroundColor: colors.ink,
+          borderRadius: tokens.radius.md,
+        }}
+      >
+        <Icon name="Network" color={colors.onInk} />
+      </View>
+      <Copy kind="bold">{home?.family || "TiwanaConnect"}</Copy>
+    </View>
+  );
+  const isTab = tabs.some(([key]) => key === page);
+  if (loading)
+    return (
+      <SafeAreaView
+        style={{
+          flex: 1,
+          backgroundColor: colors.canvas,
+          justifyContent: "center",
+        }}
+      >
+        <ActivityIndicator color={colors.coral} />
+      </SafeAreaView>
+    );
+  if (page === "tree" && tree)
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas }}>
+        <FamilyScreen
+          family={tree}
+          start={root}
+          back={back}
+          inspect={inspect}
+        />
+        {busy && <ActivityIndicator color={colors.coral} />}
+        {error && <Action label={error} onPress={back} />}
+      </SafeAreaView>
+    );
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas }}>
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{
-          padding: tokens.space.lg,
-          gap: tokens.space.lg,
+      <View
+        style={{
+          flex: 1,
           maxWidth: 540,
           width: "100%",
           alignSelf: "center",
+          backgroundColor: colors.surface,
         }}
       >
         <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 8,
+          style={[
+            row,
+            {
+              paddingHorizontal: tokens.space.lg,
+              paddingVertical: tokens.space.md,
+              borderBottomWidth: 1,
+              borderBottomColor: colors.rule,
+            },
+          ]}
+        >
+          {stack.length === 1 ? (
+            brand
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t.back}
+              disabled={busy}
+              onPress={leave}
+              style={[row, { flex: 1, minHeight: 44 }]}
+            >
+              <Icon name="ChevronLeft" color={colors.ink} />
+              <Copy kind="bold">{t.back}</Copy>
+            </Pressable>
+          )}
+          {page === "home" && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={tr("Refresh", "Taza karein")}
+              disabled={busy}
+              style={{ padding: 10 }}
+              onPress={refresh}
+            >
+              <Icon name="RefreshCw" color={colors.muted} />
+            </Pressable>
+          )}
+          {page === "login" || page === "home" || page === "more" ? (
+            <Pressable
+              accessibilityLabel={page === "login" ? t.appearance : t.settings}
+              accessibilityRole="button"
+              style={{ padding: 10 }}
+              onPress={() => go(page === "login" ? "mode" : "settings")}
+              disabled={busy}
+            >
+              <Icon
+                name={page === "login" ? "SunMoon" : "Settings"}
+                color={colors.ink}
+              />
+            </Pressable>
+          ) : null}
+        </View>
+        <ScrollView
+          key={page}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{
+            padding: tokens.space.lg,
+            gap: tokens.space.md,
+            paddingBottom: tokens.space.xxl,
           }}
         >
-          <Text style={[...body, { fontFamily: "DM Sans SemiBold" }]}>
-            TiwanaConnect
+          <Copy kind="heading">{titles[page]}</Copy>
+          {!!notice && <Copy accent>{notice}</Copy>}
+          <View pointerEvents={busy ? "none" : "auto"} style={{ gap: 12 }}>
+            {content()}
+          </View>
+        </ScrollView>
+        {busy && (
+          <View style={[row, { padding: tokens.space.md }]}>
+            <ActivityIndicator color={colors.coral} />
+            <Copy>{tr("Please wait…", "Intizaar karein…")}</Copy>
+          </View>
+        )}
+        {!!error && (
+          <Text
+            accessibilityRole="alert"
+            style={[
+              typography.body,
+              { padding: tokens.space.md, color: colors.danger },
+            ]}
+          >
+            {error}
           </Text>
-          <Action
-            secondary
-            label={t.settings}
-            onPress={() => router.push("/settings")}
+        )}
+        {home && isTab && (
+          <View
+            style={[
+              row,
+              {
+                gap: 0,
+                borderTopColor: colors.rule,
+                borderTopWidth: 1,
+                padding: tokens.space.sm,
+              },
+            ]}
+          >
+            {tabs.map(([key, title, icon]) => (
+              <Pressable
+                key={key}
+                disabled={busy}
+                accessibilityRole="tab"
+                accessibilityLabel={title}
+                accessibilityState={{ selected: key === page }}
+                onPress={() => (key === "tree" ? openTree() : go(key, true))}
+                style={{
+                  flex: 1,
+                  borderRadius: tokens.radius.md,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  paddingVertical: tokens.space.sm,
+                  gap: 4,
+                  backgroundColor: key === page ? colors.tint : colors.surface,
+                }}
+              >
+                <Icon
+                  name={icon}
+                  color={key === page ? colors.coral : colors.muted}
+                />
+                <Copy kind="small" accent={key === page}>
+                  {title}
+                </Copy>
+              </Pressable>
+            ))}
+          </View>
+        )}
+      </View>
+      <Modal
+        transparent
+        visible={!!dialog}
+        animationType="none"
+        onRequestClose={() => show("")}
+      >
+        <View
+          style={{
+            flex: 1,
+            alignItems: "center",
+            justifyContent: "center",
+            padding: tokens.space.lg,
+          }}
+        >
+          <View
+            style={{
+              position: "absolute",
+              inset: 0,
+              backgroundColor: colors.ink,
+              opacity: 0.32,
+            }}
           />
-        </View>
-        <View style={{ marginTop: tokens.space.xl, gap: 8 }}>
-          <Text accessibilityRole="header" style={heading}>
-            {profile ? t.profile : t.welcome}
-          </Text>
-          {!profile && <Text style={caption}>{t.subtitle}</Text>}
-        </View>
-        {profile ? (
-          <Card>
-            <Text style={heading}>{profile.name}</Text>
-            {[profile.occupation, profile.education, profile.bio].map((v, i) =>
-              v ? (
-                <Text key={i} style={body}>
-                  {v}
-                </Text>
-              ) : null,
-            )}
-            {profile.tree && (
-              <Action
-                label={
-                  language === "en" ? "Explore family tree" : "Shajra-e-Nasab"
-                }
-                onPress={() => openTree(true)}
-              />
-            )}
+          <View
+            style={{
+              width: "100%",
+              maxWidth: 420,
+              gap: tokens.space.md,
+              padding: tokens.space.lg,
+              backgroundColor: colors.surface,
+              borderRadius: tokens.radius.lg,
+            }}
+          >
+            <Copy kind="title">
+              {dialog === "logout"
+                ? t.logout + "?"
+                : dialog === "discard"
+                  ? tr("Discard changes?", "Tabdeeliyan khatam karein?")
+                  : tr("Show name and photo?", "Naam aur tasveer dikhayein?")}
+            </Copy>
+            <Copy>
+              {dialog === "logout"
+                ? tr(
+                    "You can sign in again on this device.",
+                    "Is device par dobara sign in kar sakte hain.",
+                  )
+                : dialog === "discard"
+                  ? tr(
+                      "Your changes will be lost.",
+                      "Tabdeeliyan mehfooz nahi hon gi.",
+                    )
+                  : tr(
+                      "Everyone in your biradari will see both.",
+                      "Biradari ke tamam afraad dono dekh sakein ge.",
+                    )}
+            </Copy>
             <Action
-              secondary
-              label={t.logout}
+              label={
+                dialog === "logout" ? t.logout : tr("Confirm", "Tasdeeq karein")
+              }
               onPress={() => {
-                S(undefined);
-                U("");
+                show("");
+                if (dialog === "discard") back();
+                else if (dialog === "logout") void run({ op: "logout" }, clear);
+                else if (prefs) savePrefs({ ...prefs, visible: true });
               }}
             />
-          </Card>
-        ) : (
-          <Card>
-            <Text style={body}>{t.username}</Text>
-            <TextInput
-              accessibilityLabel={t.username}
-              autoCapitalize="none"
-              autoComplete="username"
-              value={username}
-              onChangeText={U}
-              style={input}
-            />
-            <Text style={body}>{t.password}</Text>
-            <TextInput
-              accessibilityLabel={t.password}
-              autoComplete="current-password"
-              secureTextEntry
-              value={password}
-              onChangeText={P}
-              style={input}
-            />
-            {error && (
-              <Text
-                accessibilityRole="alert"
-                style={[...caption, { color: colors.danger }]}
-              >
-                {t.error}
-              </Text>
-            )}
-            <Action
-              label={busy ? t.working : t.login}
-              onPress={signIn}
-              disabled={busy || !username.trim() || !password}
-            />
-            <Text style={caption}>{t.help}</Text>
-          </Card>
-        )}
-      </ScrollView>
+            <Action secondary label={cancel} onPress={() => show("")} />
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }

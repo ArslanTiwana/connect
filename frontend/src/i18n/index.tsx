@@ -1,4 +1,10 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 
 const messages = {
   en: {
@@ -48,9 +54,25 @@ const LanguageContext = createContext<{
 } | null>(null);
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<Language>("en");
+  useEffect(() => {
+    const restore = () => {
+      try {
+        const saved = localStorage.getItem("tc.language");
+        if (saved === "en" || saved === "romanUrdu") setLanguage(saved);
+      } catch {}
+    };
+    const frame = requestAnimationFrame(restore);
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  function change(value: Language) {
+    setLanguage(value);
+    try {
+      localStorage.setItem("tc.language", value);
+    } catch {}
+  }
   return (
     <LanguageContext.Provider
-      value={{ language, setLanguage, t: messages[language] }}
+      value={{ language, setLanguage: change, t: messages[language] }}
     >
       {children}
     </LanguageContext.Provider>

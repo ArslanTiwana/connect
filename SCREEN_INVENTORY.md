@@ -4,12 +4,12 @@ Design reference: owner-held Figma. IDs match the agreed 345 destination invento
 
 | ID | Screen / state | Status | Route / tests |
 |---|---|---|---|
-| M001 | Sign in | Planned | — |
-| M002 | Reset your password | Planned | — |
-| M003 | Sign-in failed | Planned | — |
-| M004 | Account suspended | Planned | — |
-| M005 | Member home | Planned | — |
-| M006 | More | Planned | — |
+| M001 | Sign in | Implemented | Member app → Sign in (web verified, device review pending) |
+| M002 | Reset your password | Implemented | Member app → Sign in (web verified, device review pending) |
+| M003 | Sign-in failed | Implemented | Member app → Sign in (web verified, device review pending) |
+| M004 | Account suspended | Implemented | Member app → Sign in (web verified, device review pending) |
+| M005 | Member home | Partial | Member app → Home (active modules only) |
+| M006 | More | Partial | Member app → Home (active modules only) |
 | M007 | Shajra-e-Nasab | Partial | Member web → Explore family tree (web implemented, native parity pending) |
 | M008 | Shajra-e-Nasab | Partial | Member web → Explore family tree (web implemented, native parity pending) |
 | M009 | Shajra-e-Nasab | Partial | Member web → Explore family tree (web implemented, native parity pending) |
@@ -24,10 +24,10 @@ Design reference: owner-held Figma. IDs match the agreed 345 destination invento
 | M018 | No relatives found | Partial | Member web → Explore family tree (web implemented, native parity pending) |
 | M019 | Family branches | Partial | Member web → Explore family tree (web implemented, native parity pending) |
 | M020 | Dialog • Khalid Tiwana | Partial | Member web → Explore family tree (quick profile only) |
-| M021 | Khalid Tiwana | Planned | — |
-| M022 | Life timeline | Planned | — |
-| M023 | Nadia Begum | Planned | — |
-| M024 | Hassan Tiwana | Planned | — |
+| M021 | Khalid Tiwana | Implemented | Member app → Tree → View profile (web verified, device review pending) |
+| M022 | Life timeline | Implemented | Member app → Tree → View profile (web verified, device review pending) |
+| M023 | Nadia Begum | Implemented | Member app → Tree → View profile (web verified, device review pending) |
+| M024 | Hassan Tiwana | Implemented | Member app → Tree → View profile (web verified, device review pending) |
 | M025 | Daughter of Rashid Tiwana | Partial | Member web → Explore family tree (quick profile only) |
 | M026 | Find a relationship | Partial | Member web → Explore family tree (web implemented, native parity pending) |
 | M027 | Dialog • Choose a member | Partial | Member web → Explore family tree (member selects, dedicated picker pending) |
@@ -184,29 +184,29 @@ Design reference: owner-held Figma. IDs match the agreed 345 destination invento
 | M178 | Notification preferences | Planned | — |
 | M179 | Other alerts | Planned | — |
 | M180 | Priority alerts off | Planned | — |
-| M181 | My profile | Planned | — |
-| M182 | Edit profile | Planned | — |
-| M183 | Settings | Planned | — |
-| M184 | Account | Planned | — |
-| M185 | Change password | Planned | — |
-| M186 | Privacy | Planned | — |
-| M187 | Name and photo | Planned | — |
-| M188 | Additional relatives | Planned | — |
-| M189 | Dialog • Show name and photo? | Planned | — |
-| M190 | Dialog • Who can see this? | Planned | — |
-| M191 | Preview profile | Planned | — |
-| M192 | Preview profile | Planned | — |
-| M193 | Language | Planned | — |
-| M194 | Assalam-o-Alaikum, Ali | Planned | — |
-| M195 | Appearance | Planned | — |
-| M196 | Assalam-o-Alaikum, Ali | Planned | — |
-| M197 | Dialog • Sign out? | Planned | — |
-| M198 | Loading your family | Planned | — |
-| M199 | Connection lost | Planned | — |
+| M181 | My profile | Partial | Member app → Profile (professional network pending) |
+| M182 | Edit profile | Implemented | Member app → Profile (web verified, device review pending) |
+| M183 | Settings | Partial | Member app → Settings (notifications pending) |
+| M184 | Account | Partial | Member app → Settings (deactivation via administration) |
+| M185 | Change password | Implemented | Member app → Settings (web verified, device review pending) |
+| M186 | Privacy | Implemented | Member app → Settings (web verified, device review pending) |
+| M187 | Name and photo | Implemented | Member app → Settings (web verified, device review pending) |
+| M188 | Additional relatives | Implemented | Member app → Settings (web verified, device review pending) |
+| M189 | Dialog • Show name and photo? | Implemented | Member app → Settings (web verified, device review pending) |
+| M190 | Dialog • Who can see this? | Partial | Member app → Settings (audience page) |
+| M191 | Preview profile | Implemented | Member app → Settings (web verified, device review pending) |
+| M192 | Preview profile | Implemented | Member app → Settings (web verified, device review pending) |
+| M193 | Language | Implemented | Member app → Settings (web verified, device review pending) |
+| M194 | Assalam-o-Alaikum, Ali | Implemented | Member app → Settings (web verified, device review pending) |
+| M195 | Appearance | Implemented | Member app → Settings (web verified, device review pending) |
+| M196 | Assalam-o-Alaikum, Ali | Implemented | Member app → Settings (web verified, device review pending) |
+| M197 | Dialog • Sign out? | Implemented | Member app → Settings (web verified, device review pending) |
+| M198 | Loading your family | Partial | Member app → Access (loading indicator) |
+| M199 | Connection lost | Partial | Member app → Access (inline retry) |
 | M200 | No invitations yet | Planned | — |
 | M201 | Access restricted | Planned | — |
 | M202 | Module unavailable | Planned | — |
-| M203 | Session expired | Planned | — |
+| M203 | Session expired | Partial | Member app → Access (sign-in notice) |
 | A001 | Administration | Implemented | /admin#overview (owner review pending) |
 | A002 | Verification code | Implemented | /admin#overview (owner review pending) |
 | A003 | Overview | Partial | /admin#overview (owner review pending) |

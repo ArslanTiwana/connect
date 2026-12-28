@@ -1,6 +1,6 @@
 # TiwanaConnect
 
-Private-access family management software. The source repository is public by owner choice; the application and member data are not public. The web application serves administrator sign-in and the family registry at /admin. Member sign-in provides read-only access to the account holder’s basic profile. See IMPLEMENTATION_PLAN.md for coverage.
+Private-access family management software. The source repository is public by owner choice; the application and member data are not public. The web application serves administrator sign-in and the family registry at /admin. The member app opens a privacy-filtered tree, profiles and account settings. The mobile Vercel project proxies /api/v1/member to the backend for same-origin cookie sessions. Keep the stable domains in frontend/vercel.json, the member API and the mobile client in sync. See IMPLEMENTATION_PLAN.md for coverage.
 
 ## First super administrator
 

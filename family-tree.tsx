@@ -795,7 +795,9 @@ export function Explorer({
             {finder}
           </button>
           {onRecord && (
-            <button onClick={() => onRecord(selected)}>View record</button>
+            <button onClick={() => onRecord(selected)}>
+              {back ? t("View profile", "Profile dekhein") : "View record"}
+            </button>
           )}
           <strong>{t("Family connections", "Khandani rishtay")}</strong>
           <div className="tc-list">

@@ -14,15 +14,19 @@ import { tokens, useTheme } from "@/theme";
 import { Action, Card, typography } from "./ui";
 export default function FamilyScreen({
   family,
+  start,
+  inspect,
   back,
 }: {
   family: Family;
+  start: string;
+  inspect: (id: string) => void;
   back: () => void;
 }) {
   const { language, t } = useLanguage(),
     { colors } = useTheme(),
     ur = language === "romanUrdu";
-  const [root, center] = useState(family.me),
+  const [root, center] = useState(start || family.me),
     [query, search] = useState(""),
     [paternal, toggle] = useState(false),
     [target, set] = useState("");
@@ -49,6 +53,11 @@ export default function FamilyScreen({
         </Text>
         <Card>
           <Text style={style}>{get(root).name}</Text>
+          <Action
+            label={ur ? "Profile dekhein" : "View profile"}
+            secondary
+            onPress={() => inspect(root)}
+          />
           <Action
             label={
               paternal
