@@ -91,6 +91,8 @@ export async function POST(req: NextRequest) {
     )
       throw new Problem("invalid");
     const a = action.parse({ op: "login", ...body });
+    // A new browser has no member session to restore, even while the database wakes up.
+    if (a.op === "home" && !token) throw new Problem("expired", 401);
     const db = getDb();
     if (a.op === "login" || a.op === "password") await limit(req, "member", 20);
     const result = await db.$transaction(
@@ -375,6 +377,7 @@ export async function POST(req: NextRequest) {
       {
         isolationLevel:
           a.op === "governance" ? "ReadCommitted" : "Serializable",
+        maxWait: 6000,
         timeout: 12000,
       },
     );

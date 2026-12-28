@@ -300,7 +300,14 @@ export default function Home() {
     restore()
       .then(async (saved) => {
         if (!live || (!saved && !browserSession())) return;
-        const r = await request({ op: "home" }, saved || "");
+        // Retry only the read-only startup check. User actions must never be replayed.
+        const checkSession = () => request({ op: "home" }, saved || "");
+        const r = await checkSession().catch((e: unknown) => {
+          if (e instanceof MemberError && e.message === "offline" && live) {
+            return checkSession();
+          }
+          throw e;
+        });
         if (live) {
           update(r);
           if (saved) setToken(saved);
